@@ -37,6 +37,7 @@ export async function ouvrirCamera(
   let modele: Awaited<ReturnType<typeof creerDetecteur>> | undefined;
   let handle = 0;
   let controle = 0;
+  let demarrage = 0;
   let dernierTemps = -1;
   let derniereImage = performance.now();
   const natif = typeof video.requestVideoFrameCallback === "function";
@@ -49,11 +50,16 @@ export async function ouvrirCamera(
     if (natif) video.cancelVideoFrameCallback(handle);
     else cancelAnimationFrame(handle);
     clearInterval(controle);
+    clearTimeout(demarrage);
     stream?.getTracks().forEach((p) => {
       p.removeEventListener("ended", interrompre);
       p.stop();
     });
-    if (video.srcObject === stream) video.srcObject = null;
+    if (video.srcObject === stream) {
+      video.pause();
+      video.srcObject = null;
+      video.load();
+    }
     modele?.close();
     modele = undefined;
     traits?.clearRect(0, 0, overlay.width, overlay.height);
@@ -76,12 +82,37 @@ export async function ouvrirCamera(
     }
     const piste = stream.getVideoTracks()[0]!;
     piste.addEventListener("ended", interrompre);
+    // WebKit peut livrer le flux avant que le lecteur ne soit visible à la reprise.
+    // Ne jamais laisser une piste active sur un lecteur bloqué au démarrage.
+    demarrage = window.setTimeout(
+      () => incident("Aucune image reçue. Vérifie la caméra et réessaie."),
+      10000,
+    );
+    await new Promise<void>((ok) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => ok())),
+    );
+    if (signal.aborted) return;
     video.muted = true;
     video.playsInline = true;
     video.srcObject = stream;
-    await video.play();
+    try {
+      await video.play();
+    } catch {
+      if (!signal.aborted)
+        incident(
+          "L’aperçu n’a pas démarré. Appuie sur Reprendre pour réessayer.",
+        );
+      return;
+    }
+    clearTimeout(demarrage);
     if (signal.aborted) return;
+    demarrage = window.setTimeout(
+      () =>
+        incident("Chargement trop long. Vérifie ta connexion puis réessaie."),
+      45000,
+    );
     modele = await creerDetecteur();
+    clearTimeout(demarrage);
     if (signal.aborted) {
       modele.close();
       return;

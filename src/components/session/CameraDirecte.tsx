@@ -120,9 +120,9 @@ export function CameraDirecte({
   const fini = etat === "fini";
   return (
     <div className="fit-camera">
-      <div className="fc-title">
-        <h3>{spec.nom}</h3>
-        {fermer && (
+      {fermer && (
+        <div className="fc-title">
+          <h3>{spec.nom}</h3>
           <button
             type="button"
             onClick={() => {
@@ -132,8 +132,8 @@ export function CameraDirecte({
           >
             Fermer
           </button>
-        )}
-      </div>
+        </div>
+      )}
       {!actif && !fini && (
         <p>{spec.camera} Une seule personne dans le cadre.</p>
       )}

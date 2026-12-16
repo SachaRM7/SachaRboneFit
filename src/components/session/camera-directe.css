@@ -160,7 +160,7 @@
     grid-template-columns: 1.25fr 1fr;
   }
   .fit-camera .fc-scene {
-    grid-row: 2/6;
+    grid-row: 1/5;
     align-self: center;
   }
   .fit-camera .fc-image :is(video, canvas) {
@@ -171,5 +171,10 @@
   }
   .fc-modal[data-slot="dialog-content"] {
     width: 96vw;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .fc-modal .fit-camera .fc-scene {
+    grid-row: 2/6;
   }
 }
