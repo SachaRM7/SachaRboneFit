@@ -39,6 +39,8 @@ function renderHub(current: Parameters<typeof SessionHub>[0]["current"] = null) 
 describe("centre de contrôle Séances", () => {
   it("rend la séance prévue et la création immédiatement accessibles", () => {
     renderHub();
+    expect(screen.getByRole("button", { name: "Salle", pressed: true })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Street Workout", pressed: false })).toBeVisible();
     expect(screen.getByRole("heading", { name: "Tirage", level: 2 })).toBeVisible();
     expect(screen.getByRole("link", { name: /Commencer/ })).toHaveAttribute("href", "/sessions/new/b?gymId=gym-1");
     expect(screen.getByRole("link", { name: /Composer moi-même/ })).toHaveAttribute("href", "/sessions/compose");

@@ -1,3 +1,5 @@
+import { lirePratique } from "@/lib/pratique";
+import { EspaceStreet } from "../../programme/street/EspaceStreet";
 import { redirect } from "next/navigation";
 import { asc, eq } from "drizzle-orm";
 import { getAuthenticatedUserId } from "@/lib/supabase/auth-helper";
@@ -28,6 +30,10 @@ export default async function SessionsPage({
 
   const { programme: programmeDemande } = await searchParams;
 
+  if (!programmeDemande && (await lirePratique(userId)) === "street") {
+    return <EspaceStreet userId={userId} seances />;
+  }
+
   const [next, current, profile, blocs] = await Promise.all([
     prochaineSeance(userId),
     seanceCourante(userId),
@@ -38,8 +44,10 @@ export default async function SessionsPage({
   // La requête mène, sinon le programme actif, sinon le premier enregistré. Un
   // identifiant inconnu ou archivé ne laisse donc jamais l'écran vide : il
   // retombe sur l'actif plutôt que d'annoncer « aucune séance ».
-  const actif = blocs.actif ?? blocs.tous[0] ?? null;
-  const selectionne = blocs.tous.find((bloc) => bloc.id === programmeDemande) ?? actif;
+  // Les gabarits Street conservent les performances, ils ne sont pas des rotations de salle.
+  const salle = blocs.tous.filter((bloc) => bloc.typeCycle !== "street");
+  const actif = salle.find((bloc) => bloc.actif) ?? salle[0] ?? null;
+  const selectionne = salle.find((bloc) => bloc.id === programmeDemande) ?? actif;
 
   const templates = selectionne
     ? await db.query.seanceTemplates.findMany({
@@ -55,13 +63,14 @@ export default async function SessionsPage({
   return (
     <SessionHub
       blockName={selectionne?.nom ?? null}
-      programmes={blocs.tous.map((bloc) => ({
+      consultation={Boolean(programmeDemande)}
+      programmes={salle.map((bloc) => ({
         id: bloc.id,
         nom: bloc.nom,
         actif: Boolean(bloc.actif),
       }))}
       selectedProgrammeId={selectionne?.id ?? null}
-      next={next
+      next={next && next.bloc.typeCycle !== "street"
         ? {
             id: next.template.id,
             marker: repereSeanceVisible(

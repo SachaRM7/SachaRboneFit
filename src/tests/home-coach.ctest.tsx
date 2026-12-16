@@ -7,10 +7,12 @@ import { FournisseurCoach, useCoach } from "@/components/coach/ContexteCoach";
 import { ContenuTableauDeBord } from "@/components/dashboard/ContenuTableauDeBord";
 import { ObservationsAccueil } from "@/components/dashboard/ComplementTableauDeBord";
 import { ResumeRecuperation, RecuperationAccueil } from "@/components/dashboard/RecuperationAccueil";
+import { changerPratique } from "@/app/(app)/changer-pratique";
 import { useSessionStore } from "@/stores/sessionStore";
 import type { EtatDuJour } from "@/lib/engine/etat-du-jour";
 
 const { push, refresh, complement } = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn(), complement: vi.fn() }));
+vi.mock("@/app/(app)/changer-pratique", () => ({ changerPratique: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh }) }));
 vi.mock("@/services/tableau-de-bord", () => ({ complementTableauDeBordMemoise: complement }));
 vi.mock("@/db/client", () => ({ db: {} }));
@@ -33,6 +35,27 @@ beforeEach(() => {
 });
 
 describe("Home : comprendre puis explorer", () => {
+  it("affiche les deux pratiques dès l’accueil et ne lance aucune séance au changement", async () => {
+    home();
+    const choix = within(screen.getByRole("group", { name: "Mode d’entraînement" }));
+    expect(choix.getByRole("button", { name: "Salle", pressed: true })).toBeVisible();
+    await userEvent.click(choix.getByRole("button", { name: "Street Workout", pressed: false }));
+    expect(changerPratique).toHaveBeenCalledWith("street", undefined);
+    expect(push).not.toHaveBeenCalled();
+    expect(useSessionStore.getState().active).toBeNull();
+  });
+
+  it("remplace la carte de salle par le programme Street et préserve le suivi commun", () => {
+    render(<FournisseurCoach>
+      <ContenuTableauDeBord data={accueilTest} carteStreet={<h2>From Zero to Hero</h2>} />
+    </FournisseurCoach>);
+    expect(screen.getByRole("button", { name: "Street Workout", pressed: true })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "From Zero to Hero" })).toBeVisible();
+    expect(screen.queryByText("Séance D")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Poids/ })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Programme" })).toHaveAttribute("href", "/programme/street");
+  });
+
   it.each([
     [/Muscles/, "Ton état musculaire"],
     [/Forme/, "Ta forme et ta tendance"],

@@ -1,0 +1,29 @@
+.choix {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 1.2rem;
+  background: var(--papier-2);
+}
+.choix button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 44px;
+  padding: .35rem;
+  border-radius: 1rem;
+  color: var(--encre-2);
+  font-size: .875rem;
+  line-height: 1.2;
+  font-weight: 600;
+  cursor: pointer;
+}
+.choix svg { flex-shrink: 0; }
+.choix button[aria-pressed="true"] {
+  background: var(--hero);
+  color: var(--hero-ink);
+}
+.choix button[aria-pressed="true"] svg { color: var(--electric); }
+.choix button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }

@@ -1,5 +1,7 @@
 import { AttenteMuscles, AttenteObservations, AttenteProgramme } from "@/components/dashboard/AttentesAccueil";
 import "./home.css";
+import { lirePratique } from "@/lib/pratique";
+import { CarteStreet } from "@/components/dashboard/CarteStreet";
 import { RecuperationAccueil } from "@/components/dashboard/RecuperationAccueil";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
@@ -30,6 +32,7 @@ export default async function DashboardPage() {
   const userId = await getAuthenticatedUserId();
   if (!userId) redirect("/login");
 
+  const pratique = await lirePratique(userId);
   const essentiel = await phase("calcul", "essentielTableauDeBord", () =>
     essentielTableauDeBord(userId),
   );
@@ -52,11 +55,16 @@ export default async function DashboardPage() {
           <RecuperationAccueil userId={userId} />
         </Suspense>
       }
-      carteProgramme={
+      carteStreet={pratique === "street" && (
+        <Suspense fallback={<AttenteProgramme />}>
+          <CarteStreet userId={userId} />
+        </Suspense>
+      )}
+      carteProgramme={pratique === "salle" && (
         <Suspense fallback={<AttenteProgramme />}>
           <CarteProgramme userId={userId} />
         </Suspense>
-      }
+      )}
       complement={
         <Suspense fallback={<AttenteObservations />}>
           <ComplementTableauDeBord userId={userId} />

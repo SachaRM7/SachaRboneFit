@@ -1,5 +1,6 @@
 "use client";
 import { DeclarerContexte, useCoach } from "@/components/coach/ContexteCoach";
+import { SelecteurPratique } from "@/components/SelecteurPratique";
 import { toast } from "sonner";
 import {
   Dialog,
@@ -46,11 +47,13 @@ interface DonneesEssentielles {
  */
 export function ContenuTableauDeBord({
   data,
+  carteStreet,
   carteProgramme,
   complement,
   recuperation,
 }: {
   data: DonneesEssentielles;
+  carteStreet?: ReactNode;
   carteProgramme?: ReactNode;
   complement?: ReactNode;
   recuperation?: ReactNode;
@@ -150,6 +153,7 @@ export function ContenuTableauDeBord({
 
   const messageCoach = canResume ? "Ta séance t’attend."
     : data.feuJour === "rouge" ? "La récupération passe en premier."
+    : carteStreet ? "On fait le point avant de commencer."
     : data.etat.etat === "deja_entraine" ? "Ta séance est enregistrée."
     : data.etat.etat === "semaine_complete" ? "Ton objectif de la semaine est atteint."
     : data.feuJour === "orange" ? "Ton état du jour demande de l’attention."
@@ -176,6 +180,9 @@ export function ContenuTableauDeBord({
         )}
       </header>
 
+      <div className="-my-3">
+        <SelecteurPratique pratique={carteStreet ? "street" : "salle"} />
+      </div>
       {canResume && (
         <section className="home-session" aria-labelledby="session-en-cours">
           <p className="home-eyebrow">Séance en cours</p>
@@ -185,9 +192,7 @@ export function ContenuTableauDeBord({
           <button className="home-session-secondary" onClick={() => setConfirmationAbandon(true)}>Abandonner</button>
         </section>
       )}
-      {!canResume && (
-        <CarteAujourdhui etat={data.etat} />
-      )}
+      {!canResume && (carteStreet || <CarteAujourdhui etat={data.etat} />)}
       {active && isSessionStale && (
         <section className="stale-session">
           <TimerReset size={21} aria-hidden />
@@ -227,10 +232,12 @@ export function ContenuTableauDeBord({
       </section>
       {complement}
       <nav className="home-explore" aria-label="Explorer ton suivi">
-        <DetailsAccueil titre="Ton programme" className="home-text-link" apercu={<>Programme <ArrowUpRight size={15} aria-hidden /></>}>
+        {carteStreet ? (
+          <Link href="/programme/street" prefetch={false}>Programme <ArrowUpRight size={15} aria-hidden /></Link>
+        ) : <DetailsAccueil titre="Ton programme" className="home-text-link" apercu={<>Programme <ArrowUpRight size={15} aria-hidden /></>}>
           {carteProgramme}
           <Link className="context-link" href="/programme" prefetch={false}>Ouvrir mon programme <ArrowUpRight size={16} aria-hidden /></Link>
-        </DetailsAccueil>
+        </DetailsAccueil>}
         <Link href="/progression" prefetch={false}>Progrès <ArrowUpRight size={15} aria-hidden /></Link>
         <Link href="/historique" prefetch={false}>Historique <ArrowUpRight size={15} aria-hidden /></Link>
       </nav>

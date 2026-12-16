@@ -1,5 +1,6 @@
 "use client";
 
+import { SelecteurPratique } from "@/components/SelecteurPratique";
 import Link from "next/link";
 import { ArrowRight, Check, Copy, Dumbbell, Plus, Sparkles } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,7 @@ interface ProgrammeSummary {
 }
 
 export function SessionHub({
+  consultation,
   blockName,
   programmes,
   selectedProgrammeId,
@@ -35,6 +37,7 @@ export function SessionHub({
   current,
 }: {
   /** Le nom du programme AFFICHÉ — celui dont les séances sont listées. */
+  consultation?: boolean;
   blockName: string | null;
   programmes: ProgrammeSummary[];
   selectedProgrammeId: string | null;
@@ -56,11 +59,14 @@ export function SessionHub({
     <main className="min-h-dvh bg-papier px-4 pb-28 pt-5 text-encre">
       <DeclarerContexte ecran="programme" />
 
-      <header className="mb-7 space-y-1">
+      <header className="mb-4 space-y-1">
         <p className="eyebrow">Ton entraînement</p>
         <h1 className="font-heading text-3xl font-semibold tracking-tight">Séances</h1>
         {blockName && <p className="text-sm text-encre-3">{blockName}</p>}
       </header>
+      <div className="mb-5">
+        <SelecteurPratique pratique="salle" origine={consultation ? "programme-salle" : undefined} />
+      </div>
 
       {/* Le programme s'affiche ici sans devenir actif : consulter les séances
           d'un autre programme ne doit pas détourner la rotation. Chaque tuile
