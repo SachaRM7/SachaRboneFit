@@ -1,5 +1,6 @@
 "use client";
 
+import { imagesAffichables } from "@/lib/referentiels/illustrations";
 import {
   Activity,
   Check,
@@ -70,7 +71,7 @@ export function ListeCompacte({
                 className="live-list-card"
               >
                 <span className="live-list-illustration">
-                  {exercice.slug ? (
+                  {exercice.slug && imagesAffichables(exercice.slug).length > 0 ? (
                     <IllustrationExercice
                       slug={exercice.slug}
                       nom={exercice.nom}

@@ -175,6 +175,25 @@ describe("complet", () => {
     expect([200, 201, 409, 500]).toContain(res.status);
   });
 
+  it("autorise les pompes au sol en inventaire complet sans inventer de poulie", async () => {
+    await db.insert(schema.programmeBlocs).values({
+      userId: U, nom: "Calibration", dateDebut: new Date().toISOString().slice(0, 10),
+      typeCycle: "calibration", actif: true,
+    });
+    const res = await calibration.POST(new Request("http://t/api/programme/calibration", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ gymId: salle }),
+    }));
+    expect(res.status).toBeLessThan(300);
+    const lignes = await db.query.exerciseInstances.findMany({
+      where: eq(schema.exerciseInstances.gymId, salle),
+    });
+    expect(lignes.some((i) => i.exerciseId === exoPoulie)).toBe(false);
+    expect(lignes.find((i) => i.exerciseId === exoPompe)).toMatchObject({
+      conventionCharge: "sans_charge", notesMachine: null,
+    });
+  });
+
   it("laisse intact l'appareil réellement décrit", async () => {
     const i = await db.query.exerciseInstances.findFirst({
       where: eq(schema.exerciseInstances.id, instancePresse),

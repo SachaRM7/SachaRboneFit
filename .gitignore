@@ -49,3 +49,4 @@ supabase/.temp/
 
 # Le contrôle visuel : régénéré par `tsx src/scripts/apercus.tsx` après un build.
 /apercus
+/public/pose/wasm/

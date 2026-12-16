@@ -13,6 +13,12 @@ import {
 const DOSSIER = path.resolve(import.meta.dirname, "../../../public/exercices");
 
 describe("les images écartées", () => {
+  it("ne sollicite pas de dessins absents pour les nouvelles variantes Street", () => {
+    expect(imagesAffichables("street-33")).toEqual([]);
+    expect(imagesAffichables("dead-bug-alterne")).toEqual([]);
+    expect(imagesAffichables("push-up")).toHaveLength(3);
+  });
+
   it("le Cable Crunch ne montre plus une variante différente de la fiche", () => {
     // Le défaut constaté en séance : l'image 2 vient d'un autre tracé.
     expect(imagesAffichables("cable-crunch")).toEqual([]);

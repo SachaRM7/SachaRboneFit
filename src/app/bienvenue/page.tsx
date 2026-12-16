@@ -9,7 +9,7 @@ import { BORNES_DUREE, LIBELLES_MATERIEL, LIBELLES_OBJECTIF, MOIS_AVANT_REPRISE,
 import { MUSCLES } from "@/lib/referentiels/muscles";
 import { libelleMuscle } from "@/lib/referentiels/libelles";
 import { nombre, type Fourchette } from "@/lib/saisie";
-import { blocageEtape, erreursMesures } from "@/lib/onboarding-flow";
+import { champMasqueParClavier, blocageEtape, erreursMesures } from "@/lib/onboarding-flow";
 import { ChampNombre } from "@/components/onboarding/ChampNombre";
 import { QuiTuEs, MESURES_VIDES, type MesuresDuCorps } from "@/components/onboarding/QuiTuEs";
 import { SelecteurFrequence } from "@/components/onboarding/SelecteurFrequence";
@@ -34,16 +34,6 @@ const NIVEAU_DETAIL: Record<string, string> = {
 };
 interface Contrainte { muscle: string; severite: number }
 
-export function champMasqueParClavier({
-  champHaut, champBas, footerHaut, viewportHaut, viewportHauteur,
-}: {
-  champHaut: number; champBas: number; footerHaut: number;
-  viewportHaut: number; viewportHauteur: number;
-}) {
-  const marge = 12;
-  const basVisible = Math.min(footerHaut, viewportHaut + viewportHauteur) - marge;
-  return champHaut < viewportHaut + marge || champBas > basVisible;
-}
 interface Lieu { id: string; nom: string }
 const classeChoix = (actif: boolean) => `group min-h-14 w-full rounded-[20px] border px-4 py-3 text-left transition-all ${actif ? "border-encre bg-encre text-papier shadow-[0_12px_30px_rgba(20,30,25,.16)]" : "border-filet bg-carte text-encre hover:border-encre-3"}`;
 

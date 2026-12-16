@@ -4,13 +4,12 @@ import { db } from "@/db/client";
 import {
   exerciseInTemplate,
   exerciseInstances,
-  exercises,
   gyms,
   programmeBlocs,
   seanceTemplates,
   users,
-  contraintes,
 } from "@/db/schema";
+import { besoinDe } from "@/lib/referentiels/capacites";
 import { deductionPermise, statutInventaire } from "@/lib/engine/disponibilite";
 import { machinesUtilisablesAujourdhui } from "@/db/archivage";
 import { getAuthenticatedUserId } from "@/lib/supabase/auth-helper";
@@ -94,7 +93,14 @@ export async function POST(request: Request) {
     ]);
 
     const realisables = exercicesRealisables({
-      catalogue: catalogue.map((e) => ({
+      // La calibration de charge n'utilise que les mouvements en répétitions.
+      // Une entrée personnelle ne se déduit pas dans les salles des autres.
+      catalogue: catalogue.filter((e) => !e.formatEffort && (
+        // Les variantes Street ont leurs propres prérequis. Une création dans
+        // un autre lieu ne les ajoute pas à la calibration de cette salle.
+        instancesDuLieu.some((i) => i.exerciseId === e.id) ||
+        ((!e.userId || e.userId === userId) && e.origineStreet == null)
+      )).map((e) => ({
         id: e.id,
         nom: e.nom,
         pilier: e.pilier,
@@ -190,13 +196,15 @@ export async function POST(request: Request) {
          * exercices réalisables ne devrait déjà plus en contenir, et si elle
          * en contient encore, c'est un défaut qu'on veut voir.
          */
-        if (!deductionPermise(statutInventaire(salle.inventaireStatut))) {
+        const exerciceId = reference.slice("a-creer:".length);
+        const fiche = catalogue.find((e) => e.id === exerciceId);
+        const libre = fiche && besoinDe(fiche.slug, fiche.equipement) === "poids_du_corps";
+        if (!libre && !deductionPermise(statutInventaire(salle.inventaireStatut))) {
           throw new Error(
             "Inventaire complet : aucun appareil ne peut être déduit du matériel coché.",
           );
         }
 
-        const exerciceId = reference.slice("a-creer:".length);
         const deja = materialisees.get(exerciceId);
         if (deja) return deja;
 
@@ -208,11 +216,11 @@ export async function POST(request: Request) {
             exerciseId: exerciceId,
             gymId: salleId,
             machineNom: r.nom,
-            conventionCharge: r.equipement === "machine" || r.equipement === "poulie"
+            conventionCharge: libre ? "sans_charge" : r.equipement === "machine" || r.equipement === "poulie"
               ? "pile_affichee"
               : "poids_total",
-            incrementsPossibles: r.incrementsPossibles,
-            notesMachine: "Déduit du matériel de la salle — à préciser sur place.",
+            incrementsPossibles: libre ? [] : r.incrementsPossibles,
+            notesMachine: libre ? null : "Déduit du matériel de la salle — à préciser sur place.",
           })
           .returning();
         if (!creee) throw new Error("Création de l'exercice de salle impossible");

@@ -10,6 +10,8 @@ import type { PrescriptionParDefaut } from "@/db/schema";
  */
 
 export interface ExercicePrescrit {
+  cibleStreet?: string | null;
+  formatEffort?: import("@/lib/engine/mesures").FormatEffort | null;
   id: string;
   planItemId?: string;
   nom: string;
@@ -56,6 +58,7 @@ export interface ExercicePrescrit {
   motifProgression?: MotifProgression | null;
   raisonSubstitution?: string | null;
   historique?: { charge: number; reps: number }[];
+  historiqueMesures?: import("@/services/plan-seance").HistoriqueMesure[];
   historiqueSeances?: {
     sessionLogId: string;
     date: string;

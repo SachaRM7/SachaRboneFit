@@ -5,6 +5,9 @@ import { CATALOGUE_PAR_SLUG } from "@/lib/referentiels/catalogue";
 import { imagesAffichables } from "@/lib/referentiels/illustrations";
 
 export interface ExerciseInstanceWithExercise {
+  street?: { groupe: string; cible: string; quantite: number; possible: boolean };
+  musclesSecondaires?: string[] | null;
+  formatEffort?: import("./mesures").FormatEffort | null;
   id: string;
   gymId: string;
   exerciseId: string;

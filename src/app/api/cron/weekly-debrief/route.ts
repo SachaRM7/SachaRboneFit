@@ -6,7 +6,7 @@ import { eq, and, gte, lte, inArray } from "drizzle-orm";
 import { utilisateursActifsDepuis } from "@/services/seances";
 import { contraintesActives } from "@/services/contraintes";
 import { recuperationMusculaire, resumeRecuperation } from "@/services/recuperation";
-import { genererDebriefHebdo, contenuIAValide, raisonCourte } from "@/services/briefs-llm";
+import { genererDebriefHebdo, BriefIndisponible, contenuIAValide, raisonCourte } from "@/services/briefs-llm";
 import { signalementsDepuis } from "@/lib/engine/incident-douleur";
 import { agregerSymptomes, lireSymptomeIncident } from "@/lib/engine/symptome-general";
 import { libelleMuscle } from "@/lib/referentiels/libelles";
@@ -136,6 +136,7 @@ async function debrieferPour(
   let debrief;
   try {
     debrief = await genererDebriefHebdo(stats);
+    if (!contenuIAValide(debrief.texte, debrief)) throw new BriefIndisponible("réponse vide ou invalide");
   } catch (e) {
     // Un débrief hérité d'avant ce lot n'est pas un résultat à conserver.
     return { donnees: dejaValide ? "conserves" : "ignores", erreur: raisonCourte(e) };

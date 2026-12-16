@@ -128,7 +128,9 @@ export function chargeAEnregistrer(
   conventionCharge: string | null | undefined,
 ): number | null {
   if (conventionCharge === "sans_charge") return 0;
-  const valeur = Number.parseFloat(saisie.replace(",", "."));
+  const texte = saisie.trim().replace(",", ".");
+  if (!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(texte)) return null;
+  const valeur = Number(texte);
   return Number.isFinite(valeur) ? valeur : null;
 }
 

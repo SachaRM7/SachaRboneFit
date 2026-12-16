@@ -1,5 +1,6 @@
 "use client";
 
+import { Camera } from "@/components/ui/icons";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -43,6 +44,9 @@ import { DeclarerContexte } from "@/components/coach/ContexteCoach";
  */
 
 const ENTRAINEMENT: Entree[] = [
+  {href:"/programme/video",libelle:"Caméra en direct",description:"Compter les répétitions pendant la série",icone:Camera},
+  {href:"/programme/street",libelle:"Street Workout",description:"From Zero to Hero",icone:HeartPulse},
+  {href:"/settings/dot",libelle:"Mon Dot",description:"Connexions et autorisations",icone:User},
   {
     href: "/programme",
     libelle: "Programme",

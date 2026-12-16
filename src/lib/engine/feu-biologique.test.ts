@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  computeFeuJour, computeFeuTendance, etatPourLeMoteur, ETAT_DU_JOUR_PAR_DEFAUT,
+  feuObserve, computeFeuJour, computeFeuTendance, etatPourLeMoteur, ETAT_DU_JOUR_PAR_DEFAUT,
 } from "./feu-biologique";
 import type { DailyStateInput } from "@/lib/validators/daily-state";
 
@@ -168,4 +168,11 @@ describe("un état du jour incomplet donne le même feu partout", () => {
     // reviendrait à effacer ce que l'athlète vient de dire.
     expect(etatPourLeMoteur({ date: "2026-08-31", sommeilHeures: 0 }).sommeilHeures).toBe(0);
   });
+});
+
+it("ne confond pas récupération non renseignée et feu vert", () => {
+  expect(feuObserve(null)).toBeNull();
+  expect(feuObserve({ date: base.date })).toBeNull();
+  expect(feuObserve({ date: base.date, energieDepart: 2 })).toBe("rouge");
+  expect(feuObserve(base)).toBe("vert");
 });

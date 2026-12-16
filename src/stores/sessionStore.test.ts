@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { useSessionStore } from "./sessionStore";
 
 /**
@@ -90,4 +90,22 @@ describe("le signalement de tempo porte sur l'exercice", () => {
     const carte = useSessionStore.getState().active!.tempoParExercice;
     expect(Object.values(carte)).not.toContain(true);
   });
+});
+
+it("suspend le repos sans modifier les horodatages des séries", () => {
+  vi.useFakeTimers();
+  try {
+    vi.setSystemTime(10_000);
+    const store = useSessionStore.getState();
+    store.startRest(60, 0);
+    vi.setSystemTime(30_000);
+    store.basculerPause();
+    expect(useSessionStore.getState().active?.pauseDepuis).toBe(30_000);
+    vi.setSystemTime(150_000);
+    store.basculerPause();
+    const active = useSessionStore.getState().active!;
+    expect(active.pausesMs).toBe(120_000);
+    expect(Date.now() - active.restStartTimestamp!).toBe(20_000);
+    expect(active.pauseDepuis).toBeUndefined();
+  } finally { vi.useRealTimers(); }
 });

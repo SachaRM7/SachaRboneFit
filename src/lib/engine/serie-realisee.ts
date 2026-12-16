@@ -1,3 +1,4 @@
+import { mesureSchema, type Mesure, type FormatEffort } from "./mesures";
 import type { NatureCharge } from "./charges";
 
 /**
@@ -33,17 +34,21 @@ import type { NatureCharge } from "./charges";
  */
 
 export interface SerieCandidate {
+  mesure?: Mesure | null;
   repsEffectuees: number | null | undefined;
   charge: number | null | undefined;
   rpeEffectif?: number | null;
 }
 
 export interface ConventionDeLaSerie {
+  formatEffort?: FormatEffort | null;
   conventionCharge?: string | null;
   natureCharge?: NatureCharge | string | null;
 }
 
 export type MotifSerieInvalide =
+  | "format_invalide"
+  | "doublon"
   | "reps_absentes"
   | "reps_nulles"
   | "charge_absente"
@@ -52,6 +57,8 @@ export type MotifSerieInvalide =
   | "effort_hors_plage";
 
 export const LIBELLES_MOTIF_INVALIDE: Record<MotifSerieInvalide, string> = {
+  format_invalide: "Vérifie les mesures de cet exercice.",
+  doublon: "Cette série figure deux fois dans le bilan.",
   reps_absentes: "Indique le nombre de répétitions.",
   reps_nulles: "Une série sans répétition n'a pas eu lieu.",
   charge_absente: "Indique la charge utilisée.",
@@ -104,9 +111,15 @@ export function motifSerieInvalide(
   convention: ConventionDeLaSerie = {},
   exigences: ExigencesDeLaSerie = {},
 ): MotifSerieInvalide | null {
+  if (convention.formatEffort || serie.mesure) {
+    if (!serie.mesure || serie.mesure.type !== convention.formatEffort
+      || serie.charge !== null || serie.repsEffectuees !== null
+      || !mesureSchema.safeParse(serie.mesure).success) return "format_invalide";
+    return verifierEffort(serie.rpeEffectif, exigences);
+  }
   const reps = serie.repsEffectuees;
   if (reps == null || !Number.isFinite(reps)) return "reps_absentes";
-  if (reps <= 0) return "reps_nulles";
+  if (!Number.isInteger(reps) || reps <= 0) return "reps_nulles";
 
   const charge = serie.charge;
   if (charge == null || !Number.isFinite(charge)) {
@@ -117,6 +130,11 @@ export function motifSerieInvalide(
     return "charge_nulle";
   }
 
+  if (convention.conventionCharge === "sans_charge" && charge != null && charge !== 0) return "format_invalide";
+  return verifierEffort(serie.rpeEffectif, exigences);
+}
+
+function verifierEffort(effort: SerieCandidate["rpeEffectif"], exigences: ExigencesDeLaSerie): MotifSerieInvalide | null {
   /**
    * L'effort, quand il est obligatoire ou quand il a été saisi.
    *
@@ -127,7 +145,6 @@ export function motifSerieInvalide(
    * série n'est pas perdue pour autant : les répétitions saisies restent à
    * l'écran, c'est le Check qui attend.
    */
-  const effort = serie.rpeEffectif;
   const effortSaisi = effort != null && Number.isFinite(effort);
   if (!effortSaisi) {
     return exigences.effortRequis ? "effort_absent" : null;

@@ -47,11 +47,13 @@ const creerExercice = async (
     .values({
       userId: null,
       nom,
-      pilier,
+      // Les fiches globales (dont celles de Street) survivent aux autres tests.
+      // Isoler les deux critères de rapprochement de ce catalogue de cinq fiches.
+      pilier: `${pilier}-${U}`,
       profilTension,
       type: "polyarticulaire",
       categorieRole,
-      musclesPrincipaux: muscles,
+      musclesPrincipaux: muscles.map((m) => `${m}-${U}`),
       musclesSecondaires: [],
       equipement,
       slug: `${nom.toLowerCase().replace(/[^a-z]/g, "-")}-${U.slice(0, 8)}`,
@@ -546,7 +548,8 @@ describe("9. la mémoire des empêchements nourrit le planificateur", () => {
       await seancePassee("2026-09-17"),
       await seancePassee("2026-09-15"),
     ];
-    const liste = await alertes(U);
+    const { memoireEmpechements } = await import("@/services/memoire");
+    const liste = await alertes(U, { memoire: await memoireEmpechements(U, "2026-09-21") });
     const contexte = liste.filter((a) => a.type === "contexte_durable");
     expect(contexte).toHaveLength(1);
     expect(contexte[0]!.priority).toBe("info");

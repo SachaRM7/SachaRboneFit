@@ -1,5 +1,5 @@
 import { and, eq, getTableName, isNull, sql, type SQL } from "drizzle-orm";
-import { gyms, exerciseInstances, programmeBlocs, sessionLogs, setLogs } from "./schema";
+import { gyms, exerciseInstances, programmeBlocs, sessionLogs, setLogs, techniqueReports } from "./schema";
 
 /**
  * Filtres d'archivage.
@@ -195,4 +195,12 @@ export function seriesActives(userId: string): SQL {
  */
 export function seriesNonArchivees(): SQL {
   return sql`exists (${seanceDeLaSerie()})`;
+}
+
+/** Les rapports libres restent disponibles. Ceux d'une séance archivée sont
+ * exclus du moteur et du MCP, même si le partage avait déjà été accordé. */
+export function rapportActif(uid: string) {
+  return sql`(${techniqueReports.sessionId} IS NULL OR ${techniqueReports.sessionId} IN (
+    SELECT id FROM session_logs WHERE user_id = ${uid} AND archive_le IS NULL
+  ))`;
 }

@@ -26,6 +26,7 @@ export function suspendrePersistanceSerie(suspendu: boolean) {
 }
 
 export type DraftSet = {
+  mesure?: import("@/lib/engine/mesures").Mesure | null;
   exerciseInstanceId: string;
   numeroSerie: number;
   repsEffectuees: number | null;
@@ -33,6 +34,7 @@ export type DraftSet = {
   rpeEffectif: number | null;
   notes?: string;
   validatedAt?: number;
+  pausesAvantMs?: number;
   reposReelSecondes?: number | null;
   /**
    * `false` seulement si l'athlète a signalé que le tempo prescrit n'a pas été
@@ -52,7 +54,7 @@ export type DraftSet = {
 };
 
 /** Champs non validés : restent locaux dans la persistance existante, jamais envoyés comme séries. */
-export type SaisieSerie = { charge: string; reps: string; rpe: string };
+export type SaisieSerie = import("@/components/session/ChampsMesure").SaisieMesure & { charge: string; reps: string; rpe: string };
 
 export type ActiveSession = {
   bilanEnCours?: { energieFin: number | null; reserves: Record<string, number> };
@@ -62,6 +64,8 @@ export type ActiveSession = {
   seanceTemplateId: string;
   gymId: string;
   startedAt: number;
+  pauseDepuis?: number;
+  pausesMs?: number;
   sets: DraftSet[];
   currentExerciseIndex: number;
   notesSeance: string;
@@ -110,6 +114,7 @@ type SessionStore = {
    * Le store generait auparavant un UUID local, decorrele de la base : tout
    * appel utilisant cet id (enregistrement d'incident, cloture) echouait en 403.
    */
+  basculerPause: () => void;
   start: (s: Omit<ActiveSession, "startedAt" | "sets" | "currentExerciseIndex" | "notesSeance" | "restStartTimestamp" | "restDurationSeconds" | "restExerciseIndex" | "restSkipped" | "completedAt" | "lastActionTimestamp" | "skippedExerciseIds" | "deferredExerciseIds" | "additionalSetCounts" | "rpeReductions" | "lignees" | "tempoParExercice" | "shownProactiveAlerts">) => void;
   memoriserSaisies: (id: string, saisies: Record<number, SaisieSerie>) => void;
   memoriserBilan: (bilan: NonNullable<ActiveSession["bilanEnCours"]>) => void;
@@ -149,6 +154,17 @@ export const useSessionStore = create<SessionStore>()(
   persist(
     (set) => ({
       active: null,
+      basculerPause: () => set(({ active }) => {
+        if (!active) return {};
+        const maintenant = Date.now();
+        if (active.pauseDepuis == null) return { active: { ...active, pauseDepuis: maintenant } };
+        const delta = Math.max(0, maintenant - active.pauseDepuis);
+        return { active: {
+          ...active, pauseDepuis: undefined, pausesMs: (active.pausesMs ?? 0) + delta,
+          lastActionTimestamp: maintenant,
+          restStartTimestamp: active.restStartTimestamp == null ? null : active.restStartTimestamp + delta,
+        } };
+      }),
       start: (data) => set({
         active: {
           ...data,
@@ -196,7 +212,7 @@ export const useSessionStore = create<SessionStore>()(
          * serveur la refuserait.
          */
         if (envoiDesactive.actif
-          && newSet.repsEffectuees !== null && newSet.charge !== null) {
+          && (newSet.mesure || (newSet.repsEffectuees !== null && newSet.charge !== null))) {
           pousserSerie(state.active.id, {
             /*
              * La révision est prise ICI, au moment du geste — pas à l'envoi.
@@ -210,6 +226,7 @@ export const useSessionStore = create<SessionStore>()(
             numeroSerie: newSet.numeroSerie,
             repsEffectuees: newSet.repsEffectuees,
             charge: newSet.charge,
+            mesure: newSet.mesure,
             rpeEffectif: newSet.rpeEffectif,
             tempoRespecte: newSet.tempoRespecte,
             reposReelSecondes: newSet.reposReelSecondes,

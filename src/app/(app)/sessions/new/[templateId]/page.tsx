@@ -78,6 +78,7 @@ function normaliserRole(
 }
 
 interface SeanceChargee {
+  tours?: number;
   nom: string;
   /** Durées déclarées à l'onboarding, pour le chronomètre de séance. */
   dureeCibleMinutes?: number | null;
@@ -90,6 +91,7 @@ interface SeanceChargee {
   exercices: (ExercicePrescrit & {
     categorieRole?: string;
     musclesPrincipaux?: string[];
+    formatEffort?: import("@/lib/engine/mesures").FormatEffort | null;
     /** La lignée du slot, telle que le serveur la connaît. Voir `lirePlan`. */
     lignee?: string[];
   })[];
@@ -122,6 +124,7 @@ function ContenuSeanceLive() {
   const {
     active,
     start,
+    basculerPause,
     hydraterSets,
     hydraterLignees,
     hydraterDeferredExercises,
@@ -214,6 +217,7 @@ function ContenuSeanceLive() {
             plan?.items?.length
               ? {
                   nom: plan.nom ?? "Séance",
+                  tours: plan.seance.street?.rounds,
                   feuBiologiqueJour: plan.seance.feuBiologiqueJour,
                   volumeAjustePct: plan.seance.volumeAjustePct,
                   volumeAjusteRaison: plan.seance.volumeAjusteRaison,
@@ -275,7 +279,7 @@ function ContenuSeanceLive() {
       });
 
     if (gymId) {
-      fetch(`/api/exercise-instances?gymId=${gymId}`)
+      fetch(`/api/exercise-instances?gymId=${gymId}&sessionLogId=${sessionId}`)
         .then((r) => r.json())
         .then((d) => !annule && Array.isArray(d) && setParcSalle(d))
         .catch(() => {});
@@ -436,6 +440,12 @@ function ContenuSeanceLive() {
    * La prescription, elle, se conserve : on remplace un mouvement, pas un
    * volume de travail.
    */
+  const parcPour = (id: string) => {
+    const groupe = parcSalle.find((x) => x.id === id)?.street?.groupe;
+    return groupe
+      ? parcSalle.filter((x) => x.id === id || (x.street?.possible && x.street.groupe === groupe))
+      : parcSalle;
+  };
   const remplacer = (ancienId: string, choix: SubstituteResult) => {
     const instance = parcSalle.find((i) => i.id === choix.exerciseInstanceId);
     /*
@@ -461,11 +471,26 @@ function ContenuSeanceLive() {
                     nom: choix.exerciseName,
                     machineNom: choix.machineName ?? "",
                     slug: instance?.slug ?? null,
+                    formatEffort: instance?.formatEffort ?? null,
                     musclesPrincipaux: instance?.musclesPrincipaux ?? [],
                     conventionCharge: instance?.conventionCharge ?? null,
                     natureCharge: instance?.natureCharge ?? null,
                     incrementsPossibles: instance?.incrementsPossibles ?? [],
                     poidsNonCompte: instance?.poidsNonCompte ?? null,
+                    musclesSecondaires: instance?.musclesSecondaires ?? [],
+                    chargeCible: null,
+                    premiereCharge: undefined,
+                    paliersCharges: null,
+                    chargeMinimale: null,
+                    chargeMax: null,
+                    historiqueSeances: [],
+                    historiqueMesures: [],
+                    cibleStreet: instance?.street?.cible ?? null,
+                    ...(instance?.street && {
+                      fourchetteRepsMin: instance.street.quantite,
+                      fourchetteRepsMax: instance.street.quantite,
+                      tempo: null,
+                    }),
                     chargeSuggeree: null,
                     repsSuggerees: null,
                     messageProgression: null,
@@ -514,7 +539,10 @@ function ContenuSeanceLive() {
       visibles.findIndex((e) => e.id === exerciseInstanceId),
     );
 
-    if (reposSecondes && reposSecondes > 0) {
+    const derniereSerie = exerciceTermine && etats.every(
+      (e, i) => i === indexTermine || e.statut === "termine",
+    );
+    if (!derniereSerie && reposSecondes && reposSecondes > 0) {
       startRest(reposSecondes, indexTermine);
     }
 
@@ -525,7 +553,19 @@ function ContenuSeanceLive() {
      * inventée : l'écran reste sur l'état « exercice terminé », d'où l'on
      * termine la séance.
      */
-    if (!exerciceTermine) return;
+    if (!exerciceTermine) {
+      if (seance?.tours && visibles.length > 1) {
+        for (let pas=1;pas<visibles.length;pas++) {
+          const suivant=(indexTermine+pas)%visibles.length;
+          const ligne=etats[suivant];
+          if (ligne && ligne.faites<ligne.cibles && !active?.deferredExerciseIds?.includes(ligne.id)) {
+            setCurrentExerciseIndex(suivant);
+            break;
+          }
+        }
+      }
+      return;
+    }
 
     /* Deux à trois secondes, puis l'écran reprend son cours. Le comportement de
        navigation ci-dessous est celui d'avant ce lot, inchangé. */
@@ -674,6 +714,19 @@ function ContenuSeanceLive() {
   };
 
   if (chargement) return <div className="p-4 text-encre-3">Chargement…</div>;
+  if (active?.pauseDepuis != null && active.seanceTemplateId === templateId) {
+    return <main className="live-session p-5">
+      <section className="mx-auto max-w-md space-y-5 rounded-3xl bg-carte p-6">
+        <p className="eyebrow">{seance?.nom}</p>
+        <h1 className="text-3xl font-semibold">Séance en pause</h1>
+        <p>{active.sets.length} série(s) dans le carnet. Le repos et la durée sont suspendus.</p>
+        <button type="button" className="w-full min-h-14 rounded-2xl bg-[var(--electric)] text-[#202923] font-semibold" onClick={basculerPause}>
+          Reprendre la séance
+        </button>
+        <Button className="w-full" variant="outline" onClick={() => router.push("/")}>Reprendre plus tard</Button>
+      </section>
+    </main>;
+  }
   if (echecLecture) {
     return (
       <div className="p-4 space-y-3">
@@ -897,7 +950,7 @@ function ContenuSeanceLive() {
         pilier={pilierDe(exercice)}
         profilTension={profilDe(exercice)}
         gymId={gymId}
-        parcSalle={parcSalle}
+        parcSalle={parcPour(exercice.id)}
         dejaAuProgramme={visibles.map((e) => e.id)}
         musclesCourbatures={musclesCourbatures}
         debutant={modeSaisieEffort(seance.phaseCycle) === "reserve"}
@@ -973,14 +1026,15 @@ function ContenuSeanceLive() {
         courant={index}
         etats={etats}
         etatMascotte={etatMascotte}
-        demarreeA={active?.startedAt}
+        demarreeA={active ? active.startedAt + (active.pausesMs ?? 0) : undefined}
+        onPause={active ? basculerPause : undefined}
         dureeCibleMinutes={seance.dureeCibleMinutes}
         dureeMaxMinutes={seance.dureeMaxMinutes}
         onRetour={() => router.push("/")}
         onAides={() => setAidesOuvertes(true)}
         onVue={choisirVue}
         onDuree={() => {
-          setDureeSOSMin(active ? Math.floor((Date.now() - active.startedAt) / 60000) : 0);
+          setDureeSOSMin(active ? Math.floor((Date.now() - active.startedAt - (active.pausesMs ?? 0)) / 60000) : 0);
           setModaleSOS("temps");
         }}
         onTerminer={() => router.push(`/sessions/new/${templateId}/finish`)}
@@ -1051,7 +1105,7 @@ function ContenuSeanceLive() {
             <button type="button" className="live-persistent-action" onClick={() => { setAidesOuvertes(false); setModaleSOS("etat"); }}>Mon état a changé</button>
             <button type="button" className="live-persistent-action" onClick={() => {
               setAidesOuvertes(false);
-              setDureeSOSMin(active ? Math.floor((Date.now() - active.startedAt) / 60000) : 0);
+              setDureeSOSMin(active ? Math.floor((Date.now() - active.startedAt - (active.pausesMs ?? 0)) / 60000) : 0);
               setModaleSOS("temps");
             }}>Adapter la durée</button>
         {visibles.length > 0 && modeSaisieEffort(seance.phaseCycle) === "reserve" && (
@@ -1171,7 +1225,7 @@ function ContenuSeanceLive() {
           }))}
           exerciseInstanceId={courant.id}
           gymId={gymId}
-          allInstances={parcSalle}
+          allInstances={parcPour(courant.id)}
           templateExerciseIds={visibles.map((e) => e.id)}
           musclesCourbatures={musclesCourbatures}
           onClose={() => setModaleSOS(null)}

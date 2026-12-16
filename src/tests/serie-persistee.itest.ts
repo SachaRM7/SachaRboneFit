@@ -679,3 +679,68 @@ describe("la révision est obligatoire", () => {
     expect(res.status).toBe(400);
   });
 });
+
+describe("mesures spécialisées du carnet commun", () => {
+  it.each([
+    { type: "portage", metres: 32.5, kgGauche: 8, kgDroite: 10 },
+    { type: "duree", secondes: 34 },
+    { type: "distance", metres: 95 },
+    { type: "unilateral", repsGauche: 7, repsDroite: 11 },
+    { type: "duree_cote", secondesGauche: 13, secondesDroite: 12 },
+    { type: "fractionne", secondes: 24, recuperation: 43 },
+  ] as const)("conserve $type après reprise et clôture", async (mesure) => {
+    connecte = SACHA;
+    const gymId = (await db.query.exerciseInstances.findFirst({
+      where: eq(schema.exerciseInstances.id, instanceA),
+    }))!.gymId;
+    const [ex] = await db.insert(schema.exercises).values({
+      userId: SACHA, nom: mesure.type, pilier: "core", profilTension: "mi_range", type: "polyarticulaire",
+      categorieRole: "accessoire", musclesPrincipaux: ["core"], formatEffort: mesure.type,
+    }).returning();
+    const [instance] = await db.insert(schema.exerciseInstances).values({
+      userId: SACHA, exerciseId: ex!.id, gymId, machineNom: mesure.type,
+      conventionCharge: mesure.type === "portage" ? "poids_par_main" : "sans_charge",
+    }).returning();
+    const [session] = await db.insert(schema.sessionLogs).values({
+      userId: SACHA, gymId, date: AUJOURDHUI,
+    }).returning();
+    const id = session!.id;
+    const serie = { exerciseInstanceId: instance!.id, numeroSerie: 1, charge: null, repsEffectuees: null, mesure };
+    const requete = { ...serie, revision: rev() };
+    expect((await poster(id, { ...requete, exerciseInstanceId: instanceA })).status).toBe(422);
+    expect((await poster(id, { ...requete, charge: 0 })).status).toBe(422);
+    expect((await poster(id, requete)).status).toBe(200);
+    expect((await poster(id, requete)).status).toBe(200);
+    expect(await enBase(id)).toHaveLength(1);
+    expect(await (await lire(id)).json()).toMatchObject([serie]);
+    const { terminerSeance } = await import("@/services/seances");
+    await terminerSeance({ userId: SACHA, sessionLogId: id, dureeMinutes: 10, series: [serie] });
+    expect(await enBase(id)).toMatchObject([serie]);
+    expect((await poster(id, { ...requete, revision: rev() })).status).toBe(409);
+  });
+});
+
+it("pompes au sol sans charge saisie, y compris à la clôture", async () => {
+  connecte = SACHA;
+  const gymId = (await db.query.exerciseInstances.findFirst({
+    where: eq(schema.exerciseInstances.id, instanceA),
+  }))!.gymId;
+  const [ex] = await db.insert(schema.exercises).values({
+    userId: SACHA, nom: "Pompes au sol", pilier: "P1_poussee", profilTension: "mi_range",
+    type: "polyarticulaire", categorieRole: "accessoire", musclesPrincipaux: ["pectoraux"],
+  }).returning();
+  const [instance] = await db.insert(schema.exerciseInstances).values({
+    userId: SACHA, exerciseId: ex!.id, gymId, machineNom: "Sol", conventionCharge: "sans_charge",
+  }).returning();
+  const [session] = await db.insert(schema.sessionLogs).values({
+    userId: SACHA, gymId, date: AUJOURDHUI,
+  }).returning();
+  const id = session!.id;
+  const serie = { exerciseInstanceId: instance!.id, numeroSerie: 1, charge: null, repsEffectuees: 7 };
+  expect((await poster(id, { ...serie, charge: 5, revision: rev() })).status).toBe(422);
+  expect((await poster(id, { ...serie, revision: rev() })).status).toBe(200);
+  expect(await enBase(id)).toMatchObject([{ ...serie, charge: 0 }]);
+  const { terminerSeance } = await import("@/services/seances");
+  await terminerSeance({ userId: SACHA, sessionLogId: id, dureeMinutes: 10, series: [serie] });
+  expect(await enBase(id)).toMatchObject([{ ...serie, charge: 0 }]);
+});

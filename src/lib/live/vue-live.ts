@@ -28,6 +28,7 @@ export interface ExercicePourLaVue {
 
 /** Une série du brouillon, réduite à ce qui compte pour l'avancement. */
 export interface SerieSaisie {
+  mesure?: import("@/lib/engine/mesures").Mesure | null;
   exerciseInstanceId: string;
   numeroSerie: number;
   repsEffectuees: number | null;
@@ -54,7 +55,7 @@ export interface AvancementExercice {
  * refuserait d'enregistrer.
  */
 export function serieCompte(s: SerieSaisie): boolean {
-  return s.repsEffectuees !== null && s.charge !== null;
+  return s.mesure != null || (s.repsEffectuees !== null && s.charge !== null);
 }
 
 /**

@@ -5,7 +5,8 @@ import userEvent from "@testing-library/user-event";
 const navigation = vi.hoisted(() => ({ replace: vi.fn(), refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => navigation }));
 
-const { default: PageBienvenue, champMasqueParClavier } = await import("@/app/bienvenue/page");
+const { champMasqueParClavier } = await import("@/lib/onboarding-flow");
+const { default: PageBienvenue } = await import("@/app/bienvenue/page");
 
 const base = {
   mesures: { dateNaissance: "1995-05-12", sexe: "non_precise", taille: "175", poids: "72", poidsDate: "2026-09-01" },

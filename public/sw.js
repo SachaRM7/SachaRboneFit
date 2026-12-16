@@ -14,7 +14,7 @@
  *   doit échouer visiblement plutôt que d'être silencieusement perdue.
  */
 
-const VERSION = "v3";
+const VERSION = "v4";
 const CACHE_ASSETS = `assets-${VERSION}`;
 const CACHE_API = `api-${VERSION}`;
 
@@ -84,6 +84,10 @@ self.addEventListener("fetch", (evenement) => {
     evenement.respondWith(cacheDAbord(requete, CACHE_ASSETS));
     return;
   }
+
+  // Les rapports et autorisations personnels ne doivent pas survivre en cache
+  // à un changement de compte sur le même appareil.
+  if (/^\/api\/(technique|street|dot)(\/|$)/.test(url.pathname)) return;
 
   // Lectures API : réseau d'abord pour rester à jour, cache en secours.
   if (url.pathname.startsWith("/api/")) {

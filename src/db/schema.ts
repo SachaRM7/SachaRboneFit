@@ -1,3 +1,4 @@
+import type { FormatEffort, Mesure } from "@/lib/engine/mesures";
 import { pgTable, uuid, text, boolean, timestamp, real, integer, bigint, jsonb, date, unique, uniqueIndex, index, check } from "drizzle-orm/pg-core";
 import { relations, sql } from "drizzle-orm";
 import type { FicheTechnique, TypeReglage } from "@/lib/engine/execution";
@@ -197,6 +198,9 @@ export const exercises = pgTable("exercises", {
   equipement: text("equipement"),
   // Identifiant dans la bibliotheque workout-guide : sert aussi de cle des illustrations.
   slug: text("slug"),
+  // Seules les fiches créées à la demande par Street portent cet identifiant.
+  origineStreet: integer("origine_street"),
+  formatEffort: text("format_effort").$type<FormatEffort>(),
   /**
    * Ce qu'on peut dire du MOUVEMENT, indépendamment du lieu et de la personne.
    *
@@ -351,6 +355,7 @@ export const programmeBlocs = pgTable("programme_blocs", {
 });
 
 export const seanceTemplates = pgTable("seance_templates", {
+  datePrevue: date("date_prevue"),
   id: uuid("id").defaultRandom().primaryKey(),
   blocId: uuid("bloc_id").references(() => programmeBlocs.id).notNull(),
   lettre: text("lettre").notNull(),
@@ -436,6 +441,7 @@ export const exerciseInTemplate = pgTable("exercise_in_template", {
 ]);
 
 export const dailyStates = pgTable("daily_states", {
+  nutrition: jsonb("nutrition").$type<{kcal?:number;proteines?:number}>(),
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").references(() => users.id).notNull(),
   date: date("date").notNull(),
@@ -475,6 +481,7 @@ export const dailyStates = pgTable("daily_states", {
 }));
 
 export const sessionLogs = pgTable("session_logs", {
+  street: jsonb("street").$type<{source:string;day:number;week:number;title:string;rounds?:number;reduced?:boolean;key?:string;partial?:boolean;seconds?:number}>(),
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").references(() => users.id).notNull(),
   seanceTemplateId: uuid("seance_template_id").references(() => seanceTemplates.id),
@@ -502,19 +509,26 @@ export const sessionLogs = pgTable("session_logs", {
 });
 
 export const setLogs = pgTable("set_logs", {
+  retour: jsonb("retour").$type<{quality?:string;rir?:number;pain?:boolean}>(),
   id: uuid("id").defaultRandom().primaryKey(),
   sessionLogId: uuid("session_log_id").references(() => sessionLogs.id).notNull(),
   exerciseInstanceId: uuid("exercise_instance_id").references(() => exerciseInstances.id).notNull(),
   numeroSerie: integer("numero_serie").notNull(),
-  repsEffectuees: integer("reps_effectuees").notNull(),
-  charge: real("charge").notNull(),
+  repsEffectuees: integer("reps_effectuees"),
+  charge: real("charge"),
+  mesure: jsonb("mesure").$type<Mesure>(),
   rpeEffectif: real("rpe_effectif"),
   tempoRespecte: boolean("tempo_respecte"),
   reposReelSecondes: integer("repos_reel_secondes"),
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (t) => [
+  check("serie_un_seul_format", sql`
+    (${t.mesure} IS NULL AND ${t.repsEffectuees} IS NOT NULL AND ${t.charge} IS NOT NULL)
+    OR (${t.mesure} IS NOT NULL AND jsonb_typeof(${t.mesure}) = 'object'
+      AND ${t.repsEffectuees} IS NULL AND ${t.charge} IS NULL)`),
+]);
 
 export const bodyWeights = pgTable("body_weights", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -680,6 +694,7 @@ export const weeklyDebriefs = pgTable("weekly_debriefs", {
  * ajustement du volume et calcul de la charge.
  */
 export const sessionPlanItems = pgTable("session_plan_items", {
+  cibleStreet: text("cible_street"),
   id: uuid("id").defaultRandom().primaryKey(),
   sessionLogId: uuid("session_log_id").references(() => sessionLogs.id).notNull(),
   ordre: integer("ordre").notNull(),
@@ -1188,3 +1203,34 @@ export type SessionPlanItem = typeof sessionPlanItems.$inferSelect;
 export type NewSessionPlanItem = typeof sessionPlanItems.$inferInsert;
 export type Contrainte = typeof contraintes.$inferSelect;
 export type NewContrainte = typeof contraintes.$inferInsert;
+
+export const streetProfiles = pgTable("street_profiles", {
+  userId: uuid("user_id").primaryKey().references(() => users.id, {onDelete:"cascade"}),
+  preferences: jsonb("preferences").$type<import("@/lib/street/fit").Preferences>().notNull().default({}),
+  stage: integer("stage").notNull().default(0),
+  stageAt: timestamp("stage_at",{withTimezone:true}),
+  decisions: jsonb("decisions").$type<{date:number;stage:number}[]>().notNull().default([]),
+});
+
+export const dotGrants=pgTable("dot_grants",{
+ id:uuid("id").defaultRandom().primaryKey(),userId:uuid("user_id").notNull().references(()=>users.id,{onDelete:"cascade"}),
+ client:text("client").notNull(),callback:text("callback").notNull(),scope:text("scope").notNull(),challenge:text("challenge").notNull(),
+ codeHash:text("code_hash").unique(),accessHash:text("access_hash").unique(),refreshHash:text("refresh_hash").unique(),
+ expires:bigint("expires",{mode:"number"}).notNull(),renewUntil:bigint("renew_until",{mode:"number"}).notNull(),revoked:boolean("revoked").default(false).notNull()
+});
+export const dotActions=pgTable("dot_actions",{
+ id:uuid("id").defaultRandom().primaryKey(),userId:uuid("user_id").notNull().references(()=>users.id,{onDelete:"cascade"}),
+ grantId:uuid("grant_id").notNull().references(()=>dotGrants.id,{onDelete:"cascade"}),
+ outil:text("outil").notNull(),statut:text("statut").notNull(),cle:text("cle"),empreinte:text("empreinte"),reponse:jsonb("reponse"),
+ date:timestamp("date").notNull().defaultNow()
+},t=>[unique("dot_rejeu").on(t.userId,t.cle)]);
+
+export const techniqueReports=pgTable("technique_reports",{
+ id:uuid("id").primaryKey(),userId:uuid("user_id").notNull().references(()=>users.id,{onDelete:"cascade"}),
+ sessionId:uuid("session_id").references(()=>sessionLogs.id,{onDelete:"cascade"}),
+ serieId:uuid("serie_id").references(()=>setLogs.id,{onDelete:"cascade"}),
+ mouvement:integer("mouvement").notNull(),version:text("version").notNull(),
+ mesures:jsonb("mesures").$type<import("@/lib/video/signal").Mesures>().notNull(),
+ partage:boolean("partage").notNull().default(false),applique:boolean("applique").notNull().default(false),
+ createdAt:timestamp("created_at",{withTimezone:true}).notNull().defaultNow()
+});

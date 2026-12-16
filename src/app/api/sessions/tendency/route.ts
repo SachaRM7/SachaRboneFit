@@ -44,6 +44,7 @@ export async function GET(request: Request) {
     const pilierPerfs: SessionPilierPerf[] = [];
 
     for (const sl of sets) {
+      if (sl.charge === null || sl.repsEffectuees === null) continue;
       // Get exercise instance info
       const instance = await db.query.exerciseInstances.findFirst({
         where: eq(exerciseInstances.id, sl.exerciseInstanceId),

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ChartNoAxesCombined, Square, Stopwatch } from "@/components/ui/icons";
+import { ArrowLeft, Pause, Square, Stopwatch } from "@/components/ui/icons";
 import { MascotteCoach } from "@/components/coach/MascotteCoach";
 import type { ComponentProps } from "react";
 import type { AvancementExercice, VueLive } from "@/lib/live/vue-live";
@@ -16,6 +16,7 @@ interface Props {
   demarreeA?: number;
   dureeCibleMinutes?: number | null;
   dureeMaxMinutes?: number | null;
+  onPause?: () => void;
   onRetour: () => void;
   onAides: () => void;
   onDuree: () => void;
@@ -24,7 +25,7 @@ interface Props {
 }
 
 export function EnteteLive({
-  nom, vue, courant, etats, etatMascotte, demarreeA,
+  nom, vue, courant, etats, etatMascotte, demarreeA, onPause,
   dureeCibleMinutes, dureeMaxMinutes, onRetour, onAides, onDuree, onTerminer, onVue,
 }: Props) {
   const termines = etats.filter((etat) => etat.statut === "termine").length;
@@ -60,11 +61,10 @@ export function EnteteLive({
             <span>Durée</span>
             {demarreeA ? <ChronoSeance demarreeA={demarreeA} dureeCibleMinutes={dureeCibleMinutes} dureeMaxMinutes={dureeMaxMinutes} compact /> : <strong className="chiffres">0 min</strong>}
           </button>
-          <div className="live-focus-summary-item">
-            <ChartNoAxesCombined aria-hidden />
-            <span>Volume estimé</span>
-            <strong className="chiffres">— kg</strong>
-          </div>
+          {onPause && <button type="button" className="live-focus-summary-item min-h-11" onClick={onPause}>
+            <Pause aria-hidden />
+            <strong>Pause</strong>
+          </button>}
         </div>
         <button type="button" className="live-finish-button" onClick={onTerminer}>
           <Square aria-hidden /> Finir la séance

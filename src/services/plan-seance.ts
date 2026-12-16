@@ -1,10 +1,11 @@
+import { mesureSchema, seriesDeForce, type Mesure } from "@/lib/engine/mesures";
 import { db } from "@/db/client";
 import {
   dailyStates, exerciseInTemplate, exerciseInstances, exercises,
   programmeBlocs, seanceTemplates, sessionLogs, sessionPlanItems, setLogs, users,
 } from "@/db/schema";
 import { and, asc, desc, eq, ne, getTableName, inArray, isNull, sql } from "drizzle-orm";
-import { computeFeuJour, etatPourLeMoteur } from "@/lib/engine/feu-biologique";
+import { feuObserve, etatPourLeMoteur } from "@/lib/engine/feu-biologique";
 import { contraintesActives } from "./contraintes";
 import { musclesSousContrainte } from "@/lib/engine/contraintes";
 import { indexerRefus } from "@/lib/engine/refus";
@@ -59,7 +60,7 @@ export class ContexteSeanceInvalide extends Error {
 export interface ResultatConstruction {
   seance: SessionLog;
   items: SessionPlanItem[];
-  feuJour: "vert" | "orange" | "rouge";
+  feuJour: "vert" | "orange" | "rouge" | null;
   ajustement: { totalPct: number; raisons: string[] };
   /** Exercices retires faute d'equivalent dans la salle du jour. */
   ecartes: Array<{ exerciceNom: string; raison: string }>;
@@ -229,6 +230,12 @@ export interface SeanceHistorique {
   sets: Array<{ numero: number; charge: number; reps: number; rpe: number | null }>;
 }
 
+export interface HistoriqueMesure {
+  sessionLogId: string;
+  date: string;
+  series: { numero: number; mesure: Mesure }[];
+}
+
 export const SEANCES_HISTORIQUE_LIVE = 2;
 
 /** Entrée triée par séance décroissante ; une séance reste entière. */
@@ -269,17 +276,20 @@ export async function dernieresSeriesPour(
   userId: string,
   exerciseInstanceIds: string[],
   sessionExclue?: string,
+  mesuresParInstance?: Map<string, HistoriqueMesure[]>,
 ): Promise<Map<string, ReferenceExercice>> {
   const resultat = new Map<string, ReferenceExercice>();
   const instances = [...new Set(exerciseInstanceIds)].filter(Boolean);
   if (instances.length === 0) return resultat;
 
-  const lignes = await db
+  const toutes = await db
     .select({
       exerciseInstanceId: setLogs.exerciseInstanceId,
       sessionLogId: setLogs.sessionLogId,
       date: sessionLogs.date,
       numero: setLogs.numeroSerie,
+      mesure: setLogs.mesure,
+      duree: sessionLogs.dureeMinutes,
       reps: setLogs.repsEffectuees,
       charge: setLogs.charge,
       // Ce que la charge mesure sur cet appareil : zéro est une valeur sur une
@@ -301,6 +311,25 @@ export async function dernieresSeriesPour(
       sessionExclue ? ne(sessionLogs.id, sessionExclue) : undefined,
     ))
     .orderBy(desc(sessionLogs.date), desc(sessionLogs.createdAt), asc(setLogs.numeroSerie));
+  // La présentation du portage ou des durées ne doit jamais fournir une
+  // fausse charge ni des répétitions au moteur de double progression.
+  if (mesuresParInstance) {
+    for (const l of toutes) {
+      if (!l.mesure || l.duree == null) continue;
+      const valide = mesureSchema.safeParse(l.mesure);
+      if (!valide.success) continue;
+      const precedentes = mesuresParInstance.get(l.exerciseInstanceId) ?? [];
+      let seance = precedentes.find((x) => x.sessionLogId === l.sessionLogId);
+      if (!seance) {
+        if (precedentes.length >= SEANCES_HISTORIQUE_LIVE) continue;
+        seance = { sessionLogId: l.sessionLogId, date: l.date, series: [] };
+        precedentes.push(seance);
+        mesuresParInstance.set(l.exerciseInstanceId, precedentes);
+      }
+      seance.series.push({ numero: l.numero, mesure: valide.data });
+    }
+  }
+  const lignes = seriesDeForce(toutes);
 
   const parInstance = new Map<string, typeof lignes>();
   for (const ligne of lignes) {
@@ -393,7 +422,7 @@ export async function construireSeanceDuJour(ctx: ContexteSeance): Promise<Resul
 
   const etat: DailyStateInput | null = etatDuJour ? etatPourLeMoteur(etatDuJour) : null;
 
-  const feuJour = etat ? computeFeuJour(etat).feu : "vert";
+  const feuJour = feuObserve(etatDuJour ?? null);
 
   // Un exercice retiré du programme ne se planifie plus. Sa ligne reste en base
   // parce que des séances passées la citent, mais elle ne construit plus rien.
@@ -645,6 +674,7 @@ export interface ItemPlanEnrichi {
   musclesPrincipaux: string[];
   musclesSecondaires?: string[];
   slug: string | null;
+  formatEffort?: import("@/lib/engine/mesures").FormatEffort | null;
   seriesCibles: number;
   seriesPrevuesAvantAjustement: number | null;
   fourchetteRepsMin: number;
@@ -690,6 +720,7 @@ export interface ItemPlanEnrichi {
   historique: { charge: number; reps: number; rpe: number | null }[];
   /** Historique daté de présentation, distinct de la référence de progression. */
   historiqueSeances: SeanceHistorique[];
+  historiqueMesures?: HistoriqueMesure[];
   /** Proposition explicable de cold-start, calculée à la lecture et jamais persistée. */
   premiereCharge: EstimationPremiereCharge;
 }
@@ -707,6 +738,7 @@ export async function lirePlan(userId: string, sessionLogId: string) {
   const lignes = await db
     .select({
       planItemId: sessionPlanItems.id,
+      cibleStreet: sessionPlanItems.cibleStreet,
       ordre: sessionPlanItems.ordre,
       exerciseInstanceId: sessionPlanItems.exerciseInstanceId,
       seriesCibles: sessionPlanItems.seriesCibles,
@@ -746,6 +778,7 @@ export async function lirePlan(userId: string, sessionLogId: string) {
       chargeMax: exerciseInstances.chargeMax,
       nom: exercises.nom,
       slug: exercises.slug,
+      formatEffort: exercises.formatEffort,
       categorieRole: exercises.categorieRole,
       profilTension: exercises.profilTension,
       musclesPrincipaux: exercises.musclesPrincipaux,
@@ -763,8 +796,9 @@ export async function lirePlan(userId: string, sessionLogId: string) {
   // Même lecture groupée que la construction : un plan de six exercices
   // demandait six lectures d'historique, l'écran de séance les attendait
   // toutes avant d'afficher quoi que ce soit.
+  const mesuresParInstance = new Map<string, HistoriqueMesure[]>();
   const [references, contexteColdStart] = await Promise.all([
-    dernieresSeriesPour(userId, lignes.map((l) => l.exerciseInstanceId)),
+    dernieresSeriesPour(userId, lignes.map((l) => l.exerciseInstanceId), sessionLogId, mesuresParInstance),
     chargerContexteColdStart(userId),
   ]);
 
@@ -801,6 +835,7 @@ export async function lirePlan(userId: string, sessionLogId: string) {
         id: l.exerciseInstanceId,
         exerciseId: l.exerciseId,
         planItemId: l.planItemId,
+        cibleStreet: machineDuProgramme || (seance.street && l.raisonSubstitution) ? l.cibleStreet : null,
         ordre: l.ordre,
         nom: l.nom,
         machineNom: l.machineNom,
@@ -809,6 +844,7 @@ export async function lirePlan(userId: string, sessionLogId: string) {
         musclesPrincipaux: l.musclesPrincipaux ?? [],
         musclesSecondaires: l.musclesSecondaires ?? [],
         slug: l.slug,
+        formatEffort: l.formatEffort,
         seriesCibles: l.seriesCibles,
         seriesPrevuesAvantAjustement: l.seriesPrevuesAvantAjustement,
         fourchetteRepsMin: l.fourchetteRepsMin,
@@ -847,6 +883,7 @@ export async function lirePlan(userId: string, sessionLogId: string) {
             : []),
         historique,
         historiqueSeances: derniere?.historiqueSeances ?? [],
+        historiqueMesures: mesuresParInstance.get(l.exerciseInstanceId),
         premiereCharge,
       };
     }),

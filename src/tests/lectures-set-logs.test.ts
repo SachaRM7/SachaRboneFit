@@ -108,6 +108,16 @@ function compter(texte: string, motif: RegExp): number {
 type Justification = "regle-dans-la-requete" | "bornee-par-des-seances" | "archive-assumee";
 
 const LECTEURS: Record<string, { lectures: number; pourquoi: Justification; note?: string }> = {
+  "services/street.ts": { lectures: 1, pourquoi: "regle-dans-la-requete" },
+  "app/(app)/programme/video/page.tsx": { lectures: 1, pourquoi: "regle-dans-la-requete" },
+  "app/api/technique/route.ts": {
+    lectures: 1, pourquoi: "bornee-par-des-seances",
+    note: "La série doit appartenir à la séance du compte relue juste avant, hors archives.",
+  },
+  "lib/dot/tools.ts": {
+    lectures: 2, pourquoi: "bornee-par-des-seances",
+    note: "Les performances utilisent seancesRealisees. La vérification avant saisie est limitée à la séance courante vérifiée, hors archives.",
+  },
   "services/contexte-coach.ts": {
     lectures: 2, pourquoi: "bornee-par-des-seances",
     note: "Live : séance authentifiée non archivée vérifiée avant ses séries. Machine de l'historique : jointure avec session_logs et filtre explicite du compte et de l'archivage.",

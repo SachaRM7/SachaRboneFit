@@ -83,6 +83,8 @@ export const ANOMALIES_ILLUSTRATIONS: Record<string, AnomalieIllustration> = {
  * remarque à peine ; une illustration fausse s'imite devant la machine.
  */
 export function imagesAffichables(slug: string, nbFrames = 3): number[] {
+  // Ces variantes possèdent une fiche technique, sans séquence SVG vérifiée.
+  if (slug.startsWith("street-") || slug === "dead-bug-alterne") return [];
   const toutes = Array.from({ length: nbFrames }, (_, i) => i + 1);
   const ecartees = ANOMALIES_ILLUSTRATIONS[slug]?.imagesEcartees ?? [];
   return toutes.filter((n) => !ecartees.includes(n));

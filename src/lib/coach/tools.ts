@@ -1,3 +1,4 @@
+import { seriesDeForce } from "@/lib/engine/mesures";
 import { db } from "@/db/client";
 import { estimer1RMDepuisRpe } from "@/lib/engine/records";
 import { setLogs, sessionLogs, exercises, exerciseInstances, sessionIncidents, sessionPlanItems } from "@/db/schema";
@@ -142,7 +143,7 @@ export async function getExerciseHistory(
     .from(setLogs)
     .innerJoin(sessionLogs, eq(sessionLogs.id, setLogs.sessionLogId))
     .where(and(eq(setLogs.exerciseInstanceId, exerciseInstanceId), seancesActives(userId)))
-    .orderBy(desc(setLogs.createdAt));
+    .orderBy(desc(setLogs.createdAt)).then(seriesDeForce);
 
   // Ce qui avait été PRESCRIT ce jour-là, pour le comparer à ce qui a été fait.
   //
@@ -255,6 +256,7 @@ export async function getWeeklySummary(
       });
       if (!exercise) continue;
 
+      if (set.charge === null || set.repsEffectuees === null) continue;
       const volume = set.charge * set.repsEffectuees;
       const pilier = exercise.pilier || "core";
       pilierVolumes[pilier] = (pilierVolumes[pilier] || 0) + volume;
@@ -374,10 +376,10 @@ export async function suggestNextSetsTool(
    * Une instance dont tout l'historique est archivé redevient donc, ici, une
    * instance sans historique : c'est le sens même de l'archivage.
    */
-  const lastSets = await db.query.setLogs.findMany({
+  const lastSets = (await db.query.setLogs.findMany({
     where: and(eq(setLogs.exerciseInstanceId, exerciseInstanceId), seriesActives(userId)),
     orderBy: [desc(setLogs.createdAt)],
-  });
+  })).filter((s): s is typeof s & { charge: number; repsEffectuees: number } => s.mesure === null);
 
   if (lastSets.length === 0) {
     return { success: true, output: "Pas d'historique pour cet exercice. Charge de départ non connue." };

@@ -1,3 +1,4 @@
+import { seriesDeForce } from "@/lib/engine/mesures";
 import { NextResponse } from "next/server";
 import { db } from "@/db/client";
 import { sessionLogs, setLogs, exerciseInstances, exercises } from "@/db/schema";
@@ -46,7 +47,7 @@ export async function GET(request: Request) {
         gte(sessionLogs.date, depuis),
       ),
     )
-    .orderBy(asc(sessionLogs.date));
+    .orderBy(asc(sessionLogs.date)).then(seriesDeForce);
 
   const parSemaine = new Map<string, Record<string, number>>();
 

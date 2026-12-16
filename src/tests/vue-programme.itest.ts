@@ -210,12 +210,13 @@ describe("vue du programme", () => {
     expect(v.semaine[1]!.adaptee).toBe(false);
   });
 
-  it("ignore une séance de la semaine précédente", async () => {
+  it("poursuit la rotation du bloc sans compter la séance de la semaine précédente", async () => {
     await creerBloc("volume", "2026-07-20");
     await enregistrerSeance("2026-07-29", templates[0]!);
 
     const v = await vueDuProgramme(U, AUJOURDHUI);
-    expect(v.semaine.map((s) => s.etat)).toEqual(["prochaine", "a_venir"]);
+    expect(v.semaine.map((s) => s.faiteLe)).toEqual([null, null]);
+    expect(v.semaine.map((s) => s.etat)).toEqual(["a_venir", "prochaine"]);
   });
 
   it("attend un historique avant de lire l'état du corps", async () => {

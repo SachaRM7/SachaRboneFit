@@ -1,3 +1,4 @@
+import { seriesDeForce } from "@/lib/engine/mesures";
 import { NextResponse } from "next/server";
 import { estimer1RMDepuisRpe } from "@/lib/engine/records";
 import { db } from "@/db/client";
@@ -63,7 +64,7 @@ export async function GET(request: Request) {
         gte(sessionLogs.date, depuis),
       ),
     )
-    .orderBy(asc(sessionLogs.date));
+    .orderBy(asc(sessionLogs.date)).then(seriesDeForce);
 
   const parSeance = new Map<
     string,

@@ -1,4 +1,6 @@
 "use client";
+import { imagesAffichables } from "@/lib/referentiels/illustrations";
+import { ChampsMesure, resumeMesure } from "./ChampsMesure";
 import { useState, type ReactNode } from "react";
 import { IllustrationExercice } from "@/components/exercises/IllustrationExercice";
 import { Check, Pencil, Plus, Trash2 } from "@/components/ui/icons";
@@ -103,7 +105,8 @@ export function TableauSeries({
     seriesEnPlus,
   } = useSaisieSeries({ exercice, rpeReduction, modeReserve, onSerieValidee });
 
-  const consigne = consigneDeSaisie(
+  const saisieCharge = !exercice.formatEffort && exercice.conventionCharge !== "sans_charge";
+  const consigne = saisieCharge && consigneDeSaisie(
     exercice.conventionCharge,
     exercice.natureCharge,
     exercice.poidsNonCompte,
@@ -122,7 +125,7 @@ export function TableauSeries({
   const champ = "serie-champ";
   const complet = avancement.faites >= avancement.cibles;
   const faites = lignes.filter(estValidee);
-  const sansRepere = (exercice.historique ?? []).length === 0;
+  const sansRepere = saisieCharge && (exercice.historique ?? []).length === 0;
   const afficheGuidagePremierRepere = sansRepere && modeReserve;
   const numeroDuDernierEssai = faites.at(-1) ?? serieCourante;
   const valeursDuDernierEssai = numeroDuDernierEssai === null
@@ -142,7 +145,7 @@ export function TableauSeries({
       data-reporte={reporte ? "" : undefined}
     >
       <header className="live-carte-tete">
-        {exercice.slug && (
+        {exercice.slug && imagesAffichables(exercice.slug).length > 0 && (
           /* L'illustration est la porte d'entrée de la démonstration : la cible
              est déjà là, et personne n'a besoin d'un bouton « voir le
              mouvement » à côté d'une image du mouvement. */
@@ -169,8 +172,7 @@ export function TableauSeries({
             {exercice.machineNom && exercice.machineNom !== exercice.nom
               ? `${exercice.machineNom} · `
               : ""}
-            {exercice.seriesCibles} × {exercice.fourchetteRepsMin}–
-            {exercice.fourchetteRepsMax}
+            {exercice.seriesCibles}{exercice.formatEffort ? " séries" : ` × ${exercice.fourchetteRepsMin}–${exercice.fourchetteRepsMax}`}
             {tempoDeLaPrescription ? ` · tempo ${tempoDeLaPrescription}` : ""}
             {exercice.reposSecondes ? ` · repos ${exercice.reposSecondes} s` : ""}
             {/* Dit dans la même ligne discrète que le reste : la colonne RPE
@@ -314,11 +316,12 @@ export function TableauSeries({
                       réellement la saisie.
                     */
                     <p className="live-serie-resume chiffres">
-                      {v.charge || "—"}
+                      {exercice.formatEffort ? resumeMesure(exercice.formatEffort, v) : <>
+                      {exercice.conventionCharge !== "sans_charge" && <>{v.charge || "—"}
                       <small>{libelleChampCharge(exercice.natureCharge)}</small>
-                      <i>×</i>
+                      <i>×</i></>}
                       {v.reps || "—"}
-                      <small>reps</small>
+                      <small>reps</small></>}
                       {v.rpe && (
                         <>
                           <i>·</i>
@@ -330,6 +333,8 @@ export function TableauSeries({
                     </p>
                   ) : (
                     <div className="live-serie-champs">
+                      {exercice.formatEffort ? <ChampsMesure format={exercice.formatEffort} numero={numero} valeurs={v} ecrire={(k, texte) => ecrire(numero, k, texte)} /> : <>
+                      {exercice.conventionCharge !== "sans_charge" &&
                       <label>
                         <span>{libelleChampCharge(exercice.natureCharge)}</span>
                         <input
@@ -340,7 +345,7 @@ export function TableauSeries({
                           aria-label={`Charge série ${numero}`}
                           className={champ}
                         />
-                      </label>
+                      </label>}
                       <label>
                         <span>Reps</span>
                         <input
@@ -351,7 +356,7 @@ export function TableauSeries({
                           aria-label={`Répétitions série ${numero}`}
                           className={champ}
                         />
-                      </label>
+                      </label></>}
                       <label>
                         <span>{modeReserve ? "Ressenti" : "RPE"}</span>
                         {modeReserve ? (

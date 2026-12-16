@@ -51,6 +51,7 @@ export function revisionSuivante(): number {
 
 /** Une série telle que la route l'attend. */
 export interface SerieAPousser {
+  mesure?: import("@/lib/engine/mesures").Mesure | null;
   /**
    * La révision de l'INTENTION, décidée au moment du geste.
    *
@@ -62,8 +63,8 @@ export interface SerieAPousser {
   revision: number;
   exerciseInstanceId: string;
   numeroSerie: number;
-  repsEffectuees: number;
-  charge: number;
+  repsEffectuees: number | null;
+  charge: number | null;
   rpeEffectif?: number | null;
   tempoRespecte?: boolean | null;
   reposReelSecondes?: number | null;

@@ -20,6 +20,7 @@ export function DemonstrationExercice({
   const [image, setImage] = useState<number | undefined>();
   const images = imagesAffichables(slug, nbFrames);
   const source = ANOMALIES_ILLUSTRATIONS[slug]?.demonstration;
+  if (!images.length && !source) return null;
   if (!images.length)
     return (
       <section className="movement-demo">

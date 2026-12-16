@@ -1,3 +1,4 @@
+import { seriesDeForce } from "@/lib/engine/mesures";
 import { db } from "@/db/client";
 import { seancesRealisees } from "@/db/archivage";
 import type { Lecteur } from "@/db/lecteur";
@@ -103,7 +104,7 @@ export async function mesurerCycle(
           rpe: setLogs.rpeEffectif,
         })
         .from(setLogs)
-        .where(inArray(setLogs.sessionLogId, seances.map((s) => s.id)))
+        .where(inArray(setLogs.sessionLogId, seances.map((s) => s.id))).then(seriesDeForce)
     : [];
 
   const entrees: EntreeSeance[] = seances.map((s) => {

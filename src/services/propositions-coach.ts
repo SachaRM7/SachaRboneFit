@@ -260,6 +260,7 @@ export interface PropositionPreparee {
  * propriété.
  */
 export async function preparerProposition(entrees: {
+  ecriture?: import("@/db/lecteur").Lecteur;
   userId: string;
   seanceTemplateId: string;
   operation: Operation;
@@ -286,7 +287,7 @@ export async function preparerProposition(entrees: {
 
   const apercu = construireApercu(cible.lignes, projection.lignes, controle.avertissements);
 
-  const [ligne] = await db
+  const [ligne] = await (entrees.ecriture ?? db)
     .insert(coachPropositions)
     .values({
       userId,

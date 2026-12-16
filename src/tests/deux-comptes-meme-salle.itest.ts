@@ -387,6 +387,12 @@ describe("deux comptes dans la même salle", () => {
     expect(creees.length).toBeGreaterThan(0);
     expect(creees.length).toBeLessThan(20);
     for (const c of creees) {
+      if (EXOS[idsExercices.indexOf(c.exerciseId)]?.equipement === "poids_du_corps") {
+        expect(c.conventionCharge).toBe("sans_charge");
+        expect(c.notesMachine).toBeNull();
+        expect(c.incrementsPossibles).toEqual([]);
+        continue;
+      }
       expect(c.notesMachine).toMatch(/Déduit du matériel/);
       expect(c.incrementsPossibles?.length).toBeGreaterThan(0);
     }

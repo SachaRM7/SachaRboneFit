@@ -33,6 +33,17 @@ describe("double progression", () => {
     expect(r.messageProgression).toContain("82.5");
   });
 
+  it("répartit les répétitions avant de passer au palier suivant", () => {
+    const suite = [[6,6,6], [7,6,6], [7,7,6], [7,7,7], [8,7,7], [8,8,7], [8,8,8]];
+    for (const [i, precedent] of suite.slice(0, -1).entries()) {
+      const sets = precedent.map((reps, j) => ({ numero: j + 1, reps, charge: 80, rpe: 8 }));
+      const suggestion = computeNextSets({ sets }, cible);
+      expect(suggestion.reps).toEqual(suite[i + 1]);
+      expect(suggestion.charge).toBe(80);
+      expect(sets.map((x) => x.reps)).toEqual(precedent);
+    }
+  });
+
   it("fourchette non completee : garde la charge et ajoute une rep sur la premiere serie non maximale", () => {
     const r = computeNextSets(
       { sets: [
@@ -102,7 +113,7 @@ describe("le RPE entre dans la décision", () => {
     expect(r.messageProgression).toContain("+2.5 kg");
   });
 
-  it("fourchette complétée à effort maximal : on charge quand même, mais on prévient", () => {
+  it("fourchette complétée à effort maximal : on consolide sans hausse", () => {
     const r = computeNextSets(
       { sets: [
         { numero: 1, reps: 8, charge: 80, rpe: 9.5 },
@@ -111,9 +122,9 @@ describe("le RPE entre dans la décision", () => {
       ] },
       cible,
     );
-    expect(r.charge).toBe(82.5);
+    expect(r.charge).toBe(80);
     expect(r.fourchetteCompletee).toBe(true);
-    expect(r.messageProgression).toContain("piquer");
+    expect(r.consolidation).toBe(true);
   });
 
   it("fourchette non complétée à effort maximal : on répète, on n'ajoute rien", () => {
@@ -290,9 +301,9 @@ describe("motif de progression", () => {
     expect(computeNextSets({ sets: auMax(3) }, cible).motifProgression).toBe("montee");
   });
 
-  it("montée sur effort déjà maximal", () => {
+  it("pas de montée sur effort déjà maximal", () => {
     expect(computeNextSets({ sets: auMax(3, 10) }, cible).motifProgression)
-      .toBe("montee_effort_maximal");
+      .toBe("consolidation_effort");
   });
 
   it("consolidation sur effort maximal", () => {

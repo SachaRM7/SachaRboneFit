@@ -180,3 +180,11 @@ export function computeFeuTendance(input: FeuTendanceInput): FeuTendanceResult {
     contexteNormal,
   };
 }
+
+/** Les valeurs de repli ne sont pas des preuves de récupération. */
+export function feuObserve(etat: Parameters<typeof etatPourLeMoteur>[0] | null): FeuBiologique | null {
+  if (!etat) return null;
+  const feu = computeFeuJour(etatPourLeMoteur(etat)).feu;
+  if (feu === "vert" && (etat.sommeilHeures == null || etat.energieDepart == null)) return null;
+  return feu;
+}

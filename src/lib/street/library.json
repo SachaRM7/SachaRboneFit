@@ -1,0 +1,2854 @@
+[
+  {
+    "id": 14,
+    "fr": "Course continue",
+    "en": "Steady run",
+    "family": "Cardio",
+    "level": 1,
+    "gear": [],
+    "main": [
+      13,
+      14,
+      17
+    ],
+    "secondary": [
+      15
+    ],
+    "stabilizers": [
+      11,
+      12
+    ],
+    "description": "Tu cours à allure facile sans coupure prévue.",
+    "goal": "Développer ton endurance à un rythme durable.",
+    "start": "Après une marche active, commence à trottiner sur terrain régulier.",
+    "steps": [
+      "Trouve une foulée légère, pieds proches de l’aplomb des hanches.",
+      "Relâche les épaules et maintiens une allure de conversation.",
+      "Termine par quelques minutes de marche."
+    ],
+    "breath": "Adapte le souffle à ta foulée sans imposer de cadence.",
+    "range": "Garde des foulées confortables sans chercher à les allonger.",
+    "errors": "Évite le départ trop rapide et les appuis loin devant.",
+    "safety": "Marche si l’effort devient trop intense, arrête en cas de douleur.",
+    "easier": "Alterne course et marche.",
+    "harder": "Allonge un peu la durée à allure égale.",
+    "alternative": "Choisis une marche rapide sans impact de course.",
+    "criteria": "Prolonge après plusieurs sorties faciles bien tolérées le lendemain.",
+    "unit": "s"
+  },
+  {
+    "id": 69,
+    "fr": "Fractionné modéré",
+    "en": "Moderate run-walk intervals",
+    "family": "Cardio",
+    "level": 1,
+    "gear": [],
+    "main": [
+      13,
+      14,
+      17
+    ],
+    "secondary": [
+      15
+    ],
+    "stabilizers": [
+      11,
+      12
+    ],
+    "description": "Tu alternes un trot facile et une marche de récupération.",
+    "goal": "Découvrir la course par petits efforts répétés.",
+    "start": "Commence par une marche active sur une boucle plate et dégagée.",
+    "steps": [
+      "Passe au trot sans accélération brusque.",
+      "Reviens à la marche à la fin de chaque effort.",
+      "Attends de reparler aisément avant de repartir."
+    ],
+    "breath": "Garde une respiration souple même au trot.",
+    "range": "Choisis des foulées courtes et légères.",
+    "errors": "Évite de sprinter ou de raccourcir la récupération à tout prix.",
+    "safety": "Marche jusqu’à la fin en cas de fatigue inhabituelle et arrête si tu ressens une douleur.",
+    "easier": "Alterne deux vitesses de marche.",
+    "harder": "Allonge légèrement chaque trot à repos égal.",
+    "alternative": "Marche sur place à deux cadences.",
+    "criteria": "Prolonge les trots quand le dernier reste aussi facile que le premier sur plusieurs sorties.",
+    "unit": "s"
+  },
+  {
+    "id": 77,
+    "fr": "Marche douce",
+    "en": "Easy walk",
+    "family": "Cardio",
+    "level": 1,
+    "gear": [],
+    "main": [
+      13,
+      17
+    ],
+    "secondary": [
+      14,
+      15
+    ],
+    "stabilizers": [
+      11,
+      12
+    ],
+    "description": "Tu marches sans objectif de vitesse.",
+    "goal": "Bouger tranquillement lors d’une journée légère.",
+    "start": "Choisis un parcours court, facile à interrompre, et relâche les épaules.",
+    "steps": [
+      "Commence par de petits pas.",
+      "Garde une allure qui permet de discuter sans effort.",
+      "Fais demi-tour en gardant de l’énergie pour le retour."
+    ],
+    "breath": "Respire naturellement sans chercher à accélérer.",
+    "range": "Garde un pas souple et confortable.",
+    "errors": "Évite de transformer la promenade en test de vitesse.",
+    "safety": "Choisis le repos si marcher aggrave une douleur ou la fatigue.",
+    "easier": "Fais quelques pas chez toi entre deux pauses.",
+    "harder": "Ajoute une courte boucle si tu en as envie.",
+    "alternative": "Marche doucement sur place.",
+    "criteria": "Prolonge si tu termines aussi frais qu’au départ.",
+    "unit": "s"
+  },
+  {
+    "id": 12,
+    "fr": "Marche rapide",
+    "en": "Brisk walk",
+    "family": "Cardio",
+    "level": 1,
+    "gear": [],
+    "main": [
+      13,
+      17
+    ],
+    "secondary": [
+      14,
+      15
+    ],
+    "stabilizers": [
+      11,
+      12
+    ],
+    "description": "Tu marches à une allure soutenue qui te laisse parler.",
+    "goal": "Construire une base d’endurance accessible.",
+    "start": "Choisis un trajet plat et commence par quelques minutes faciles.",
+    "steps": [
+      "Accélère en augmentant un peu la cadence.",
+      "Balance les bras naturellement, mains détendues.",
+      "Ralentis pour finir en aisance."
+    ],
+    "breath": "Respire librement et vérifie que tu peux dire une phrase.",
+    "range": "Garde une longueur de pas confortable.",
+    "errors": "Évite les grandes enjambées qui freinent ta marche.",
+    "safety": "Ralentis si tu as du mal à parler et arrête-toi en cas de malaise.",
+    "easier": "Alterne marche douce et marche rapide.",
+    "harder": "Prolonge la partie soutenue.",
+    "alternative": "Marche activement sur place.",
+    "criteria": "Ajoute quelques minutes quand tu termines en aisance sur plusieurs sorties.",
+    "unit": "s"
+  },
+  {
+    "id": 70,
+    "fr": "Accélérations progressives",
+    "en": "Strides",
+    "family": "Cardio",
+    "level": 2,
+    "gear": [],
+    "main": [
+      13,
+      15,
+      17
+    ],
+    "secondary": [
+      14
+    ],
+    "stabilizers": [
+      11,
+      12
+    ],
+    "description": "Tu augmentes progressivement ta vitesse sur une courte ligne droite.",
+    "goal": "Apprendre à courir plus vite en restant détendu.",
+    "start": "Échauffe-toi au trot puis choisis un sol régulier avec de la marge pour ralentir.",
+    "steps": [
+      "Commence à allure facile.",
+      "Augmente doucement la cadence jusqu’à une allure vive maîtrisée.",
+      "Décélère sur plusieurs pas puis reviens en marchant."
+    ],
+    "breath": "Souffle librement et retrouve une respiration calme avant de repartir.",
+    "range": "Laisse la foulée s’ouvrir naturellement sans tendre la jambe devant.",
+    "errors": "Évite de partir à fond et de freiner net.",
+    "safety": "Réserve les accélérations aux sorties de course déjà bien tolérées.",
+    "easier": "Limite la vitesse en fin de ligne droite.",
+    "harder": "Ajoute un passage après récupération complète.",
+    "alternative": "Accélère ta marche progressivement pour travailler la cadence sans courir.",
+    "criteria": "Ajoute un passage quand tu accélères et ralentis sans crispation ni gêne le lendemain.",
+    "unit": "s"
+  },
+  {
+    "id": 71,
+    "fr": "Sprint court",
+    "en": "Short sprint",
+    "family": "Cardio",
+    "level": 3,
+    "gear": [],
+    "main": [
+      13,
+      15,
+      17
+    ],
+    "secondary": [
+      14
+    ],
+    "stabilizers": [
+      11,
+      12
+    ],
+    "description": "Tu cours très vite sur un effort bref après une mise en vitesse.",
+    "goal": "Développer la vitesse et la puissance des appuis.",
+    "start": "Après échauffement et accélérations progressives, place un pied devant l’autre sur une ligne droite dégagée.",
+    "steps": [
+      "Pousse le sol derrière toi et accompagne avec les bras.",
+      "Redresse-toi progressivement en gagnant de la vitesse.",
+      "Reste relâché puis réduis ta vitesse sur une longue zone libre."
+    ],
+    "breath": "Expire au départ et laisse le souffle suivre l’effort.",
+    "range": "Évite de chercher le sol loin devant toi.",
+    "errors": "Ne crispe ni les poings ni la mâchoire.",
+    "safety": "Attends de maîtriser les accélérations, récupère complètement et cesse à la moindre alerte musculaire.",
+    "easier": "Fais une accélération progressive sous-maximale.",
+    "harder": "Travaille le départ avec un encadrement adapté.",
+    "alternative": "Pratique la marche rapide sur place pour la cadence, sans reproduire la puissance du sprint.",
+    "criteria": "N’augmente la vitesse qu’après plusieurs sorties sans gêne et avec une décélération maîtrisée.",
+    "unit": "s"
+  },
+  {
+    "id": 32,
+    "fr": "Sprint fractionné",
+    "en": "Repeated sprints",
+    "family": "Cardio",
+    "level": 3,
+    "gear": [],
+    "main": [
+      13,
+      15,
+      17
+    ],
+    "secondary": [
+      14
+    ],
+    "stabilizers": [
+      11,
+      12
+    ],
+    "description": "Tu alternes de courts efforts rapides et une récupération en marchant.",
+    "goal": "Répéter des accélérations de qualité sans viser une vitesse maximale.",
+    "start": "Après un échauffement complet et plusieurs montées en vitesse, repère une zone de freinage libre.",
+    "steps": [
+      "Accélère progressivement sur une ligne droite.",
+      "Reste rapide et relâché sur le temps d’effort.",
+      "Décélère par étapes et marche jusqu’au retour de l’aisance.",
+      "Repars seulement si tes appuis restent précis."
+    ],
+    "breath": "Laisse le souffle s’accélérer puis récupère complètement.",
+    "range": "Garde les appuis proches du corps sans chercher à bondir.",
+    "errors": "Évite d’enchaîner quand la foulée se dégrade.",
+    "safety": "Passe au sprint répété uniquement si tu maîtrises déjà les accélérations et cesse dès une tension inhabituelle.",
+    "easier": "Choisis du fractionné modéré.",
+    "harder": "Ajoute une seule répétition sans réduire le repos.",
+    "alternative": "Alterne marche rapide et lente pour l’endurance, sans effet de sprint.",
+    "criteria": "Augmente le nombre d’efforts si les derniers restent aussi nets que les premiers sur plusieurs séances.",
+    "unit": "s"
+  },
+  {
+    "id": 11,
+    "fr": "Dead bug alterné",
+    "en": "Dead bug",
+    "level": 1,
+    "gear": [],
+    "main": [
+      11,
+      12
+    ],
+    "secondary": [
+      14
+    ],
+    "stabilizers": [
+      1,
+      8
+    ],
+    "description": "Tu éloignes un bras et la jambe opposée en gardant le tronc stable.",
+    "goal": "Coordonner les membres sans cambrer le dos.",
+    "start": "Sur le dos, bras vers le plafond, genoux au-dessus des hanches et tibias horizontaux.",
+    "steps": [
+      "Stabilise ton bassin et relâche la nuque.",
+      "Tends lentement une jambe et passe le bras opposé derrière la tête.",
+      "Reviens au centre puis inverse les côtés."
+    ],
+    "breath": "Expire pendant l’extension et inspire au retour.",
+    "range": "Arrête les membres avant que le bas du dos ne se soulève davantage.",
+    "errors": "Les côtes se soulèvent ou le bassin tourne.",
+    "safety": "Garde les genoux pliés si tu sens une tension lombaire.",
+    "easier": "Touche le sol avec un talon à la fois, bras fixes.",
+    "harder": "Allonge simultanément le bras et la jambe plus près du sol.",
+    "alternative": "Glissement alterné des talons au sol.",
+    "criteria": "Allonge le levier quand le bassin reste immobile des deux côtés.",
+    "family": "Gainage",
+    "unit": "rep",
+    "linkLabel": "Dead bug",
+    "link": "https://musclewiki.com/fr-fr/exercise/dead-bug"
+  },
+  {
+    "id": 54,
+    "fr": "Planche latérale",
+    "en": "Side plank",
+    "level": 1,
+    "gear": [],
+    "main": [
+      12
+    ],
+    "secondary": [
+      11,
+      13
+    ],
+    "stabilizers": [
+      2,
+      7
+    ],
+    "description": "De côté sur un avant-bras, tu maintiens les hanches au-dessus du sol.",
+    "goal": "Résister à l’inclinaison du tronc et stabiliser le bassin.",
+    "start": "Allongé de côté, coude sous l’épaule et pieds décalés l’un devant l’autre.",
+    "steps": [
+      "Pousse le sol avec l’avant-bras.",
+      "Soulève le bassin en gardant les épaules superposées.",
+      "Maintiens, repose le bassin puis change de côté."
+    ],
+    "breath": "Respire régulièrement en ouvrant les côtes vers le plafond.",
+    "range": "Garde la tête, le bassin et les chevilles dans le même axe.",
+    "errors": "L’épaule s’affaisse ou le torse tourne vers le sol.",
+    "safety": "Repose-toi avant que l’épaule d’appui devienne douloureuse.",
+    "easier": "Planche latérale sur les genoux fléchis.",
+    "harder": "Planche latérale avec jambe supérieure levée.",
+    "alternative": "Appui latéral debout, avant-bras au mur.",
+    "criteria": "Prolonge légèrement la tenue quand le bassin reste haut des deux côtés.",
+    "family": "Gainage",
+    "unit": "s",
+    "linkLabel": "Planche latérale sur le coude",
+    "link": "https://musclewiki.com/fr-fr/exercise/elbow-side-plank"
+  },
+  {
+    "id": 4,
+    "fr": "Planche sur les avant-bras",
+    "en": "Forearm plank",
+    "level": 1,
+    "gear": [],
+    "main": [
+      11
+    ],
+    "secondary": [
+      12,
+      13
+    ],
+    "stabilizers": [
+      1,
+      14
+    ],
+    "description": "Tu maintiens le corps aligné au-dessus du sol.",
+    "goal": "Résister au creusement du bas du dos.",
+    "start": "Coudes sous les épaules, avant-bras parallèles et orteils au sol.",
+    "steps": [
+      "Repousse le sol avec les avant-bras.",
+      "Soulève le bassin et contracte légèrement cuisses et fessiers.",
+      "Maintiens l’alignement puis repose les genoux."
+    ],
+    "breath": "Garde un souffle régulier en laissant les côtes s’ouvrir sur les côtés.",
+    "range": "Aligne les oreilles, les épaules, les hanches et les chevilles.",
+    "errors": "Le ventre tombe ou les fesses montent en fin de série.",
+    "safety": "Pose les genoux dès que tu ne peux plus tenir la position.",
+    "easier": "Planche sur les genoux.",
+    "harder": "Planche avec les coudes légèrement avancés.",
+    "alternative": "Planche debout, avant-bras au mur.",
+    "criteria": "Ajoute quelques secondes quand tu respires librement jusqu’à la fin.",
+    "family": "Gainage",
+    "unit": "s",
+    "linkLabel": "Planche sur les avant-bras",
+    "link": "https://musclewiki.com/fr-fr/exercise/forearm-plank"
+  },
+  {
+    "id": 55,
+    "fr": "Gainage en cuillère",
+    "en": "Hollow body hold",
+    "level": 2,
+    "gear": [],
+    "main": [
+      11
+    ],
+    "secondary": [
+      12,
+      14
+    ],
+    "stabilizers": [
+      1
+    ],
+    "description": "Sur le dos, tu tiens une position courbe avec les jambes décollées.",
+    "goal": "Maintenir le bassin enroulé malgré le poids des jambes.",
+    "start": "Sur le dos, genoux rapprochés du buste et bras tendus vers les pieds.",
+    "steps": [
+      "Rapproche légèrement les côtes du bassin et garde les lombaires au sol.",
+      "Soulève le haut des épaules et tends progressivement les jambes.",
+      "Tiens la position puis replie les genoux avant de te reposer."
+    ],
+    "breath": "Expire en te plaçant puis conserve de petites respirations régulières.",
+    "range": "Garde les jambes assez hautes pour maintenir le contact lombaire.",
+    "errors": "Le bas du dos se décolle ou le menton se plaque sur le sternum.",
+    "safety": "Replie les jambes en cas de tension dans le bas du dos.",
+    "easier": "Tenue en position groupée.",
+    "harder": "Bras tendus derrière la tête.",
+    "alternative": "Dead bug alterné au sol.",
+    "criteria": "Éloigne un seul levier à la fois quand tu tiens sans cambrer ni bloquer le souffle.",
+    "family": "Gainage",
+    "unit": "s",
+    "linkLabel": "Hollow body",
+    "link": "https://musclewiki.com/fr-fr/exercise/hollow-hold"
+  },
+  {
+    "id": 56,
+    "fr": "Relevés de genoux en suspension",
+    "en": "Hanging knee raises",
+    "level": 2,
+    "gear": [
+      "door"
+    ],
+    "main": [
+      11
+    ],
+    "secondary": [
+      12,
+      14
+    ],
+    "stabilizers": [
+      6,
+      8,
+      7
+    ],
+    "description": "Tu montes les genoux vers le buste en suspension.",
+    "goal": "Apprendre à enrouler le bassin en gardant le haut du corps stable.",
+    "start": "Suspendu à une barre vérifiée, prise ferme, épaules actives et jambes immobiles.",
+    "steps": [
+      "Fléchis les genoux et rapproche les cuisses du ventre.",
+      "Enroule doucement le bassin en haut.",
+      "Redescends sous contrôle et stabilise-toi avant la répétition suivante."
+    ],
+    "breath": "Souffle en rapprochant les genoux et inspire à la descente.",
+    "range": "Monte jusqu’à ressentir l’enroulement du bassin sans balancer le buste.",
+    "errors": "Les jambes partent en arrière pour prendre de l’élan.",
+    "safety": "Contrôle la fixation et la charge admise, puis redescends avant que les mains lâchent.",
+    "easier": "Enroulement du bassin au sol.",
+    "harder": "Relevés avec les genoux moins pliés.",
+    "alternative": "Genoux vers la poitrine sur le dos, sans composante de suspension.",
+    "criteria": "Déplie progressivement les jambes quand les épaules et la prise restent stables.",
+    "family": "Gainage",
+    "unit": "rep",
+    "linkLabel": "Relevés de genoux suspendu",
+    "link": "https://musclewiki.com/fr-fr/exercise/hanging-knee-raises"
+  },
+  {
+    "id": 57,
+    "fr": "Équerre groupée",
+    "en": "Tuck L-sit",
+    "level": 2,
+    "gear": [
+      "bars"
+    ],
+    "main": [
+      11
+    ],
+    "secondary": [
+      5,
+      14
+    ],
+    "stabilizers": [
+      8,
+      7,
+      6
+    ],
+    "description": "En appui sur les mains, tu maintiens les genoux relevés et les pieds décollés.",
+    "goal": "Préparer l’équerre en stabilisant les épaules et le bassin.",
+    "start": "Entre deux barres parallèles stables, mains près des hanches et pieds au sol.",
+    "steps": [
+      "Repousse les barres et garde les bras tendus sans forcer les coudes.",
+      "Ramène les genoux vers le buste et décolle les pieds.",
+      "Maintiens brièvement puis repose les deux pieds."
+    ],
+    "breath": "Expire en montant les genoux puis respire sans te crisper.",
+    "range": "Monte les genoux tant que les épaules restent loin des oreilles.",
+    "errors": "Les épaules remontent et les bras fléchissent.",
+    "safety": "Vérifie la tenue des barres et garde le sol à portée des pieds.",
+    "easier": "Un seul pied décollé à la fois.",
+    "harder": "Équerre en tendant une jambe.",
+    "alternative": "Assis au sol, soulève les talons genoux fléchis pour travailler la compression sans suspension du corps.",
+    "criteria": "Tends une jambe quand tu tiens la position groupée avec les épaules stables.",
+    "family": "Gainage",
+    "unit": "s"
+  },
+  {
+    "id": 28,
+    "fr": "Relevés de jambes en suspension",
+    "en": "Hanging leg raises",
+    "level": 3,
+    "gear": [
+      "door"
+    ],
+    "main": [
+      11
+    ],
+    "secondary": [
+      14,
+      12
+    ],
+    "stabilizers": [
+      6,
+      8,
+      7
+    ],
+    "description": "En suspension, tu lèves les jambes et enroules légèrement le bassin.",
+    "goal": "Renforcer le contrôle abdominal en suspension longue.",
+    "start": "En suspension stable à une barre vérifiée, mains à largeur d’épaules, épaules actives.",
+    "steps": [
+      "Immobilise ton corps avec les jambes rapprochées.",
+      "Monte les jambes presque tendues en ramenant le pubis vers les côtes.",
+      "Redescends lentement et attends la fin de tout balancement."
+    ],
+    "breath": "Expire à la montée et inspire à la descente.",
+    "range": "Vise l’horizontale seulement si tu gardes le bassin contrôlé.",
+    "errors": "Les jambes prennent de l’élan ou le dos se creuse en bas.",
+    "safety": "Vérifie la fixation et la charge admise, puis arrête bien avant de perdre la prise.",
+    "easier": "Relevés de genoux en suspension.",
+    "harder": "Pause en haut avec les jambes tendues.",
+    "alternative": "Enroulement du bassin au sol, sans travail de préhension.",
+    "criteria": "Allonge les jambes quand les relevés de genoux restent stricts et sans oscillation.",
+    "family": "Gainage",
+    "unit": "rep"
+  },
+  {
+    "id": 58,
+    "fr": "Équerre sur barres",
+    "en": "L-sit",
+    "level": 3,
+    "gear": [
+      "bars"
+    ],
+    "main": [
+      11,
+      14
+    ],
+    "secondary": [
+      5,
+      12
+    ],
+    "stabilizers": [
+      8,
+      7,
+      6
+    ],
+    "description": "Tu tiens les jambes tendues devant toi en appui sur les mains.",
+    "goal": "Développer la compression du tronc et la stabilité des appuis.",
+    "start": "En équerre groupée sur deux barres solides, bras tendus et épaules abaissées.",
+    "steps": [
+      "Presse les barres vers le bas.",
+      "Tends les genoux progressivement, cuisses proches de l’horizontale.",
+      "Maintiens puis replie les jambes avant de poser les pieds."
+    ],
+    "breath": "Souffle en tendant les jambes puis garde un rythme calme.",
+    "range": "Vise des jambes parallèles au sol sans effondrer les épaules.",
+    "errors": "Les talons chutent ou le bassin recule brusquement.",
+    "safety": "Utilise des barres vérifiées et reviens en position groupée avant la perte d’appui.",
+    "easier": "Équerre avec une seule jambe tendue.",
+    "harder": "Équerre avec pieds légèrement au-dessus de l’horizontale.",
+    "alternative": "Assis jambes tendues, décolle un talon à la fois pour travailler la compression seule.",
+    "criteria": "Prolonge la tenue quand les genoux restent tendus et les épaules basses.",
+    "family": "Gainage",
+    "unit": "s"
+  },
+  {
+    "id": 8,
+    "fr": "Fentes arrière",
+    "en": "Reverse lunges",
+    "level": 1,
+    "gear": [],
+    "main": [
+      14,
+      13
+    ],
+    "secondary": [
+      16,
+      15
+    ],
+    "stabilizers": [
+      11,
+      12,
+      17
+    ],
+    "description": "Tu recules un pied et fléchis les deux jambes.",
+    "goal": "Renforcer chaque jambe et stabiliser le bassin.",
+    "start": "Debout, pieds sous les hanches, mains sur la taille.",
+    "steps": [
+      "Recule un pied en gardant un espace latéral entre les jambes.",
+      "Descends le genou arrière vers le sol.",
+      "Pousse dans le pied avant pour revenir debout puis alterne."
+    ],
+    "breath": "Inspire à la descente, expire en revenant.",
+    "range": "Descends jusqu’à la profondeur où le pied avant reste à plat.",
+    "errors": "Les pieds se croisent ou le genou avant s’effondre vers l’intérieur.",
+    "safety": "Vérifie que la zone derrière toi est dégagée.",
+    "easier": "Fente statique avec une main au mur.",
+    "harder": "Fente arrière avec arrêt en bas.",
+    "alternative": "Fente statique de faible amplitude.",
+    "criteria": "Augmente la profondeur quand tes deux côtés restent aussi stables.",
+    "family": "Jambes",
+    "unit": "rep",
+    "linkLabel": "Fentes arrière",
+    "link": "https://musclewiki.com/fr-fr/exercise/bodyweight-reverse-lunge"
+  },
+  {
+    "id": 61,
+    "fr": "Fentes avant",
+    "en": "Forward lunges",
+    "level": 1,
+    "gear": [],
+    "main": [
+      14,
+      13
+    ],
+    "secondary": [
+      15,
+      16
+    ],
+    "stabilizers": [
+      12,
+      17
+    ],
+    "description": "Tu avances un pied, freines ta descente et repousses le sol pour revenir.",
+    "goal": "Renforcer le freinage sur une jambe et la poussée vers l’arrière.",
+    "start": "Debout, pieds sous les hanches, espace libre devant toi.",
+    "steps": [
+      "Avance d’un pas suffisamment long pour garder le pied avant à plat.",
+      "Fléchis les deux genoux en contrôlant le transfert du poids.",
+      "Repousse le sol du pied avant pour revenir puis alterne."
+    ],
+    "breath": "Inspire pendant le pas et la descente, expire en revenant.",
+    "range": "Descends tant que le genou avant suit la direction des orteils.",
+    "errors": "Le pied avant frappe le sol ou le buste bascule brusquement.",
+    "safety": "Commence par une faible profondeur si tu manques de stabilité.",
+    "easier": "Fente statique avec appui au mur.",
+    "harder": "Fentes en marchant sur un trajet dégagé.",
+    "alternative": "Fente arrière au sol.",
+    "criteria": "Augmente l’amplitude quand tu freines et repars sans pas de rattrapage.",
+    "family": "Jambes",
+    "unit": "rep",
+    "linkLabel": "Fentes avant",
+    "link": "https://musclewiki.com/fr-fr/exercise/forward-lunge"
+  },
+  {
+    "id": 49,
+    "fr": "Montées sur marche",
+    "en": "Step-ups",
+    "level": 1,
+    "gear": [
+      "step"
+    ],
+    "main": [
+      14,
+      13
+    ],
+    "secondary": [
+      15,
+      17
+    ],
+    "stabilizers": [
+      12,
+      16
+    ],
+    "description": "Tu montes sur une marche avec la force de la jambe posée dessus.",
+    "goal": "Renforcer les jambes pour les escaliers et les montées.",
+    "start": "Face à une marche basse et antidérapante, pose un pied entier dessus.",
+    "steps": [
+      "Transfère progressivement ton poids sur le pied surélevé.",
+      "Pousse dans la marche et redresse la hanche et le genou.",
+      "Redescends doucement le pied libre et répète avant de changer de jambe."
+    ],
+    "breath": "Expire en montant et inspire en redescendant.",
+    "range": "Choisis une hauteur qui permet de garder le bassin horizontal.",
+    "errors": "Le pied au sol donne une impulsion ou la descente est brusque.",
+    "safety": "Utilise une marche fixe, avec une rampe si besoin.",
+    "easier": "Marche plus basse avec appui de la main.",
+    "harder": "Montée suivie d’une pause en équilibre.",
+    "alternative": "Fente arrière au sol, sans élévation.",
+    "criteria": "Monte légèrement plus haut quand tu peux freiner chaque descente.",
+    "family": "Jambes",
+    "unit": "rep"
+  },
+  {
+    "id": 3,
+    "fr": "Pont fessier",
+    "en": "Glute bridge",
+    "level": 1,
+    "gear": [],
+    "main": [
+      13
+    ],
+    "secondary": [
+      15
+    ],
+    "stabilizers": [
+      11,
+      12
+    ],
+    "description": "Tu soulèves le bassin en poussant dans tes pieds.",
+    "goal": "Apprendre à étendre les hanches en sollicitant les fessiers.",
+    "start": "Sur le dos, genoux fléchis, pieds à plat et bras au sol.",
+    "steps": [
+      "Ramène doucement tes côtes vers le bassin.",
+      "Pousse dans les pieds et serre les fessiers.",
+      "Marque un temps en haut puis redescends lentement."
+    ],
+    "breath": "Souffle en montant, inspire en revenant.",
+    "range": "Arrête la montée quand les épaules, les hanches et les genoux sont alignés.",
+    "errors": "Le bas du dos se creuse ou les genoux s’écartent à l’excès.",
+    "safety": "Si les ischios crampent, repose le bassin et rapproche un peu les talons.",
+    "easier": "Pont de faible hauteur.",
+    "harder": "Pont sur une jambe.",
+    "alternative": "Contraction des fessiers sur le dos, pieds au sol.",
+    "criteria": "Allonge la pause quand tu sens les fessiers travailler sans gêne lombaire.",
+    "family": "Jambes",
+    "unit": "rep",
+    "linkLabel": "Pont fessier",
+    "link": "https://musclewiki.com/fr-fr/exercise/glute-bridge"
+  },
+  {
+    "id": 2,
+    "fr": "Squat au poids du corps",
+    "en": "Bodyweight squat",
+    "level": 1,
+    "gear": [],
+    "main": [
+      14,
+      13
+    ],
+    "secondary": [
+      16
+    ],
+    "stabilizers": [
+      10,
+      11,
+      12
+    ],
+    "description": "Tu plies les hanches et les genoux comme pour t’asseoir.",
+    "goal": "Renforcer les cuisses et apprendre à se relever en équilibre.",
+    "start": "Pieds à largeur confortable, pointes légèrement ouvertes, regard devant toi.",
+    "steps": [
+      "Garde le talon et les deux bords de l’avant-pied au sol.",
+      "Fléchis les genoux dans l’axe des pieds et recule légèrement le bassin.",
+      "Pousse le sol pour te redresser."
+    ],
+    "breath": "Inspire en descendant, souffle en remontant.",
+    "range": "Descends tant que tes pieds restent stables et ton dos confortable.",
+    "errors": "Les talons se lèvent ou les genoux rentrent brusquement.",
+    "safety": "Réduis la profondeur si tu perds tes appuis.",
+    "easier": "Demi-squat avec une main au mur.",
+    "harder": "Squat avec une pause en bas.",
+    "alternative": "Demi-squat libre au sol.",
+    "criteria": "Approfondis quand tu contrôles la descente et la remontée sans élan.",
+    "family": "Jambes",
+    "unit": "rep",
+    "linkLabel": "Squats au poids du corps",
+    "link": "https://musclewiki.com/fr-fr/exercise/bodyweight-squat"
+  },
+  {
+    "id": 9,
+    "fr": "Élévations sur pointes (mollets)",
+    "en": "Standing calf raises",
+    "level": 1,
+    "gear": [],
+    "main": [
+      17
+    ],
+    "secondary": [
+      14
+    ],
+    "stabilizers": [
+      11,
+      13
+    ],
+    "description": "Tu lèves puis abaisses les talons en position debout.",
+    "goal": "Développer la poussée de la cheville et son contrôle.",
+    "start": "Pieds parallèles, genoux souples, doigts posés au mur.",
+    "steps": [
+      "Pousse le sol avec l’avant des pieds.",
+      "Marque une courte pause en haut.",
+      "Freine la descente jusqu’au contact des talons."
+    ],
+    "breath": "Expire en montant, inspire à la descente.",
+    "range": "Monte aussi haut que possible sans rouler sur le bord externe des pieds.",
+    "errors": "Les chevilles partent sur le côté ou les talons rebondissent.",
+    "safety": "Évite les rebonds et arrête si le tendon d’Achille fait mal.",
+    "easier": "Montée partielle sur les deux pieds.",
+    "harder": "Montée sur un pied avec appui au mur.",
+    "alternative": "Élévations lentes sur les deux pieds au sol.",
+    "criteria": "Essaie la version unilatérale quand les dernières montées restent aussi hautes que les premières.",
+    "family": "Jambes",
+    "unit": "rep",
+    "linkLabel": "Extensions des mollets",
+    "link": "https://musclewiki.com/fr-fr/exercise/calf-raises"
+  },
+  {
+    "id": 52,
+    "fr": "Nordic curl assisté",
+    "en": "Hand-assisted Nordic curl",
+    "level": 2,
+    "gear": [
+      "anchor",
+      "step"
+    ],
+    "main": [
+      15
+    ],
+    "secondary": [
+      17
+    ],
+    "stabilizers": [
+      13,
+      11,
+      10
+    ],
+    "description": "À genoux, tu freines la descente du corps vers l’avant et prends appui sur tes mains.",
+    "goal": "Initier les ischios au freinage pendant l’extension du genou.",
+    "start": "Genoux sur sol souple, chevilles maintenues dans un dispositif adapté, place une plateforme large et stable devant toi.",
+    "steps": [
+      "Garde le tronc et les cuisses alignés.",
+      "Incline cet ensemble depuis les genoux en posant les mains sur la plateforme haute.",
+      "Plie les coudes pour accompagner une légère descente.",
+      "Aide-toi des bras pour remonter."
+    ],
+    "breath": "Inspire pendant le freinage et souffle en repoussant le sol.",
+    "range": "Commence par une inclinaison minime et contrôlée.",
+    "errors": "Les hanches se plient ou la chute est subie.",
+    "safety": "Vérifie l’ancrage et le support, commence par très peu de répétitions et cesse si les genoux ou les ischios font mal.",
+    "easier": "Pont fessier avec talons éloignés.",
+    "harder": "Nordic avec une descente plus longue.",
+    "alternative": "Pont avec talons éloignés, qui sollicite les ischios sous un angle différent.",
+    "criteria": "Augmente légèrement l’inclinaison après plusieurs séances bien tolérées, y compris les jours suivants.",
+    "family": "Jambes",
+    "unit": "rep"
+  },
+  {
+    "id": 60,
+    "fr": "Petits rebonds de chevilles",
+    "en": "Low pogo hops",
+    "level": 2,
+    "gear": [],
+    "main": [
+      17
+    ],
+    "secondary": [
+      14
+    ],
+    "stabilizers": [
+      13,
+      11
+    ],
+    "description": "Tu rebondis très bas sur les deux pieds avec des impulsions de cheville.",
+    "goal": "Travailler la réactivité des appuis et le rythme.",
+    "start": "Sur un sol plat et adhérent, pieds sous les hanches, genoux déverrouillés.",
+    "steps": [
+      "Effectue une petite impulsion avec les deux chevilles.",
+      "Reprends contact sous les hanches avec souplesse.",
+      "Enchaîne quelques rebonds bas puis stabilise-toi."
+    ],
+    "breath": "Respire régulièrement au fil des rebonds.",
+    "range": "Décolle de quelques centimètres avec une faible flexion du genou.",
+    "errors": "Les genoux se verrouillent ou la hauteur augmente au détriment du contrôle.",
+    "safety": "Échauffe les mollets et cesse immédiatement en cas de gêne au tendon d’Achille.",
+    "easier": "Montées sur pointes sans saut.",
+    "harder": "Rebonds avec un léger déplacement vers l’avant.",
+    "alternative": "Montées rythmées sur pointes au sol.",
+    "criteria": "Ajoute quelques contacts si le rythme est stable et les tendons confortables le lendemain.",
+    "family": "Jambes",
+    "unit": "rep"
+  },
+  {
+    "id": 50,
+    "fr": "Pistol squat assisté au mur",
+    "en": "Wall-assisted pistol squat",
+    "level": 2,
+    "gear": [],
+    "main": [
+      14,
+      13
+    ],
+    "secondary": [
+      16,
+      15
+    ],
+    "stabilizers": [
+      11,
+      12,
+      17
+    ],
+    "description": "Tu descends sur une jambe avec la main au mur pour l’équilibre.",
+    "goal": "Préparer le squat sur une jambe en contrôlant la trajectoire.",
+    "start": "Debout de profil au mur, pose une main dessus et avance le pied libre.",
+    "steps": [
+      "Tends l’autre bras devant toi.",
+      "Fléchis la jambe d’appui en maintenant le talon au sol.",
+      "Pousse le sol pour remonter puis change de côté après la série."
+    ],
+    "breath": "Inspire à la descente, souffle en remontant.",
+    "range": "Reste en amplitude partielle au début, sans t’accrocher au mur.",
+    "errors": "Le talon se lève ou le genou bascule vers l’intérieur.",
+    "safety": "Un mur aide à l’équilibre mais ne te retiendra pas en cas de chute.",
+    "easier": "Petite flexion sur une jambe, pointe libre au sol.",
+    "harder": "Pistol partiel sans toucher le mur.",
+    "alternative": "Fente statique au sol.",
+    "criteria": "Réduis le contact des doigts quand les deux jambes contrôlent la même amplitude.",
+    "family": "Jambes",
+    "unit": "rep"
+  },
+  {
+    "id": 62,
+    "fr": "Pont fessier sur une jambe",
+    "en": "Single-leg glute bridge",
+    "level": 2,
+    "gear": [],
+    "main": [
+      13
+    ],
+    "secondary": [
+      15
+    ],
+    "stabilizers": [
+      12,
+      11
+    ],
+    "description": "Tu soulèves le bassin avec un seul pied au sol.",
+    "goal": "Renforcer chaque hanche tout en limitant la rotation du bassin.",
+    "start": "Sur le dos, un pied à plat près du bassin, autre genou ramené vers toi.",
+    "steps": [
+      "Pousse dans le pied d’appui et serre le fessier du même côté.",
+      "Soulève le bassin en gardant les hanches au même niveau.",
+      "Redescends doucement puis change de jambe après la série."
+    ],
+    "breath": "Expire en montant et inspire en redescendant.",
+    "range": "Monte jusqu’à aligner l’épaule, la hanche et le genou de la jambe d’appui.",
+    "errors": "La hanche libre tombe ou le bas du dos se creuse.",
+    "safety": "Réduis la hauteur si tu ne peux plus stabiliser le bassin.",
+    "easier": "Pont avec le second pied en appui léger.",
+    "harder": "Pont unilatéral avec pause prolongée en haut.",
+    "alternative": "Pont fessier sur les deux pieds.",
+    "criteria": "Prolonge la pause quand les deux côtés gardent la même hauteur sans rotation.",
+    "family": "Jambes",
+    "unit": "rep",
+    "linkLabel": "Pont fessier sur une jambe",
+    "link": "https://musclewiki.com/fr-fr/exercise/single-leg-glute-bridge"
+  },
+  {
+    "id": 17,
+    "fr": "Soulevé de terre roumain avec sac",
+    "en": "Backpack Romanian deadlift",
+    "level": 2,
+    "gear": [
+      "bag"
+    ],
+    "main": [
+      15,
+      13
+    ],
+    "secondary": [
+      16
+    ],
+    "stabilizers": [
+      10,
+      11,
+      6,
+      8
+    ],
+    "description": "Tu inclines le buste en reculant les hanches, sac près des jambes.",
+    "goal": "Renforcer la chaîne postérieure et apprendre à se pencher sous charge.",
+    "start": "Debout, genoux légèrement fléchis, sac fermé tenu à deux mains devant les cuisses.",
+    "steps": [
+      "Recule les hanches en maintenant le dos dans sa courbure naturelle.",
+      "Laisse glisser le sac le long des cuisses, bras tendus.",
+      "Pousse les pieds dans le sol et ramène les hanches sous les épaules."
+    ],
+    "breath": "Inspire avant de descendre, souffle en te redressant.",
+    "range": "Arrête la descente dès que les ischios tirent nettement ou que le dos commence à s’arrondir.",
+    "errors": "Le sac s’éloigne ou les genoux se plient comme dans un squat.",
+    "safety": "Vérifie les poignées, immobilise le contenu et commence léger.",
+    "easier": "Charnière de hanches à vide, dos au mur.",
+    "harder": "Augmentation légère du poids du sac.",
+    "alternative": "Recule les fesses jusqu’à effleurer un mur derrière toi.",
+    "criteria": "Augmente la charge quand toutes les descentes restent lentes et symétriques.",
+    "family": "Jambes",
+    "unit": "rep"
+  },
+  {
+    "id": 16,
+    "fr": "Squat bulgare",
+    "en": "Rear-foot elevated split squat",
+    "level": 2,
+    "gear": [
+      "step"
+    ],
+    "main": [
+      14,
+      13
+    ],
+    "secondary": [
+      16,
+      15
+    ],
+    "stabilizers": [
+      12,
+      17
+    ],
+    "description": "Tu effectues une fente statique avec le pied arrière surélevé.",
+    "goal": "Renforcer la jambe avant et contrôler l’équilibre sur un appui.",
+    "start": "Place le pied arrière sur un support bas, large et immobile, pied avant à plat.",
+    "steps": [
+      "Répartis l’essentiel du poids sur la jambe avant.",
+      "Fléchis cette jambe en laissant descendre le genou arrière.",
+      "Pousse le sol avec le pied avant pour te redresser.",
+      "Termine la série puis change de côté."
+    ],
+    "breath": "Inspire en descendant, souffle en montant.",
+    "range": "Descends tant que le bassin reste de face et la hanche arrière confortable.",
+    "errors": "Le pied avant décolle ou la jambe arrière pousse trop.",
+    "safety": "Teste la stabilité du support et commence près d’un mur.",
+    "easier": "Fente statique, pied arrière au sol.",
+    "harder": "Squat bulgare avec un sac léger bien fixé.",
+    "alternative": "Fente arrière au sol.",
+    "criteria": "Ajoute une charge seulement quand les deux côtés sont stables à amplitude égale.",
+    "family": "Jambes",
+    "unit": "rep",
+    "linkLabel": "Squats bulgares",
+    "link": "https://musclewiki.com/fr-fr/exercise/bulgarian-split-squat"
+  },
+  {
+    "id": 59,
+    "fr": "Squat sauté",
+    "en": "Jump squat",
+    "level": 2,
+    "gear": [],
+    "main": [
+      14,
+      13
+    ],
+    "secondary": [
+      17,
+      15
+    ],
+    "stabilizers": [
+      11,
+      12
+    ],
+    "description": "Tu passes d’une flexion des jambes à un saut vertical suivi d’une réception souple.",
+    "goal": "Développer la puissance des jambes et apprendre à absorber un impact.",
+    "start": "Après échauffement, tiens-toi debout, pieds espacés à largeur confortable.",
+    "steps": [
+      "Fléchis les hanches et les genoux en ramenant les bras en arrière.",
+      "Pousse le sol et accompagne le saut avec les bras.",
+      "Atterris sur les deux pieds en fléchissant hanches, genoux et chevilles.",
+      "Retrouve ton équilibre avant de repartir."
+    ],
+    "breath": "Expire à l’impulsion et inspire à la réception.",
+    "range": "Commence par un saut bas que tu peux réceptionner sans bruit excessif.",
+    "errors": "Les genoux rentrent ou la réception se fait jambes raides.",
+    "safety": "Maîtrise d’abord le squat et arrête dès que les réceptions deviennent lourdes.",
+    "easier": "Squat suivi d’une montée sur pointes.",
+    "harder": "Saut un peu plus haut avec réception immobilisée.",
+    "alternative": "Squat dynamique sans décoller les pieds.",
+    "criteria": "Augmente la hauteur seulement si chaque réception reste stable et silencieuse.",
+    "family": "Jambes",
+    "unit": "rep",
+    "linkLabel": "Squats sautés",
+    "link": "https://musclewiki.com/fr-fr/exercise/jump-squats"
+  },
+  {
+    "id": 53,
+    "fr": "Nordic curl strict",
+    "en": "Nordic hamstring curl",
+    "level": 3,
+    "gear": [
+      "anchor"
+    ],
+    "main": [
+      15
+    ],
+    "secondary": [
+      17
+    ],
+    "stabilizers": [
+      13,
+      11,
+      10
+    ],
+    "description": "Tu contrôles l’inclinaison du corps et reviens par la force des ischios.",
+    "goal": "Développer la force des fléchisseurs du genou sur une grande amplitude.",
+    "start": "À genoux sur un sol rembourré, chevilles immobilisées par un ancrage adapté, mains disponibles pour te retenir.",
+    "steps": [
+      "Serre les fessiers et stabilise le tronc.",
+      "Avance le corps en bloc autour des genoux.",
+      "Ramène-toi à la verticale en fléchissant les genoux, sans casser les hanches."
+    ],
+    "breath": "Inspire en avançant et souffle au retour.",
+    "range": "Inverse le mouvement avant de perdre la capacité à remonter seul.",
+    "errors": "Les fesses reculent pour lancer le retour ou la descente accélère brutalement.",
+    "safety": "Maîtrise d’abord la version assistée et utilise les mains au premier signe de perte de contrôle.",
+    "easier": "Nordic assisté avec les mains sur un support haut.",
+    "harder": "Nordic avec une pause à mi-descente.",
+    "alternative": "Petits pas des talons depuis un pont au sol, avec une résistance différente.",
+    "criteria": "Gagne quelques degrés si toutes les remontées sont strictes et la récupération bonne.",
+    "family": "Jambes",
+    "unit": "rep",
+    "linkLabel": "Nordic curl",
+    "link": "https://musclewiki.com/fr-fr/exercise/nordic-hamstring-curl"
+  },
+  {
+    "id": 51,
+    "fr": "Pistol squat",
+    "en": "Pistol squat",
+    "level": 3,
+    "gear": [],
+    "main": [
+      14,
+      13
+    ],
+    "secondary": [
+      16,
+      15
+    ],
+    "stabilizers": [
+      11,
+      12,
+      17
+    ],
+    "description": "Tu réalises un squat libre sur une jambe, l’autre tendue devant toi.",
+    "goal": "Développer force unilatérale, mobilité et équilibre.",
+    "start": "En équilibre sur un pied, bras et jambe libre tendus vers l’avant.",
+    "steps": [
+      "Fléchis la hanche et le genou d’appui, buste légèrement incliné.",
+      "Freine la descente en maintenant le pied libre au-dessus du sol.",
+      "Repousse le sol pour remonter sans rebond puis travaille l’autre côté."
+    ],
+    "breath": "Inspire pendant la flexion, expire en te relevant.",
+    "range": "Ne descends profondément que si le talon reste posé et la remontée possible.",
+    "errors": "Le bassin s’effondre en bas ou la remontée commence par un rebond.",
+    "safety": "Travaille sur une zone dégagée après avoir maîtrisé la variante assistée.",
+    "easier": "Pistol partiel avec la main au mur.",
+    "harder": "Pistol avec une courte pause en bas.",
+    "alternative": "Squat sur une jambe à faible profondeur.",
+    "criteria": "Ajoute une pause quand tu remontes des deux côtés sans aide et sans douleur.",
+    "family": "Jambes",
+    "unit": "rep",
+    "linkLabel": "Pistol squat",
+    "link": "https://musclewiki.com/fr-fr/exercise/bodyweight-single-leg-squat"
+  },
+  {
+    "id": 76,
+    "fr": "Mobilité des chevilles",
+    "en": "Knee-to-wall ankle mobilization",
+    "family": "Mobilité",
+    "level": 1,
+    "gear": [],
+    "main": [
+      17
+    ],
+    "secondary": [
+      14,
+      13
+    ],
+    "stabilizers": [
+      11,
+      12
+    ],
+    "description": "Tu avances un genou au-dessus du pied sans décoller le talon.",
+    "goal": "Gagner en aisance de flexion de cheville pour les squats et la marche.",
+    "start": "Face au mur, pose les mains dessus et avance un pied près du mur.",
+    "steps": [
+      "Avance le genou vers le mur dans l’axe des orteils.",
+      "Garde le talon et l’avant-pied au sol.",
+      "Recule puis change de jambe après quelques passages."
+    ],
+    "breath": "Expire en avançant le genou et inspire au retour.",
+    "range": "Va jusqu’à une tension douce du mollet, sans pincement devant la cheville.",
+    "errors": "Évite le genou qui rentre et la voûte du pied qui s’affaisse.",
+    "safety": "Ne pousse pas dans une douleur au tendon d’Achille.",
+    "easier": "Rapproche les orteils du mur.",
+    "harder": "Recule le pied d’un centimètre.",
+    "alternative": "En fente courte, déplace doucement le poids vers le pied avant.",
+    "criteria": "Recule un peu le pied quand le genou touche le mur sans soulever le talon.",
+    "unit": "s"
+  },
+  {
+    "id": 75,
+    "fr": "Mobilité des hanches",
+    "en": "Seated hip switches",
+    "family": "Mobilité",
+    "level": 1,
+    "gear": [],
+    "main": [
+      13,
+      16
+    ],
+    "secondary": [
+      14,
+      15
+    ],
+    "stabilizers": [
+      11,
+      12
+    ],
+    "description": "Assis au sol, tu bascules les genoux d’un côté à l’autre.",
+    "goal": "Explorer les rotations internes et externes des hanches.",
+    "start": "Assieds-toi, genoux pliés et pieds écartés, mains derrière toi en appui.",
+    "steps": [
+      "Laisse les deux genoux descendre du même côté.",
+      "Laisse les pieds pivoter librement.",
+      "Reviens au centre et alterne les côtés."
+    ],
+    "breath": "Expire pendant la bascule et inspire au centre.",
+    "range": "Descends seulement jusqu’à une tension légère des hanches.",
+    "errors": "Évite d’appuyer sur les genoux pour toucher le sol.",
+    "safety": "Réduis le mouvement si les genoux tirent et arrête en cas de pincement.",
+    "easier": "Bascule sur une petite amplitude en t’inclinant en arrière.",
+    "harder": "Réduis l’aide des mains.",
+    "alternative": "Allongé sur le dos, ouvre un genou à la fois, pieds posés.",
+    "criteria": "Diminue l’appui des mains quand chaque transition reste lente et symétrique.",
+    "unit": "s"
+  },
+  {
+    "id": 72,
+    "fr": "Mobilité des poignets",
+    "en": "Wrist mobility",
+    "family": "Mobilité",
+    "level": 1,
+    "gear": [],
+    "main": [
+      6
+    ],
+    "secondary": [
+      4,
+      5
+    ],
+    "stabilizers": [
+      1,
+      11
+    ],
+    "description": "Tu déplaces doucement ton poids vers les mains.",
+    "goal": "Préparer les poignets aux appuis au sol.",
+    "start": "À quatre pattes, place les mains à plat, doigts écartés vers l’avant et bassin légèrement reculé.",
+    "steps": [
+      "Avance doucement les épaules vers les poignets.",
+      "Garde les paumes posées et les coudes souples.",
+      "Recule les hanches pour décharger les mains."
+    ],
+    "breath": "Expire en avançant et inspire en reculant.",
+    "range": "Reste avant toute sensation de pincement.",
+    "errors": "Évite les rebonds et les paumes qui se soulèvent.",
+    "safety": "Interromps les appuis en cas de douleur ou d’engourdissement.",
+    "easier": "Fais des cercles de poignets dans le vide.",
+    "harder": "Avance très légèrement les épaules à confort égal.",
+    "alternative": "Réalise les bascules mains contre un mur.",
+    "criteria": "Augmente le transfert de poids si les paumes restent à plat et les poignets confortables.",
+    "unit": "s"
+  },
+  {
+    "id": 73,
+    "fr": "Mobilité des épaules",
+    "en": "Wall slides",
+    "family": "Mobilité",
+    "level": 1,
+    "gear": [],
+    "main": [
+      1,
+      2,
+      7
+    ],
+    "secondary": [
+      3,
+      9
+    ],
+    "stabilizers": [
+      11,
+      12
+    ],
+    "description": "Tu fais glisser les avant-bras le long d’un mur.",
+    "goal": "Explorer l’élévation des bras en contrôlant le buste.",
+    "start": "Face au mur, pose les avant-bras parallèles à hauteur de poitrine.",
+    "steps": [
+      "Appuie légèrement sur le mur.",
+      "Glisse les avant-bras vers le haut en laissant les omoplates accompagner le mouvement.",
+      "Redescends lentement."
+    ],
+    "breath": "Souffle à la montée et inspire à la descente.",
+    "range": "Arrête la montée avant que les côtes se soulèvent.",
+    "errors": "Évite de creuser le dos ou de bloquer les omoplates.",
+    "safety": "Réduis l’amplitude si une épaule pince et cesse si la gêne persiste.",
+    "easier": "Travaille un côté à la fois.",
+    "harder": "Garde une pause détendue au sommet.",
+    "alternative": "Lève les bras librement, pouces vers le haut.",
+    "criteria": "Monte un peu plus haut quand tu gardes une respiration fluide sans cambrer.",
+    "unit": "s"
+  },
+  {
+    "id": 13,
+    "fr": "Mobilité générale",
+    "en": "Full-body mobility flow",
+    "family": "Mobilité",
+    "level": 1,
+    "gear": [],
+    "main": [
+      2,
+      13,
+      14
+    ],
+    "secondary": [
+      7,
+      17
+    ],
+    "stabilizers": [
+      11,
+      12
+    ],
+    "description": "Tu enchaînes des mouvements simples de tout le corps.",
+    "goal": "Explorer les amplitudes utiles avant une séance.",
+    "start": "Debout, écarte les pieds à largeur de bassin et assouplis les genoux.",
+    "steps": [
+      "Décris de petits cercles avec les bras.",
+      "Fais quelques rotations douces du buste de chaque côté.",
+      "Recule les hanches en demi-squat, remonte puis passe sur les pointes.",
+      "Recommence tranquillement."
+    ],
+    "breath": "Expire dans chaque mouvement et inspire au retour.",
+    "range": "Garde une amplitude fluide et indolore.",
+    "errors": "Évite les rebonds et les rotations forcées.",
+    "safety": "Garde un mur à portée de main pour l’équilibre.",
+    "easier": "Sépare les mouvements par une pause.",
+    "harder": "Enchaîne plus lentement avec contrôle.",
+    "alternative": "Assis au sol, alterne cercles de bras et rotations du buste.",
+    "criteria": "Augmente légèrement l’amplitude si tu restes stable et détendu.",
+    "unit": "s"
+  },
+  {
+    "id": 74,
+    "fr": "Rotation thoracique au sol",
+    "en": "Open book rotation",
+    "family": "Mobilité",
+    "level": 1,
+    "gear": [],
+    "main": [
+      12,
+      10
+    ],
+    "secondary": [
+      0,
+      3,
+      9
+    ],
+    "stabilizers": [
+      11,
+      13
+    ],
+    "description": "Couché sur le côté, tu ouvres un bras pour tourner le haut du dos.",
+    "goal": "Mobiliser le thorax tout en gardant le bassin stable.",
+    "start": "Allonge-toi sur le côté, hanches et genoux pliés, tête soutenue par le bras inférieur.",
+    "steps": [
+      "Tends le bras supérieur devant toi.",
+      "Ouvre-le vers l’arrière en tournant la poitrine, genoux superposés.",
+      "Ramène le bras puis change de côté après quelques passages."
+    ],
+    "breath": "Expire en ouvrant et inspire au retour.",
+    "range": "Arrête la rotation avant que le genou du dessus décolle.",
+    "errors": "Évite de tirer sur la nuque ou de forcer la main au sol.",
+    "safety": "Réduis l’ouverture si tu sens une contrainte dans le bas du dos.",
+    "easier": "Garde la main supérieure sur la poitrine.",
+    "harder": "Marque une respiration en position ouverte.",
+    "alternative": "Tourne doucement le buste assis au sol, bras croisés.",
+    "criteria": "Élargis l’ouverture quand les genoux restent ensemble des deux côtés.",
+    "unit": "s",
+    "linkLabel": "Rotation thoracique",
+    "link": "https://musclewiki.com/fr-fr/exercise/bodyweight-thoracic-spine-rotation"
+  },
+  {
+    "id": 67,
+    "fr": "Haussements d’épaules",
+    "en": "Shrugs",
+    "family": "Portage",
+    "level": 1,
+    "gear": [
+      "dumbbells"
+    ],
+    "main": [
+      7
+    ],
+    "secondary": [
+      6
+    ],
+    "stabilizers": [
+      10,
+      11
+    ],
+    "description": "Tu hausses les épaules en tenant les charges bras tendus.",
+    "goal": "Renforcer les trapèzes supérieurs.",
+    "start": "Debout, tiens un haltère léger dans chaque main, paumes vers les cuisses.",
+    "steps": [
+      "Regarde droit devant toi.",
+      "Monte les épaules vers les oreilles sans plier les coudes.",
+      "Freine la descente jusqu’à la position de départ."
+    ],
+    "breath": "Expire en montant puis inspire en descendant.",
+    "range": "Monte verticalement tant que la nuque reste confortable.",
+    "errors": "Évite les cercles d’épaules et les mouvements de menton.",
+    "safety": "Arrête en cas de douleur cervicale ou de fourmillements.",
+    "easier": "Répète le geste à vide.",
+    "harder": "Ajoute une pause en haut.",
+    "alternative": "Hausse lentement les épaules, bras libres.",
+    "criteria": "Augmente très légèrement la charge si la descente reste lente sans mouvement de tête.",
+    "unit": "rep",
+    "linkLabel": "Shrugs avec haltères",
+    "link": "https://musclewiki.com/fr-fr/exercise/dumbbell-shrug"
+  },
+  {
+    "id": 68,
+    "fr": "Maintien de charge en préhension",
+    "en": "Farmer’s hold",
+    "family": "Portage",
+    "level": 1,
+    "gear": [
+      "cans"
+    ],
+    "main": [
+      6
+    ],
+    "secondary": [
+      7
+    ],
+    "stabilizers": [
+      11,
+      12,
+      10
+    ],
+    "description": "Tu tiens deux charges à l’arrêt, bras le long du corps.",
+    "goal": "Développer l’endurance de la prise.",
+    "start": "Dispose deux jerricans légers à tes côtés, pieds stables, mains sèches.",
+    "steps": [
+      "Plie les jambes et referme les doigts autour des poignées.",
+      "Redresse-toi puis tiens la position, poignets neutres.",
+      "Repose les bidons doucement avant que les doigts s’ouvrent."
+    ],
+    "breath": "Garde une expiration régulière pendant toute la tenue.",
+    "range": "Reste droit sans bloquer les genoux.",
+    "errors": "Évite de plier les poignets ou de hausser les épaules.",
+    "safety": "Dégage l’espace autour des pieds et ne va pas jusqu’au lâcher.",
+    "easier": "Réduis le remplissage.",
+    "harder": "Augmente le temps de tenue à poids égal.",
+    "alternative": "Serre doucement les poings puis ouvre les mains, sans résistance externe.",
+    "criteria": "Ajoute quelques secondes si tu peux encore reposer les charges avec précision.",
+    "unit": "s"
+  },
+  {
+    "id": 10,
+    "fr": "Marche du fermier",
+    "en": "Farmer’s walk",
+    "family": "Portage",
+    "level": 1,
+    "gear": [
+      "cans"
+    ],
+    "main": [
+      6,
+      7
+    ],
+    "secondary": [
+      13,
+      14,
+      17
+    ],
+    "stabilizers": [
+      11,
+      12,
+      10
+    ],
+    "description": "Tu marches avec une charge dans chaque main.",
+    "goal": "Tenir une prise ferme tout en gardant un pas régulier.",
+    "start": "Place deux jerricans de même poids de part et d’autre de tes pieds.",
+    "steps": [
+      "Fléchis hanches et genoux, serre les poignées puis relève-toi.",
+      "Marche à petits pas, bras longs et regard devant toi.",
+      "Tourne en plusieurs pas et repose les charges en pliant les jambes."
+    ],
+    "breath": "Garde une respiration régulière pendant le trajet.",
+    "range": "Laisse assez de place pour tourner sans pivoter sur un seul pied.",
+    "errors": "Évite de te pencher et de laisser les bidons ballotter.",
+    "safety": "Contrôle les poignées et pose les bidons avant de perdre la prise.",
+    "easier": "Remplis très peu les bidons.",
+    "harder": "Prolonge le trajet à charge égale.",
+    "alternative": "Marche sur place, buste droit, pour travailler la posture sans solliciter la prise.",
+    "criteria": "Allonge le trajet si la prise reste sûre et le dernier pas aussi stable que le premier.",
+    "unit": "m",
+    "linkLabel": "Marche du fermier avec haltères",
+    "link": "https://musclewiki.com/fr-fr/exercise/dumbbell-farmer-walk"
+  },
+  {
+    "id": 65,
+    "fr": "Marche avec charge unilatérale",
+    "en": "Suitcase carry",
+    "family": "Portage",
+    "level": 2,
+    "gear": [
+      "cans"
+    ],
+    "main": [
+      12,
+      6
+    ],
+    "secondary": [
+      7,
+      13,
+      17
+    ],
+    "stabilizers": [
+      10,
+      11
+    ],
+    "description": "Tu marches en tenant une seule charge à tes côtés.",
+    "goal": "Résister à l’inclinaison du tronc et travailler la prise.",
+    "start": "Pose un jerrican léger près d’un pied, fléchis les jambes et relève-toi avec la poignée en main.",
+    "steps": [
+      "Garde les épaules de niveau et le bras allongé.",
+      "Avance à petits pas réguliers.",
+      "Repose la charge avec les jambes puis fais la même distance de l’autre côté."
+    ],
+    "breath": "Respire régulièrement sans bloquer le ventre.",
+    "range": "Garde des pas assez courts pour que le bidon reste stable.",
+    "errors": "Évite de te pencher à l’opposé pour compenser.",
+    "safety": "Choisis une poignée sûre et change de main à l’arrêt, bidon au sol.",
+    "easier": "Raccourcis chaque trajet.",
+    "harder": "Allonge les deux trajets à poids constant.",
+    "alternative": "Fais une planche latérale sur les genoux pour le tronc, sans travail de prise.",
+    "criteria": "Augmente la distance si les deux côtés restent aussi stables.",
+    "unit": "m"
+  },
+  {
+    "id": 66,
+    "fr": "Marche lestée",
+    "en": "Rucking",
+    "family": "Portage",
+    "level": 2,
+    "gear": [
+      "bag"
+    ],
+    "main": [
+      13,
+      14,
+      17
+    ],
+    "secondary": [
+      15,
+      7
+    ],
+    "stabilizers": [
+      10,
+      11,
+      12
+    ],
+    "description": "Tu marches avec un sac ajusté près du dos.",
+    "goal": "Développer l’endurance en transportant une charge modérée.",
+    "start": "Répartis la charge au centre du sac et ajuste les deux bretelles.",
+    "steps": [
+      "Commence par une marche lente sur le plat.",
+      "Adopte une allure régulière en gardant le sac près du buste.",
+      "Ralentis pour finir et dépose le sac à deux mains."
+    ],
+    "breath": "Reste à une allure où tu peux converser.",
+    "range": "Choisis des pas courts et souples.",
+    "errors": "Évite le sac qui rebondit et les grandes enjambées.",
+    "safety": "Allège dès qu’une bretelle comprime ou qu’une douleur apparaît.",
+    "easier": "Reviens à la marche sans lest.",
+    "harder": "Ajoute une courte portion à poids égal.",
+    "alternative": "Marche rapidement sur terrain plat.",
+    "criteria": "Augmente la distance si les épaules, les pieds et le dos tolèrent bien le trajet et le lendemain.",
+    "unit": "m"
+  },
+  {
+    "id": 43,
+    "fr": "Dips assistés",
+    "en": "Foot-assisted dip",
+    "family": "Poussée",
+    "level": 1,
+    "gear": [
+      "bars"
+    ],
+    "main": [
+      5,
+      0
+    ],
+    "secondary": [
+      1
+    ],
+    "stabilizers": [
+      7,
+      11
+    ],
+    "description": "Aide la poussée des bras en gardant les pieds au sol.",
+    "goal": "Apprends à contrôler la descente entre les barres.",
+    "start": "Choisis des barres parallèles stables assez basses pour garder les pieds au sol, genoux fléchis.",
+    "steps": [
+      "Prends appui sur les mains et garde le cou dégagé.",
+      "Plie les coudes vers l’arrière en soutenant une partie du poids avec les jambes.",
+      "Remonte en poussant juste assez avec les pieds."
+    ],
+    "breath": "Inspire à la descente et souffle en poussant.",
+    "range": "Travaille en faible amplitude au départ et sans tension à l’avant des épaules.",
+    "errors": "Sauter avec les jambes ou laisser les épaules s’effondrer.",
+    "safety": "Vérifie la stabilité des deux barres et conserve un appui ferme des pieds.",
+    "easier": "Augmente l’aide des jambes.",
+    "harder": "Diminue progressivement l’appui des pieds.",
+    "alternative": "Des pompes serrées sur les genoux entraînent les triceps dans un autre angle.",
+    "criteria": "Réduis l’aide quand les épaules restent stables tout au long de la série.",
+    "unit": "rep",
+    "linkLabel": "Dips assistés avec support",
+    "link": "https://musclewiki.com/fr-fr/exercise/bodyweight-box-assisted-dips"
+  },
+  {
+    "id": 20,
+    "fr": "Pompes classiques",
+    "en": "Push-up",
+    "family": "Poussée",
+    "level": 1,
+    "gear": [],
+    "main": [
+      0
+    ],
+    "secondary": [
+      1,
+      5
+    ],
+    "stabilizers": [
+      11,
+      12,
+      13
+    ],
+    "description": "Pousse le sol tout en maintenant une planche.",
+    "goal": "Renforce les pectoraux et le gainage en mouvement.",
+    "start": "Mains un peu plus larges que les épaules, tends les jambes sur les pointes des pieds.",
+    "steps": [
+      "Contracte le ventre et les fessiers.",
+      "Plie les bras, coudes à environ 30 à 45° du buste.",
+      "Repousse le sol en laissant les omoplates glisser autour des côtes."
+    ],
+    "breath": "Inspire à la descente et souffle en poussant.",
+    "range": "Approche le sternum du sol selon ton confort puis tends les bras sans à-coup.",
+    "errors": "Décoller le bassin avant le buste ou tendre la tête en avant.",
+    "safety": "Réduis la difficulté si les poignets ou les épaules deviennent sensibles.",
+    "easier": "Pose les genoux au sol en gardant le tronc droit.",
+    "harder": "Ajoute une courte pause en bas.",
+    "alternative": "Essaie les pompes murales pour réduire l’effort.",
+    "criteria": "Ajoute une répétition si les deux dernières séances ont gardé la même amplitude avec deux répétitions en réserve.",
+    "unit": "rep",
+    "linkLabel": "Pompes classiques",
+    "link": "https://musclewiki.com/fr-fr/exercise/push-up"
+  },
+  {
+    "id": 0,
+    "fr": "Pompes inclinées basses",
+    "en": "Low incline push-up",
+    "family": "Poussée",
+    "level": 1,
+    "gear": [
+      "step"
+    ],
+    "main": [
+      0
+    ],
+    "secondary": [
+      1,
+      5
+    ],
+    "stabilizers": [
+      11,
+      12,
+      13
+    ],
+    "description": "Pousse sur un support bas, le corps en diagonale.",
+    "goal": "Prépare le passage aux pompes au sol.",
+    "start": "Pose tes paumes sur un support fixe à hauteur des genoux et recule les pieds.",
+    "steps": [
+      "Serre les fessiers.",
+      "Plie les bras en dirigeant les coudes en diagonale vers l’arrière.",
+      "Approche le sternum du bord puis repousse le support."
+    ],
+    "breath": "Inspire à la descente et souffle en poussant.",
+    "range": "Descends à quelques centimètres du bord en gardant la nuque longue.",
+    "errors": "Avancer le menton ou laisser le bassin derrière les épaules.",
+    "safety": "Vérifie que le support ne glisse ni ne bascule.",
+    "easier": "Reviens sur un support plus haut.",
+    "harder": "Essaie une pompe classique.",
+    "alternative": "Fais des pompes sur les genoux au sol.",
+    "criteria": "Abaisse le support si le buste et les hanches remontent ensemble avec de la marge.",
+    "unit": "rep",
+    "linkLabel": "Pompes inclinées",
+    "link": "https://musclewiki.com/fr-fr/exercise/incline-push-up"
+  },
+  {
+    "id": 34,
+    "fr": "Pompes inclinées hautes",
+    "en": "High incline push-up",
+    "family": "Poussée",
+    "level": 1,
+    "gear": [
+      "step"
+    ],
+    "main": [
+      0
+    ],
+    "secondary": [
+      1,
+      5
+    ],
+    "stabilizers": [
+      11,
+      12,
+      13
+    ],
+    "description": "Appuie les mains en hauteur pour alléger la poussée.",
+    "goal": "Développe la force du haut du corps par étapes.",
+    "start": "Choisis un plan fixe proche de la hauteur des hanches et recule les pieds.",
+    "steps": [
+      "Aligne les oreilles, les hanches et les chevilles.",
+      "Descends vers les mains, coudes légèrement rapprochés du buste.",
+      "Repousse en gardant la même ligne."
+    ],
+    "breath": "Inspire à la descente et souffle en poussant.",
+    "range": "Approche la poitrine du support selon le confort des épaules.",
+    "errors": "Creuser le dos ou ouvrir les coudes en croix.",
+    "safety": "Teste la solidité de l’appui avant de t’incliner.",
+    "easier": "Travaille au mur.",
+    "harder": "Descends sur un support légèrement plus bas.",
+    "alternative": "Fais des pompes murales avec les pieds un peu plus éloignés.",
+    "criteria": "Abaisse l’appui si deux séances passent sans cambrure avec deux répétitions en réserve.",
+    "unit": "rep",
+    "linkLabel": "Pompes inclinées",
+    "link": "https://musclewiki.com/fr-fr/exercise/incline-push-up"
+  },
+  {
+    "id": 33,
+    "fr": "Pompes murales",
+    "en": "Wall push-up",
+    "family": "Poussée",
+    "level": 1,
+    "gear": [],
+    "main": [
+      0
+    ],
+    "secondary": [
+      1,
+      5
+    ],
+    "stabilizers": [
+      11,
+      12,
+      13
+    ],
+    "description": "Fléchis les bras debout face à un mur.",
+    "goal": "Apprends à repousser sans plier le tronc.",
+    "start": "Place les paumes au mur à hauteur de poitrine, un peu plus larges que les épaules.",
+    "steps": [
+      "Éloigne légèrement les pieds du mur.",
+      "Rapproche la poitrine en gardant le corps droit.",
+      "Repousse le mur jusqu’à tendre les bras."
+    ],
+    "breath": "Inspire à la descente et souffle en poussant.",
+    "range": "Approche le buste sans cogner le visage.",
+    "errors": "Plier à la taille ou hausser les épaules.",
+    "safety": "Choisis un sol sec et un mur plein.",
+    "easier": "Rapproche les pieds du mur.",
+    "harder": "Éloigne les pieds de quelques centimètres.",
+    "alternative": "Réduis l’amplitude contre le même mur.",
+    "criteria": "Passe à un plan incliné haut quand chaque retour reste fluide et sans douleur.",
+    "unit": "rep",
+    "linkLabel": "Pompes murales",
+    "link": "https://musclewiki.com/fr-fr/exercise/bodyweight-wall-pushup"
+  },
+  {
+    "id": 29,
+    "fr": "Élévations latérales à l’élastique",
+    "en": "Band lateral raise",
+    "family": "Poussée",
+    "level": 1,
+    "gear": [
+      "band"
+    ],
+    "main": [
+      2
+    ],
+    "secondary": [
+      7,
+      1
+    ],
+    "stabilizers": [
+      11,
+      12
+    ],
+    "description": "Tu lèves les bras sur les côtés contre une bande.",
+    "goal": "Renforcer la partie latérale des épaules.",
+    "start": "Bloque le milieu de la bande sous tes pieds et tiens les extrémités, coudes souples.",
+    "steps": [
+      "Lève les bras légèrement en avant du plan du buste.",
+      "Garde les pouces orientés un peu vers le haut.",
+      "Redescends en freinant la bande."
+    ],
+    "breath": "Expire en montant puis inspire au retour.",
+    "range": "Monte au plus à hauteur d’épaules, dans la zone confortable.",
+    "errors": "Évite de balancer le buste et de crisper la nuque.",
+    "safety": "Examine la bande et garde-la bien calée sous les pieds.",
+    "easier": "Réduis la tension ou la hauteur.",
+    "harder": "Ralentis la descente.",
+    "alternative": "Presse doucement le côté du coude contre un mur, bras près du corps.",
+    "criteria": "Augmente la tension si tu contrôles la descente sur toutes les répétitions.",
+    "unit": "rep",
+    "linkLabel": "Élévations latérales à l’élastique",
+    "link": "https://musclewiki.com/fr-fr/exercise/band-low-lateral-raise"
+  },
+  {
+    "id": 15,
+    "fr": "Dips",
+    "en": "Parallel bar dip",
+    "family": "Poussée",
+    "level": 2,
+    "gear": [
+      "bars"
+    ],
+    "main": [
+      5,
+      0
+    ],
+    "secondary": [
+      1
+    ],
+    "stabilizers": [
+      7,
+      11
+    ],
+    "description": "Fléchis et tends les bras en appui entre deux barres.",
+    "goal": "Renforce les triceps et les pectoraux en appui libre.",
+    "start": "Monte en appui sur des barres parallèles vérifiées, bras tendus, épaules actives et jambes immobiles.",
+    "steps": [
+      "Incline légèrement le torse.",
+      "Plie les coudes vers l’arrière en gardant les avant-bras proches de la verticale.",
+      "Pousse les barres vers le bas pour remonter sans élan."
+    ],
+    "breath": "Inspire à la descente et souffle en poussant.",
+    "range": "Vise au plus les bras proches de l’horizontale au départ, moins si nécessaire.",
+    "errors": "Chercher la profondeur au détriment des épaules ou balancer les jambes.",
+    "safety": "Évite les chaises improvisées et arrête avant tout pincement à l’épaule.",
+    "easier": "Fais des dips avec les pieds en appui.",
+    "harder": "Ralentis la descente ou marque une pause.",
+    "alternative": "Les pompes serrées travaillent les triceps sans reproduire exactement les dips.",
+    "criteria": "Ajoute une répétition si les deux dernières séances ont gardé une profondeur régulière et deux répétitions en réserve.",
+    "unit": "rep",
+    "linkLabel": "Dips aux barres parallèles",
+    "link": "https://musclewiki.com/fr-fr/exercise/parralel-bar-dips"
+  },
+  {
+    "id": 24,
+    "fr": "Pompes diamant",
+    "en": "Diamond push-up",
+    "family": "Poussée",
+    "level": 2,
+    "gear": [],
+    "main": [
+      5
+    ],
+    "secondary": [
+      0,
+      1
+    ],
+    "stabilizers": [
+      11,
+      13
+    ],
+    "description": "Resserre les mains sous le sternum.",
+    "goal": "Accentue le travail d’extension des coudes.",
+    "start": "En planche, rapproche les pouces et les index sans forcer le contact.",
+    "steps": [
+      "Garde les avant-bras dans l’axe des mains.",
+      "Descends le sternum vers les pouces en gardant les coudes près du tronc.",
+      "Pousse sur toute la paume."
+    ],
+    "breath": "Inspire à la descente et souffle en poussant.",
+    "range": "Arrête la descente avant que les poignets ou les épaules ne tirent.",
+    "errors": "Forcer le losange avec les doigts ou écarter les coudes.",
+    "safety": "Élargis la prise si les poignets manquent de mobilité.",
+    "easier": "Fais une pompe serrée sur les genoux.",
+    "harder": "Marque un arrêt au-dessus des mains.",
+    "alternative": "Fais des pompes classiques.",
+    "criteria": "Resserre légèrement les mains si les poignets restent confortables sur toute la série.",
+    "unit": "rep",
+    "linkLabel": "Pompes diamant",
+    "link": "https://musclewiki.com/fr-fr/exercise/diamond-push-ups"
+  },
+  {
+    "id": 25,
+    "fr": "Pompes déclinées",
+    "en": "Decline push-up",
+    "family": "Poussée",
+    "level": 2,
+    "gear": [
+      "step"
+    ],
+    "main": [
+      0
+    ],
+    "secondary": [
+      1,
+      5
+    ],
+    "stabilizers": [
+      11,
+      12,
+      13
+    ],
+    "description": "Surélève les pieds pour reporter davantage de poids sur les bras.",
+    "goal": "Sollicite le haut des pectoraux et l’avant des épaules.",
+    "start": "Pose les pieds sur une marche fixe basse et les mains au sol sous les épaules.",
+    "steps": [
+      "Contracte les abdominaux pour maintenir la diagonale.",
+      "Descends la poitrine entre les mains sans plier les hanches.",
+      "Repousse le sol en bloc."
+    ],
+    "breath": "Inspire à la descente et souffle en poussant.",
+    "range": "Garde assez d’espace pour la tête à chaque descente.",
+    "errors": "Lever les fesses ou laisser les lombaires se creuser.",
+    "safety": "Commence avec une marche basse et antidérapante.",
+    "easier": "Replace les pieds au sol.",
+    "harder": "Augmente légèrement la hauteur des pieds.",
+    "alternative": "Ralentis la descente des pompes au sol.",
+    "criteria": "Monte d’un cran si la ligne du corps et l’amplitude restent stables sans gêne à l’épaule.",
+    "unit": "rep",
+    "linkLabel": "Pompes déclinées",
+    "link": "https://musclewiki.com/fr-fr/exercise/decline-push-up"
+  },
+  {
+    "id": 6,
+    "fr": "Pompes en V",
+    "en": "Pike push-up",
+    "family": "Poussée",
+    "level": 2,
+    "gear": [],
+    "main": [
+      1,
+      5
+    ],
+    "secondary": [
+      2,
+      7
+    ],
+    "stabilizers": [
+      11,
+      12
+    ],
+    "description": "Fléchis les bras en gardant les hanches hautes.",
+    "goal": "Approche la poussée verticale sans équilibre sur les mains.",
+    "start": "Depuis la planche, rapproche les pieds, monte le bassin et plie un peu les genoux si besoin.",
+    "steps": [
+      "Repousse le sol pour allonger le dos.",
+      "Descends la tête vers un point légèrement devant les mains, coudes orientés vers l’arrière.",
+      "Pousse pour ramener le bassin haut et loin des mains."
+    ],
+    "breath": "Inspire à la descente et souffle en poussant.",
+    "range": "Garde la tête en suspension et termine bras tendus.",
+    "errors": "Viser entre les poignets ou laisser le bassin descendre.",
+    "safety": "Ne prends jamais appui sur la tête.",
+    "easier": "Éloigne un peu les pieds et réduis la flexion.",
+    "harder": "Essaie la variante pieds surélevés.",
+    "alternative": "Travaille le transfert de poids vers les mains en V sans plier les bras.",
+    "criteria": "Rapproche les pieds si les avant-bras restent presque verticaux et la remontée fluide.",
+    "unit": "rep",
+    "linkLabel": "Pompes en V",
+    "link": "https://musclewiki.com/fr-fr/exercise/bodyweight-pike-press"
+  },
+  {
+    "id": 35,
+    "fr": "Pompes larges",
+    "en": "Wide push-up",
+    "family": "Poussée",
+    "level": 2,
+    "gear": [],
+    "main": [
+      0
+    ],
+    "secondary": [
+      1,
+      5
+    ],
+    "stabilizers": [
+      11,
+      12,
+      13
+    ],
+    "description": "Place les mains un peu plus loin de l’axe du corps.",
+    "goal": "Travaille la poussée avec une ouverture de bras différente.",
+    "start": "Depuis la planche, décale chaque main de quelques centimètres vers l’extérieur.",
+    "steps": [
+      "Répartis la pression sur les paumes.",
+      "Descends entre les mains, coudes en diagonale.",
+      "Remonte sans rapprocher les mains."
+    ],
+    "breath": "Inspire à la descente et souffle en poussant.",
+    "range": "Limite la profondeur à la zone confortable pour l’avant des épaules.",
+    "errors": "Chercher la largeur maximale ou ouvrir les bras à angle droit.",
+    "safety": "Resserre la prise au moindre pincement.",
+    "easier": "Fais la variante à genoux.",
+    "harder": "Ralentis la phase descendante.",
+    "alternative": "Reprends une largeur classique.",
+    "criteria": "Ajoute une pause si les deux épaules restent stables et la descente symétrique.",
+    "unit": "rep"
+  },
+  {
+    "id": 44,
+    "fr": "Dips lestés",
+    "en": "Weighted dip",
+    "family": "Poussée",
+    "level": 3,
+    "gear": [
+      "bars",
+      "vest"
+    ],
+    "main": [
+      5,
+      0
+    ],
+    "secondary": [
+      1
+    ],
+    "stabilizers": [
+      7,
+      11
+    ],
+    "description": "Réalise des dips stricts avec un gilet lesté ajusté.",
+    "goal": "Développe la force sur barres parallèles.",
+    "start": "Vérifie la charge totale autorisée, ajuste le gilet puis monte en appui sans sauter.",
+    "steps": [
+      "Stabilise les jambes et dégage le cou.",
+      "Freine la descente en orientant les coudes vers l’arrière.",
+      "Pousse de manière symétrique puis redescends des barres avec contrôle."
+    ],
+    "breath": "Inspire à la descente et souffle en poussant.",
+    "range": "Conserve la profondeur indolore déjà maîtrisée au poids du corps.",
+    "errors": "Forcer la dernière répétition ou laisser le gilet bouger.",
+    "safety": "Utilise uniquement des barres compatibles avec le lest et garde une sortie sûre.",
+    "easier": "Retire le gilet.",
+    "harder": "Ajoute un petit incrément de lest.",
+    "alternative": "Essaie des pompes serrées lentes, qui sollicitent les triceps sous un autre angle.",
+    "criteria": "Alourdis le gilet après deux séances de même amplitude avec deux répétitions en réserve, dans la limite du matériel.",
+    "unit": "rep",
+    "linkLabel": "Dips lestés",
+    "link": "https://musclewiki.com/fr-fr/exercise/plate-weighted-dip"
+  },
+  {
+    "id": 37,
+    "fr": "Pompes archer",
+    "en": "Archer push-up",
+    "family": "Poussée",
+    "level": 3,
+    "gear": [],
+    "main": [
+      0,
+      5
+    ],
+    "secondary": [
+      1
+    ],
+    "stabilizers": [
+      11,
+      12,
+      13
+    ],
+    "description": "Déplace le buste d’un côté en pliant surtout un bras.",
+    "goal": "Prépare une poussée asymétrique contrôlée.",
+    "start": "Écarte les pieds et pose les mains plus largement que pour une pompe classique.",
+    "steps": [
+      "Décale le sternum vers la main d’appui.",
+      "Fléchis ce bras et allonge progressivement l’autre sans bloquer le coude.",
+      "Repousse pour revenir au centre puis change de côté."
+    ],
+    "breath": "Inspire à la descente et souffle en poussant.",
+    "range": "Limite le décalage à ce que les deux épaules tolèrent.",
+    "errors": "Tourner les hanches ou verrouiller brutalement le bras long.",
+    "safety": "Commence par de petits déplacements sans chercher à tendre complètement le bras d’aide.",
+    "easier": "Garde les deux coudes légèrement fléchis en bas.",
+    "harder": "Réduis l’aide du bras éloigné.",
+    "alternative": "Fais des transferts latéraux en planche haute.",
+    "criteria": "Augmente le décalage après des séries également maîtrisées des deux côtés.",
+    "unit": "rep"
+  },
+  {
+    "id": 41,
+    "fr": "Pompes en V pieds surélevés",
+    "en": "Feet-elevated pike push-up",
+    "family": "Poussée",
+    "level": 3,
+    "gear": [
+      "step"
+    ],
+    "main": [
+      1,
+      5
+    ],
+    "secondary": [
+      2,
+      7
+    ],
+    "stabilizers": [
+      11,
+      12
+    ],
+    "description": "Place les pieds en hauteur et le torse proche de la verticale.",
+    "goal": "Prépare la poussée inversée en gardant deux appuis arrière.",
+    "start": "Pose les pieds sur une marche fixe, mains au sol et hanches hautes.",
+    "steps": [
+      "Rapproche les mains du support jusqu’à garder le dos long.",
+      "Plie les bras en visant un point juste devant les mains avec le sommet de la tête.",
+      "Repousse le sol en maintenant les hanches au-dessus des épaules autant que possible."
+    ],
+    "breath": "Inspire à la descente et souffle en poussant.",
+    "range": "Arrête la descente avant tout contact de la tête.",
+    "errors": "Cambrer pour gagner de la hauteur ou pencher trop loin vers l’avant.",
+    "safety": "Vérifie que tu peux reposer les pieds au sol sans basculer.",
+    "easier": "Reviens en V pieds au sol.",
+    "harder": "Approche progressivement le torse de la verticale.",
+    "alternative": "Effectue des pompes en V au sol avec descente lente.",
+    "criteria": "Augmente la hauteur de l’appui seulement après deux séances sans bascule ni contact de la tête.",
+    "unit": "rep"
+  },
+  {
+    "id": 42,
+    "fr": "Pompes en équilibre au mur",
+    "en": "Wall handstand push-up",
+    "family": "Poussée",
+    "level": 3,
+    "gear": [],
+    "main": [
+      1,
+      5
+    ],
+    "secondary": [
+      2,
+      7
+    ],
+    "stabilizers": [
+      11,
+      12
+    ],
+    "description": "Pousse en position inversée, pieds en appui léger contre le mur.",
+    "goal": "Développe la force verticale et le contrôle en inversion.",
+    "start": "Avec une personne compétente en parade, prends un équilibre au mur déjà maîtrisé, bras tendus et ventre gainé.",
+    "steps": [
+      "Garde les doigts écartés et les épaules actives.",
+      "Fléchis un peu les coudes vers l’arrière pour déplacer la tête légèrement devant les mains.",
+      "Repousse le sol puis utilise ta sortie maîtrisée avant la fatigue."
+    ],
+    "breath": "Inspire à la descente et souffle en poussant.",
+    "range": "Reste sur une amplitude où la tête ne supporte aucun poids.",
+    "errors": "Rebondir sur le crâne ou perdre la maîtrise du bassin.",
+    "safety": "Réserve cet exercice à une pratique encadrée après maîtrise de l’entrée, du maintien et de la sortie.",
+    "easier": "Fais des pompes en V, pieds au sol.",
+    "harder": "Augmente très progressivement la flexion sous surveillance.",
+    "alternative": "Travaille la poussée en V au sol.",
+    "criteria": "Gagne quelques centimètres seulement si la parade est disponible, la remontée nette et la sortie sûre.",
+    "unit": "rep"
+  },
+  {
+    "id": 36,
+    "fr": "Pompes explosives",
+    "en": "Explosive push-up",
+    "family": "Poussée",
+    "level": 3,
+    "gear": [],
+    "main": [
+      0,
+      5
+    ],
+    "secondary": [
+      1
+    ],
+    "stabilizers": [
+      11,
+      12,
+      13
+    ],
+    "description": "Décolle brièvement les mains par une poussée rapide.",
+    "goal": "Développe la puissance de poussée et la qualité de réception.",
+    "start": "Après échauffement, prends la position de pompe sur un sol stable et dégagé.",
+    "steps": [
+      "Descends en contrôle.",
+      "Accélère la poussée pour décoller à peine les paumes.",
+      "Retrouve les mêmes appuis, coudes souples, puis amortis avant de repartir."
+    ],
+    "breath": "Inspire à la flexion et souffle brièvement à l’impulsion.",
+    "range": "Privilégie une petite impulsion et une réception silencieuse.",
+    "errors": "Claquer les mains trop tôt ou atterrir bras raides.",
+    "safety": "Maîtrise d’abord les pompes strictes et arrête dès que la réception se dégrade.",
+    "easier": "Pousse vite sans décoller les mains.",
+    "harder": "Augmente légèrement le temps de suspension.",
+    "alternative": "Fais des pompes rapides à la montée, lentes à la descente.",
+    "criteria": "Augmente l’impulsion seulement si chaque réception reste stable, souple et indolore.",
+    "unit": "rep",
+    "linkLabel": "Pompes explosives",
+    "link": "https://musclewiki.com/fr-fr/exercise/bodyweight-explosive-push-up"
+  },
+  {
+    "id": 38,
+    "fr": "Pompes lestées",
+    "en": "Weighted push-up",
+    "family": "Poussée",
+    "level": 3,
+    "gear": [
+      "bag"
+    ],
+    "main": [
+      0,
+      5
+    ],
+    "secondary": [
+      1
+    ],
+    "stabilizers": [
+      11,
+      12,
+      13
+    ],
+    "description": "Ajoute une charge stable à la pompe au sol.",
+    "goal": "Développe la force sans multiplier les répétitions.",
+    "start": "Ajuste un sac léger, fermé et plaqué contre le haut du dos, loin de la nuque.",
+    "steps": [
+      "Prends appui à quatre pattes puis tends les jambes.",
+      "Descends en gardant le sac immobile.",
+      "Repousse le sol sans creuser le dos puis repose les genoux en fin de série."
+    ],
+    "breath": "Inspire à la descente et souffle en poussant.",
+    "range": "Conserve l’amplitude maîtrisée sans lest.",
+    "errors": "Surcharger le sac ou compenser avec les lombaires.",
+    "safety": "Renonce au lest si le sac glisse vers la tête ou si tu ne peux pas te dégager seul.",
+    "easier": "Retire le sac.",
+    "harder": "Augmente le lest du plus petit incrément disponible.",
+    "alternative": "Fais une pause au point bas sans charge.",
+    "criteria": "Ajoute du poids après deux séances sans déplacement du sac et avec au moins deux répétitions en réserve.",
+    "unit": "rep",
+    "linkLabel": "Pompes lestées",
+    "link": "https://musclewiki.com/fr-fr/exercise/weighted-push-ups"
+  },
+  {
+    "id": 40,
+    "fr": "Pompes à un bras",
+    "en": "One-arm push-up",
+    "family": "Poussée",
+    "level": 3,
+    "gear": [],
+    "main": [
+      0,
+      5
+    ],
+    "secondary": [
+      1
+    ],
+    "stabilizers": [
+      11,
+      12,
+      13
+    ],
+    "description": "Pousse d’un seul bras en stabilisant le corps sur trois appuis.",
+    "goal": "Développe la force unilatérale et le contrôle de rotation.",
+    "start": "Pieds écartés, place la main active sous l’épaule et garde l’autre prête à se poser.",
+    "steps": [
+      "Gaine le tronc avant de lever la main libre.",
+      "Descends lentement en rapprochant le coude du flanc.",
+      "Repousse sans ouvrir le bassin puis repose la main libre pour changer de côté."
+    ],
+    "breath": "Inspire à la descente et souffle en poussant.",
+    "range": "Commence par une petite flexion que tu peux inverser seul.",
+    "errors": "Vriller le tronc ou confondre vitesse et contrôle.",
+    "safety": "Teste uniquement après une progression assistée maîtrisée, sur sol dégagé.",
+    "easier": "Laisse la main libre au sol en appui léger.",
+    "harder": "Resserre légèrement les pieds en gardant le même contrôle.",
+    "alternative": "Travaille sur un bras contre un mur, l’autre main prête à intervenir.",
+    "criteria": "Augmente la profondeur si la main de secours reste disponible et les deux côtés stables.",
+    "unit": "rep"
+  },
+  {
+    "id": 39,
+    "fr": "Pompes à un bras assistées",
+    "en": "Assisted one-arm push-up",
+    "family": "Poussée",
+    "level": 3,
+    "gear": [],
+    "main": [
+      0,
+      5
+    ],
+    "secondary": [
+      1
+    ],
+    "stabilizers": [
+      11,
+      12,
+      13
+    ],
+    "description": "Utilise la seconde main en appui léger sur le côté.",
+    "goal": "Apprends à résister à la rotation en réduisant l’assistance.",
+    "start": "Écarte les pieds, une main sous l’épaule active et l’autre décalée de côté, paume au sol.",
+    "steps": [
+      "Transfère progressivement le poids sur le bras actif.",
+      "Plie ce coude près du corps en gardant le bassin stable.",
+      "Remonte avec juste assez d’aide de la main latérale puis change de côté."
+    ],
+    "breath": "Inspire à la descente et souffle en poussant.",
+    "range": "Choisis une profondeur où tu peux toujours reprendre appui des deux mains.",
+    "errors": "Déporter brusquement la charge ou basculer le bassin.",
+    "safety": "Garde toute la paume d’aide en contact pour pouvoir te rattraper.",
+    "easier": "Reviens aux pompes archer avec un décalage modéré.",
+    "harder": "Diminue progressivement la pression de la main d’aide.",
+    "alternative": "Travaille les pompes décalées sur les genoux.",
+    "criteria": "Réduis l’aide quand le côté le plus faible maîtrise le même trajet sans rotation excessive.",
+    "unit": "rep"
+  },
+  {
+    "id": 30,
+    "fr": "Curl biceps à l’élastique",
+    "en": "Band biceps curl",
+    "family": "Tirage",
+    "level": 1,
+    "gear": [
+      "band"
+    ],
+    "main": [
+      4
+    ],
+    "secondary": [
+      6
+    ],
+    "stabilizers": [
+      1,
+      11
+    ],
+    "description": "Tu plies les coudes contre la résistance d’une bande.",
+    "goal": "Renforcer la flexion du coude.",
+    "start": "Debout sur le milieu de la bande, tiens les extrémités paumes vers l’avant.",
+    "steps": [
+      "Garde les coudes près des côtes.",
+      "Ramène les mains vers les épaules sans avancer les coudes.",
+      "Redescends lentement, poignets alignés."
+    ],
+    "breath": "Souffle en pliant et inspire en dépliant.",
+    "range": "Déplie les bras confortablement sans forcer le verrouillage.",
+    "errors": "Évite de cambrer le dos ou de casser les poignets.",
+    "safety": "Contrôle l’état de la bande et son appui sous les pieds.",
+    "easier": "Choisis une bande légère.",
+    "harder": "Retiens la descente pendant trois secondes.",
+    "alternative": "Freine la montée d’une paume avec l’autre main puis change de côté.",
+    "criteria": "Augmente la tension si tes coudes restent fixes sans élan.",
+    "unit": "rep",
+    "linkLabel": "Curl biceps à l’élastique",
+    "link": "https://musclewiki.com/fr-fr/exercise/band-curl"
+  },
+  {
+    "id": 1,
+    "fr": "Rowing avec sac à dos",
+    "en": "Backpack row",
+    "family": "Tirage",
+    "level": 1,
+    "gear": [
+      "bag"
+    ],
+    "main": [
+      8,
+      9
+    ],
+    "secondary": [
+      4,
+      3,
+      7
+    ],
+    "stabilizers": [
+      10,
+      11,
+      6
+    ],
+    "description": "Tu tires ton sac vers le ventre en penchant le buste.",
+    "goal": "Renforcer le dos et apprendre le tirage horizontal.",
+    "start": "Sac fermé, saisis les deux bretelles et recule les hanches, genoux souples.",
+    "steps": [
+      "Laisse les bras descendre sous les épaules.",
+      "Tire les coudes vers les hanches, sac près du corps.",
+      "Redescends lentement sans bouger le buste."
+    ],
+    "breath": "Souffle en tirant et inspire en redescendant.",
+    "range": "Arrête la montée quand les coudes rejoignent le buste.",
+    "errors": "Évite les à-coups du dos et les épaules haussées.",
+    "safety": "Vérifie les coutures et cale le contenu du sac.",
+    "easier": "Utilise un sac presque vide.",
+    "harder": "Marque une seconde en haut.",
+    "alternative": "Essaie le W au sol pour travailler les omoplates sans charge.",
+    "criteria": "Ajoute une répétition si ton dos reste stable jusqu’à la fin.",
+    "unit": "rep"
+  },
+  {
+    "id": 78,
+    "fr": "Tirage horizontal à l’élastique",
+    "en": "Standing band row",
+    "family": "Tirage",
+    "level": 1,
+    "gear": [
+      "band"
+    ],
+    "main": [
+      8,
+      9
+    ],
+    "secondary": [
+      4,
+      3,
+      7
+    ],
+    "stabilizers": [
+      11,
+      12,
+      6
+    ],
+    "description": "Tu ramènes les mains vers les côtes contre la tension d’une bande.",
+    "goal": "Apprendre à tirer en gardant le tronc stable.",
+    "start": "Fixe une bande en bon état à un ancrage adapté à hauteur de poitrine, pieds décalés.",
+    "steps": [
+      "Recule pour tendre légèrement la bande, bras allongés.",
+      "Tire les coudes vers l’arrière près du buste.",
+      "Ramène lentement les mains vers l’avant."
+    ],
+    "breath": "Expire en tirant et inspire au retour.",
+    "range": "Arrête la traction quand les mains atteignent les côtes.",
+    "errors": "Évite de basculer en arrière et de monter les épaules.",
+    "safety": "Teste la fixation à faible tension et respecte la limite d’étirement de la bande.",
+    "easier": "Rapproche-toi de l’ancrage.",
+    "harder": "Ralentis le retour des mains.",
+    "alternative": "Fais le W au sol pour travailler les omoplates sans résistance élastique.",
+    "criteria": "Augmente la résistance si le buste reste immobile et le retour contrôlé.",
+    "unit": "rep",
+    "linkLabel": "Rowing à l’élastique",
+    "link": "https://musclewiki.com/fr-fr/exercise/band-row"
+  },
+  {
+    "id": 45,
+    "fr": "Tractions assistées",
+    "en": "Foot-assisted pull-up",
+    "family": "Tirage",
+    "level": 1,
+    "gear": [
+      "door",
+      "step"
+    ],
+    "main": [
+      8
+    ],
+    "secondary": [
+      4,
+      3,
+      9
+    ],
+    "stabilizers": [
+      6,
+      11
+    ],
+    "description": "Aide le tirage avec les pieds sur une marche stable.",
+    "goal": "Apprends la trajectoire de la traction avec une charge réduite.",
+    "start": "Saisis une barre vérifiée en pronation, pieds sur un support fixe assez haut pour rester en contact.",
+    "steps": [
+      "Plie les genoux pour allonger les bras.",
+      "Dirige les coudes vers les côtes en poussant juste assez sur les pieds.",
+      "Freine le retour avec l’aide des jambes."
+    ],
+    "breath": "Souffle en tirant et inspire au retour.",
+    "range": "Monte le menton au niveau de la barre sans tendre la nuque.",
+    "errors": "Sauter depuis le support ou lâcher la descente.",
+    "safety": "Teste la fixation et garde les pieds en appui pendant tout le trajet.",
+    "easier": "Augmente la part de poussée des jambes.",
+    "harder": "Diminue l’aide des pieds à la montée.",
+    "alternative": "Le W au sol prépare les omoplates, sans remplacer le tirage vertical.",
+    "criteria": "Réduis l’assistance si la hauteur et le freinage restent constants sur deux séances.",
+    "unit": "rep",
+    "linkLabel": "Tractions assistées",
+    "link": "https://musclewiki.com/fr-fr/exercise/bodyweight-assisted-pull-up"
+  },
+  {
+    "id": 27,
+    "fr": "Tractions australiennes",
+    "en": "Inverted row",
+    "family": "Tirage",
+    "level": 1,
+    "gear": [
+      "bars"
+    ],
+    "main": [
+      8,
+      9
+    ],
+    "secondary": [
+      3,
+      4
+    ],
+    "stabilizers": [
+      6,
+      11,
+      13
+    ],
+    "description": "Tire le buste sous une barre basse en gardant les pieds au sol.",
+    "goal": "Développe le tirage horizontal et le contrôle des omoplates.",
+    "start": "Sous une barre basse stable prévue pour le tirage, saisis la barre, genoux fléchis et pieds au sol.",
+    "steps": [
+      "Aligne les épaules et le bassin avec les genoux.",
+      "Tire les coudes en arrière pour rapprocher le sternum de la barre.",
+      "Redescends lentement en laissant les omoplates s’écarter."
+    ],
+    "breath": "Souffle en tirant et inspire au retour.",
+    "range": "Tends les bras en bas puis approche le buste sans avancer le menton.",
+    "errors": "Lever le bassin pour atteindre la barre ou tirer avec le cou.",
+    "safety": "Vérifie que le support résiste à une traction oblique sans basculer.",
+    "easier": "Redresse le buste en rapprochant les pieds.",
+    "harder": "Allonge les jambes en appui sur les talons.",
+    "alternative": "Le W au sol entraîne le rapprochement des omoplates sans charge comparable.",
+    "criteria": "Allonge les jambes quand le buste atteint le même point à chaque répétition.",
+    "unit": "rep",
+    "linkLabel": "Tractions australiennes en pronation",
+    "link": "https://musclewiki.com/fr-fr/exercise/bodyweight-overhand-inverted-row"
+  },
+  {
+    "id": 64,
+    "fr": "W au sol",
+    "en": "Prone W raise",
+    "family": "Tirage",
+    "level": 1,
+    "gear": [],
+    "main": [
+      3,
+      9
+    ],
+    "secondary": [
+      7,
+      2
+    ],
+    "stabilizers": [
+      10,
+      11
+    ],
+    "description": "À plat ventre, tu soulèves les bras en forme de W.",
+    "goal": "Apprendre à contrôler les omoplates avec une faible résistance.",
+    "start": "Allonge-toi sur le ventre, regard au sol, coudes pliés et écartés sous la ligne des épaules.",
+    "steps": [
+      "Oriente les pouces vers le plafond.",
+      "Décolle légèrement les mains et les coudes en rapprochant les omoplates.",
+      "Marque une courte pause puis repose les bras."
+    ],
+    "breath": "Expire en décollant les bras, inspire au retour.",
+    "range": "Quelques centimètres suffisent, poitrine au sol.",
+    "errors": "Évite de lever le menton ou de cambrer pour monter plus haut.",
+    "safety": "Resserre les coudes si l’avant de l’épaule tire et arrête si la gêne persiste.",
+    "easier": "Forme un W debout, dos au mur.",
+    "harder": "Tiens le W deux secondes en haut.",
+    "alternative": "Fais glisser les bras en W contre un mur.",
+    "criteria": "Prolonge la pause si le buste reste posé et la nuque détendue.",
+    "unit": "rep"
+  },
+  {
+    "id": 63,
+    "fr": "Rowing aux anneaux",
+    "en": "Ring row",
+    "family": "Tirage",
+    "level": 2,
+    "gear": [
+      "rings"
+    ],
+    "main": [
+      8,
+      9
+    ],
+    "secondary": [
+      4,
+      3,
+      7
+    ],
+    "stabilizers": [
+      11,
+      13,
+      6
+    ],
+    "description": "Tu tires ton buste vers des anneaux en gardant les pieds au sol.",
+    "goal": "Travailler le dos et contrôler deux appuis mobiles.",
+    "start": "Règle les anneaux à hauteur égale puis incline-toi légèrement en arrière, bras allongés.",
+    "steps": [
+      "Aligne chevilles, bassin et épaules.",
+      "Amène les anneaux près des côtes en tirant les coudes en arrière.",
+      "Redéplie les bras en gardant le corps droit."
+    ],
+    "breath": "Souffle en tirant et inspire en descendant.",
+    "range": "Arrête la montée avant que les épaules roulent vers l’avant.",
+    "errors": "Évite les hanches qui tombent et la tête qui avance.",
+    "safety": "Utilise un ancrage homologué pour les anneaux et un sol antidérapant.",
+    "easier": "Redresse le buste en reculant les pieds.",
+    "harder": "Avance légèrement les pieds pour incliner davantage le corps.",
+    "alternative": "Essaie le W au sol pour le haut du dos, sans traction du corps.",
+    "criteria": "Augmente l’inclinaison si tes hanches restent alignées à chaque retour.",
+    "unit": "rep",
+    "linkLabel": "Rowing aux anneaux",
+    "link": "https://musclewiki.com/fr-fr/exercise/ring-row"
+  },
+  {
+    "id": 31,
+    "fr": "Tirage au visage à l’élastique",
+    "en": "Band face pull",
+    "family": "Tirage",
+    "level": 2,
+    "gear": [
+      "band"
+    ],
+    "main": [
+      3,
+      9
+    ],
+    "secondary": [
+      7,
+      4
+    ],
+    "stabilizers": [
+      11,
+      6
+    ],
+    "description": "Tu ramènes une bande vers les tempes en ouvrant les bras.",
+    "goal": "Renforcer l’arrière des épaules et le haut du dos.",
+    "start": "Utilise un point fixe adapté à hauteur des yeux, mains tendues devant toi.",
+    "steps": [
+      "Recule légèrement pour tendre la bande.",
+      "Tire les mains vers les tempes en écartant les coudes.",
+      "Reviens lentement vers le point fixe."
+    ],
+    "breath": "Expire en tirant puis inspire en revenant.",
+    "range": "Arrête avant toute gêne à l’épaule, coudes au plus à sa hauteur.",
+    "errors": "Évite de projeter le menton ou de creuser le dos.",
+    "safety": "Renonce si la bande est abîmée ou l’ancrage incertain, car un retour peut toucher le visage.",
+    "easier": "Réduis la résistance.",
+    "harder": "Tiens brièvement les mains près des tempes.",
+    "alternative": "Fais des W au sol pour cibler l’arrière des épaules.",
+    "criteria": "Prolonge la pause si le cou reste détendu et le retour contrôlé.",
+    "unit": "rep",
+    "linkLabel": "Face pull à l’élastique",
+    "link": "https://musclewiki.com/fr-fr/exercise/band-face-pull"
+  },
+  {
+    "id": 46,
+    "fr": "Tractions en prise neutre",
+    "en": "Neutral-grip pull-up",
+    "family": "Tirage",
+    "level": 2,
+    "gear": [
+      "door"
+    ],
+    "main": [
+      8
+    ],
+    "secondary": [
+      4,
+      3,
+      9
+    ],
+    "stabilizers": [
+      6,
+      11
+    ],
+    "description": "Suspends-toi à deux poignées parallèles, paumes face à face.",
+    "goal": "Travaille le tirage vertical avec les avant-bras en position neutre.",
+    "start": "Utilise des poignées parallèles prévues pour la suspension et une fixation vérifiée.",
+    "steps": [
+      "Gaine le tronc, pouces refermés sur les poignées.",
+      "Tire les coudes vers le bas de manière symétrique.",
+      "Freine la descente sans lâcher la prise."
+    ],
+    "breath": "Souffle en tirant et inspire au retour.",
+    "range": "Monte jusqu’à hauteur des poignées sans avancer la tête.",
+    "errors": "Monter de travers ou laisser glisser les doigts.",
+    "safety": "Vérifie le dégagement de la tête et n’improvise pas de poignées sur une barre droite.",
+    "easier": "Aide-toi des pieds sur un support stable.",
+    "harder": "Fais une pause à mi-descente.",
+    "alternative": "Un W au sol mobilise les omoplates sans remplacer la suspension.",
+    "criteria": "Prolonge la descente si les deux bras tirent ensemble et la prise reste solide.",
+    "unit": "rep"
+  },
+  {
+    "id": 7,
+    "fr": "Tractions en pronation",
+    "en": "Pull-up",
+    "family": "Tirage",
+    "level": 2,
+    "gear": [
+      "door"
+    ],
+    "main": [
+      8
+    ],
+    "secondary": [
+      4,
+      3,
+      9
+    ],
+    "stabilizers": [
+      6,
+      11
+    ],
+    "description": "Hisse le corps sous une barre, paumes vers l’avant.",
+    "goal": "Développe la force de tirage vertical.",
+    "start": "Sur une barre solidement fixée, place les mains un peu plus larges que les épaules, pouces refermés.",
+    "steps": [
+      "Stabilise le bassin et engage les épaules.",
+      "Tire les coudes vers les côtes jusqu’à amener le menton au-dessus de la barre.",
+      "Redescends lentement jusqu’à allonger les bras."
+    ],
+    "breath": "Souffle en tirant et inspire au retour.",
+    "range": "Passe le menton sans basculer la tête et retrouve une extension confortable en bas.",
+    "errors": "Se balancer, donner un coup de genoux ou raccourcir la descente.",
+    "safety": "Vérifie la fixation, l’encadrement et la limite de charge avant toute suspension.",
+    "easier": "Utilise les tractions assistées avec appui des pieds.",
+    "harder": "Marque une pause en haut sans élan.",
+    "alternative": "Le W au sol travaille le haut du dos sans reproduire une traction.",
+    "criteria": "Ajoute une répétition après deux séances sans balancement et avec au moins deux répétitions en réserve.",
+    "unit": "rep",
+    "linkLabel": "Tractions pronation",
+    "link": "https://musclewiki.com/fr-fr/exercise/pull-ups"
+  },
+  {
+    "id": 26,
+    "fr": "Tractions en supination",
+    "en": "Chin-up",
+    "family": "Tirage",
+    "level": 2,
+    "gear": [
+      "door"
+    ],
+    "main": [
+      8,
+      4
+    ],
+    "secondary": [
+      3,
+      9
+    ],
+    "stabilizers": [
+      6,
+      11
+    ],
+    "description": "Tire le corps vers une barre, paumes tournées vers toi.",
+    "goal": "Renforce le dos et les fléchisseurs du coude.",
+    "start": "Saisis une barre vérifiée à largeur d’épaules en supination, poignets alignés.",
+    "steps": [
+      "Gaine le ventre pour éviter le balancement.",
+      "Tire les coudes vers le bas et près du buste.",
+      "Ramène les bras en extension contrôlée."
+    ],
+    "breath": "Souffle en tirant et inspire au retour.",
+    "range": "Monte sans projeter le menton et descends selon le confort des coudes.",
+    "errors": "Casser les poignets ou se laisser tomber en fin de descente.",
+    "safety": "Vérifie la fixation et change de prise en cas de gêne aux poignets ou aux coudes.",
+    "easier": "Garde les pieds en appui pour t’aider.",
+    "harder": "Ralentis la descente sur plusieurs secondes.",
+    "alternative": "Un curl contre la résistance de ta main opposée cible les biceps, sans remplacer le tirage du dos.",
+    "criteria": "Ajoute une répétition si les poignets restent alignés et les coudes confortables sur deux séances.",
+    "unit": "rep",
+    "linkLabel": "Tractions supination",
+    "link": "https://musclewiki.com/fr-fr/exercise/chin-ups"
+  },
+  {
+    "id": 47,
+    "fr": "Tractions scapulaires",
+    "en": "Scapular pull-up",
+    "family": "Tirage",
+    "level": 2,
+    "gear": [
+      "door"
+    ],
+    "main": [
+      7,
+      8
+    ],
+    "secondary": [
+      9
+    ],
+    "stabilizers": [
+      6,
+      11
+    ],
+    "description": "Soulève légèrement le corps par le mouvement des omoplates, bras longs.",
+    "goal": "Apprends à engager les épaules au départ d’une traction.",
+    "start": "Suspends-toi à une barre vérifiée, mains en pronation et tronc stable.",
+    "steps": [
+      "Sans plier les coudes, éloigne les épaules des oreilles pour soulever légèrement le corps.",
+      "Garde la position un instant.",
+      "Laisse les épaules remonter lentement sans chute."
+    ],
+    "breath": "Souffle en tirant et inspire au retour.",
+    "range": "Quelques centimètres suffisent, sans forcer une suspension passive.",
+    "errors": "Fléchir les coudes ou bomber excessivement la poitrine.",
+    "safety": "Commence pieds soutenus si tu ne contrôles pas encore la suspension.",
+    "easier": "Garde les pieds au sol sous une barre basse.",
+    "harder": "Allonge légèrement le maintien actif.",
+    "alternative": "Le W au sol travaille le contrôle des omoplates dans une autre direction.",
+    "criteria": "Prolonge le maintien si le mouvement reste fluide et les bras longs, sans gêne à l’épaule.",
+    "unit": "rep"
+  },
+  {
+    "id": 48,
+    "fr": "Tractions lestées",
+    "en": "Weighted pull-up",
+    "family": "Tirage",
+    "level": 3,
+    "gear": [
+      "door",
+      "vest"
+    ],
+    "main": [
+      8
+    ],
+    "secondary": [
+      4,
+      3,
+      9
+    ],
+    "stabilizers": [
+      6,
+      11
+    ],
+    "description": "Ajoute un gilet lesté à des tractions strictes déjà maîtrisées.",
+    "goal": "Développe la force de tirage à faible volume.",
+    "start": "Confirme la compatibilité avec le lest et la charge totale, ajuste le gilet puis saisis la barre sans sauter.",
+    "steps": [
+      "Stabilise le corps en suspension active.",
+      "Amène les coudes vers les côtes pour monter sans élan.",
+      "Contrôle le retour bras longs puis reprends appui sans chute."
+    ],
+    "breath": "Souffle en tirant et inspire au retour.",
+    "range": "Conserve la même amplitude que sans charge, sans étirer la nuque.",
+    "errors": "Balancer le lest ou perdre la maîtrise des derniers centimètres.",
+    "safety": "Exclus toute barre de porte dont le fabricant ne confirme pas cet usage, même sous la limite de poids.",
+    "easier": "Reviens aux tractions au poids du corps.",
+    "harder": "Ajoute le plus petit incrément de lest compatible.",
+    "alternative": "Le W au sol sollicite le haut du dos sans équivalent direct au tirage lesté.",
+    "criteria": "Augmente seulement le lest si deux séances strictes laissent au moins deux répétitions en réserve et si le matériel le permet.",
+    "unit": "rep",
+    "linkLabel": "Tractions lestées",
+    "link": "https://musclewiki.com/fr-fr/exercise/weighted-pull-ups"
+  }
+]

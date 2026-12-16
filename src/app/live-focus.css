@@ -250,3 +250,7 @@
 @media (prefers-reduced-motion: reduce) {
   .premier-repere-carte .premier-repere-conseil { animation: none; }
 }
+
+.focus-street-metrics { grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr); }
+.focus-street-metrics strong { height: calc(100% - 24px); padding: 6px; white-space: normal; overflow-wrap: anywhere; font-size: 15px; font-weight: 650; }
+.focus-street-metrics > div > span { font-size: 11px; }

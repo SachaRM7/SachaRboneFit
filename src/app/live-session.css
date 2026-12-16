@@ -1534,3 +1534,26 @@
 @media (max-width: 379px) {
   .live-aides-compactes { gap: 0 6px; }
 }
+
+.mesures-adaptees {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+.mesures-adaptees label { min-width: 0; font-size: .86rem; }
+.mesures-adaptees input {
+  width: 100%;
+  min-width: 0;
+  display: block;
+  margin-top: .35rem;
+  padding: .6rem;
+  border: 1px solid var(--filet);
+  background: var(--carte);
+  color: var(--encre);
+  font: 600 1.4rem var(--font-heading);
+  border-radius: 14px;
+  scroll-margin-block: 6rem var(--degagement-live);
+}
+.mesures-paire > .mesure:only-child { grid-column: 1 / -1; }

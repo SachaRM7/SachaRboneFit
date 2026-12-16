@@ -1,11 +1,12 @@
+import { RetourSerie } from "@/components/session/RetourSerie";
+import { afficherMesure } from "@/lib/engine/mesures";
 import { notFound, redirect } from "next/navigation";
 import { seancesRealisees } from "@/db/archivage";
 import { db } from "@/db/client";
 import { sessionLogs, setLogs, gyms, seanceTemplates } from "@/db/schema";
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { getAuthenticatedUserId } from "@/lib/supabase/auth-helper";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { SessionDebrief } from "@/components/coach/SessionDebrief";
 import { Feu } from "@/components/carnet/Feu";
 
@@ -28,6 +29,7 @@ export default async function SessionDetailPage({ params }: { params: Promise<{ 
 
   const sets = await db.query.setLogs.findMany({
     where: eq(setLogs.sessionLogId, id),
+    orderBy: asc(setLogs.numeroSerie),
   });
 
   const exerciseInstanceIds = [...new Set(sets.map(s => s.exerciseInstanceId))];
@@ -49,7 +51,6 @@ export default async function SessionDetailPage({ params }: { params: Promise<{ 
     return acc;
   }, {} as Record<string, typeof sets>);
 
-  const typedSession = session;
 
   return (
     <div className="p-4 space-y-4">
@@ -57,10 +58,10 @@ export default async function SessionDetailPage({ params }: { params: Promise<{ 
 
       <Card className="bg-carte border-filet">
         <CardContent className="pt-4 space-y-2">
-          {gym && <p className="text-encre-2 text-sm">Salle: {gym.nom}</p>}
-          {template && <p className="text-encre-2 text-sm">Template: {template.nom}</p>}
-          {session.dureeMinutes && <p className="text-encre-2 text-sm">Durée: {session.dureeMinutes} min</p>}
-          {session.energieFin && <p className="text-encre-2 text-sm">Énergie fin: {session.energieFin}/10</p>}
+          {gym && <p className="text-encre-2 text-sm">Lieu · {gym.nom}</p>}
+          {template && <p className="text-encre-2 text-sm">{session.street ? "Street Workout" : "Séance"} · {template.nom}</p>}
+          {session.dureeMinutes && <p className="text-encre-2 text-sm">Durée · {session.dureeMinutes} min</p>}
+          {session.energieFin && <p className="text-encre-2 text-sm">Énergie en fin de séance · {session.energieFin}/10</p>}
           {session.notesSeance && <p className="text-encre-3 text-sm mt-2">{session.notesSeance}</p>}
         </CardContent>
       </Card>
@@ -89,18 +90,18 @@ export default async function SessionDetailPage({ params }: { params: Promise<{ 
             <Card key={exId} className="bg-carte border-filet">
               <CardHeader className="pb-2">
                 <CardTitle className="text-encre text-sm">{exName}</CardTitle>
-                <p className="text-encre-3 text-xs">{machineNom}</p>
+                {machineNom && machineNom !== exName && <p className="text-encre-3 text-xs">{machineNom}</p>}
               </CardHeader>
               <CardContent>
                 <div className="space-y-2">
                   {exSets.map((set) => (
-                    <div key={set.id} className="flex justify-between items-center text-sm">
+                    <div key={set.id}><div className="flex justify-between items-center text-sm">
                       <span className="text-encre-3">Série {set.numeroSerie}</span>
                       <span className="text-encre font-medium">
-                        {set.charge} kg × {set.repsEffectuees}
+                        {set.mesure ? afficherMesure(set.mesure) : instanceMap.get(exId)?.conventionCharge === "sans_charge" ? `${set.repsEffectuees} rép.` : `${set.charge} kg × ${set.repsEffectuees}`}
                         {set.rpeEffectif && <span className="text-encre-3"> — RPE {set.rpeEffectif}</span>}
                       </span>
-                    </div>
+                    </div><RetourSerie serie={{id:set.id,retour:set.retour,rpeEffectif:set.rpeEffectif}} /></div>
                   ))}
                 </div>
               </CardContent>

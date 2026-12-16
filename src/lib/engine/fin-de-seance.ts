@@ -25,6 +25,7 @@ export const DUREE_PLAUSIBLE_MAX_MINUTES = 240;
 export const DUREE_PLANCHER_MINUTES = 1;
 
 export interface SerieBrute {
+  mesure?: import("@/lib/engine/mesures").Mesure | null;
   exerciseInstanceId: string;
   numeroSerie: number;
   repsEffectuees: number | null;
@@ -32,6 +33,7 @@ export interface SerieBrute {
   rpeEffectif: number | null;
   /** Horodatage de validation de la série, quand elle a été validée. */
   validatedAt?: number;
+  pausesAvantMs?: number;
 }
 
 export interface EntreeFinDeSeance {
@@ -54,7 +56,7 @@ export interface DureeSeance {
 
 /** Une série compte comme faite dès qu'elle porte une charge et des répétitions. */
 export function serieRenseignee(s: SerieBrute): boolean {
-  return s.repsEffectuees !== null && s.charge !== null;
+  return s.mesure != null || (s.repsEffectuees !== null && s.charge !== null);
 }
 
 /**
@@ -71,7 +73,7 @@ export function dureeDeLaSeance(e: EntreeFinDeSeance): DureeSeance {
 
   const gestes = e.series
     .filter((s) => serieRenseignee(s) && typeof s.validatedAt === "number")
-    .map((s) => s.validatedAt!);
+    .map((s) => s.validatedAt! - (s.pausesAvantMs ?? 0));
 
   const parHorloge = enMinutes(e.maintenant - e.demarreeA);
 
@@ -112,7 +114,7 @@ export function exercicesSansReserve(series: SerieBrute[]): ExerciceIncomplet[] 
   const parExercice = new Map<string, number[]>();
 
   for (const s of series) {
-    if (!serieRenseignee(s)) continue;
+    if (!serieRenseignee(s) || s.mesure) continue;
     if (s.rpeEffectif !== null) continue;
     parExercice.set(s.exerciseInstanceId, [
       ...(parExercice.get(s.exerciseInstanceId) ?? []),
@@ -130,7 +132,7 @@ export function exercicesSansReserve(series: SerieBrute[]): ExerciceIncomplet[] 
 
 /** Part des séries faites qui portent une réserve. Entre 0 et 1. */
 export function couvertureReserve(series: SerieBrute[]): number {
-  const faites = series.filter(serieRenseignee);
+  const faites = series.filter((s) => !s.mesure && serieRenseignee(s));
   if (faites.length === 0) return 0;
   return faites.filter((s) => s.rpeEffectif !== null).length / faites.length;
 }
@@ -150,7 +152,7 @@ export function recapDeLaSeance(e: EntreeFinDeSeance): RecapSeance {
     duree: dureeDeLaSeance(e),
     exercices: new Set(faites.map((s) => s.exerciseInstanceId)).size,
     series: faites.length,
-    tonnage: Math.round(faites.reduce((t, s) => t + s.charge! * s.repsEffectuees!, 0)),
+    tonnage: Math.round(faites.reduce((t, s) => t + (s.mesure ? 0 : s.charge! * s.repsEffectuees!), 0)),
     couvertureReserve: couvertureReserve(e.series),
     aCompleter: exercicesSansReserve(e.series),
   };

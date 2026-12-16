@@ -30,6 +30,8 @@ describe("conventions de charge", () => {
     expect(chargeAEnregistrer("", "sans_charge")).toBe(0);
     expect(chargeAEnregistrer("72,5", "poids_total")).toBe(72.5);
     expect(chargeAEnregistrer("", "poids_total")).toBeNull();
+    expect(chargeAEnregistrer("8,5.2", "poids_total")).toBeNull();
+    expect(chargeAEnregistrer("10abc", "poids_total")).toBeNull();
   });
 });
 

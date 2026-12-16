@@ -1,3 +1,4 @@
+import { seriesDeForce } from "@/lib/engine/mesures";
 import { db } from "@/db/client";
 import { seancesRealisees } from "@/db/archivage";
 import { reserveDepuisRpe } from "@/lib/engine/records";
@@ -51,7 +52,7 @@ export async function bilanDeProgression(
       .innerJoin(exerciseInstances, eq(exerciseInstances.id, setLogs.exerciseInstanceId))
       .innerJoin(exercises, eq(exercises.id, exerciseInstances.exerciseId))
       .where(and(eq(sessionLogs.userId, userId), isNull(sessionLogs.archiveLe)))
-      .orderBy(asc(sessionLogs.date)),
+      .orderBy(asc(sessionLogs.date)).then(seriesDeForce),
 
     db.query.users.findFirst({
       where: eq(users.id, userId),

@@ -1,3 +1,4 @@
+import { afficherMesure, seriesDeForce, type Mesure } from "@/lib/engine/mesures";
 import { createHash } from "node:crypto";
 import { db } from "@/db/client";
 import { seancesRealisees } from "@/db/archivage";
@@ -16,9 +17,9 @@ export interface DebriefDeSeance {
 
 export { SeanceIntrouvable } from "./seances";
 
-function empreinte(lignes: Array<{ id: string; numeroSerie: number; reps: number; charge: number; rpe: number | null }>): string {
+function empreinte(lignes: Array<{ id: string; numeroSerie: number; reps: number | null; charge: number | null; mesure: Mesure | null; rpe: number | null }>): string {
   const contenu = lignes
-    .map((l) => `${l.id}:${l.numeroSerie}:${l.reps}:${l.charge}:${l.rpe ?? ""}`)
+    .map((l) => `${l.id}:${l.numeroSerie}:${l.reps}:${l.charge}:${l.rpe ?? ""}${l.mesure ? JSON.stringify(l.mesure) : ""}`)
     .sort()
     .join("|");
   return createHash("sha256").update(contenu).digest("hex").slice(0, 32);
@@ -34,11 +35,13 @@ async function lireLaSeance(userId: string, sessionLogId: string) {
     .select({
       id: setLogs.exerciseInstanceId,
       numeroSerie: setLogs.numeroSerie,
+      mesure: setLogs.mesure,
       reps: setLogs.repsEffectuees,
       charge: setLogs.charge,
       rpe: setLogs.rpeEffectif,
       exercice: exercises.nom,
       machine: exerciseInstances.machineNom,
+      convention: exerciseInstances.conventionCharge,
     })
     .from(setLogs)
     .innerJoin(exerciseInstances, eq(exerciseInstances.id, setLogs.exerciseInstanceId))
@@ -68,6 +71,7 @@ export async function debriefEnregistre(
     .select({
       id: setLogs.exerciseInstanceId,
       numeroSerie: setLogs.numeroSerie,
+      mesure: setLogs.mesure,
       reps: setLogs.repsEffectuees,
       charge: setLogs.charge,
       rpe: setLogs.rpeEffectif,
@@ -101,7 +105,16 @@ export async function genererDebrief(
 
   for (const series of [...parExercice.values()].slice(0, 4)) {
     const tete = series[0]!;
-    const meilleure = series.reduce((a, b) => (b.charge * b.reps > a.charge * a.reps ? b : a), series[0]!);
+    if (tete.mesure) {
+      parties.push(tete.exercice + " · " + series.map((s) => s.mesure && afficherMesure(s.mesure)).join(", "));
+      continue;
+    }
+    if (tete.convention === "sans_charge") {
+      parties.push(tete.exercice + " · " + series.map((s) => s.reps + " rép.").join(", "));
+      continue;
+    }
+    const chargees = seriesDeForce(series);
+    const meilleure = chargees.reduce((a, b) => b.charge * b.reps > a.charge * a.reps ? b : a);
     const rpes = series.map((s) => s.rpe).filter((r): r is number => r !== null);
     const rpeMax = rpes.length ? Math.max(...rpes) : null;
     parties.push(`${tete.exercice} : ${series.length} série${series.length > 1 ? "s" : ""}, repère ${meilleure.charge} kg × ${meilleure.reps}${rpeMax !== null ? `, RPE max ${rpeMax}` : ""}.`);

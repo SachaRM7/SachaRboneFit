@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { EnTeteSecondaire } from "@/components/layout/EnTeteSecondaire";
 import { db } from "@/db/client";
@@ -110,6 +111,9 @@ export default async function ProgrammePage({
         }
       />
 
+      <Link href="/programme/street" className="flex items-center justify-between p-5 rounded-3xl bg-[var(--hero)] text-[var(--hero-ink)]">
+        <span><strong className="block text-xl">Street Workout</strong>From Zero to Hero</span><span className="text-2xl" aria-hidden>→</span>
+      </Link>
       <ProgrammesManager
         programmes={blocs.tous.map((item) => ({
           id: item.id,

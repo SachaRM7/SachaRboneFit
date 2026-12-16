@@ -1,3 +1,4 @@
+import { serieSchema } from "@/lib/validators/serie";
 import { NextResponse } from "next/server";
 import { genererDebrief } from "@/services/debrief-seance";
 import { z } from "zod";
@@ -6,16 +7,7 @@ import {
   terminerSeance, SeanceIntrouvable, SeanceSansSerie, SerieInvalide,
 } from "@/services/seances";
 
-const serieSchema = z.object({
-  exerciseInstanceId: z.string().uuid(),
-  numeroSerie: z.number().int().positive(),
-  repsEffectuees: z.number().int().nonnegative(),
-  charge: z.number().nonnegative(),
-  rpeEffectif: z.number().min(1).max(10).nullable().optional(),
-  tempoRespecte: z.boolean().nullable().optional(),
-  reposReelSecondes: z.number().int().nonnegative().nullable().optional(),
-  notes: z.string().nullable().optional(),
-});
+
 
 const clotureSchema = z.object({
   dureeMinutes: z.number().int().nonnegative().nullable().optional(),

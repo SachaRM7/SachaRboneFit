@@ -86,3 +86,60 @@ it("les actions de l'en-tête et le switch gardent leurs destinations", async ()
   await user.click(screen.getByText("Finir la séance"));
   expect(actions.onTerminer).toHaveBeenCalledOnce();
 });
+
+it.each([7, 11])("valide %i pompes au sol sans poids ni ressenti imposé", async (nombre) => {
+  const user = userEvent.setup();
+  const pompes = { ...exercice, conventionCharge: "sans_charge", nom: "Pompes", historique: [], chargeSuggeree: null };
+  render(<LecteurExercice exercice={pompes} rpeReduction={0} modeReserve={false} onSerieValidee={vi.fn()} onSuivant={null} />);
+  expect(screen.queryByLabelText("Charge série 1")).toBeNull();
+  const champ = screen.getByLabelText("Répétitions série 1");
+  await user.clear(champ);
+  await user.type(champ, String(nombre));
+  await user.click(screen.getByRole("button", { name: "Valider la série" }));
+  expect(useSessionStore.getState().active?.sets).toMatchObject([
+    { charge: 0, repsEffectuees: nombre, rpeEffectif: null },
+  ]);
+});
+
+it("conserve un portage asymétrique sans créer de répétition", async () => {
+  const user = userEvent.setup();
+  const portage = { ...exercice, formatEffort: "portage" as const, nom: "Portage", historique: [] };
+  render(<LecteurExercice exercice={portage} rpeReduction={0} modeReserve={false} onSerieValidee={vi.fn()} onSuivant={null} />);
+  expect(screen.queryByLabelText("Répétitions série 1")).toBeNull();
+  await user.type(screen.getByLabelText("Main gauche (kg) série 1"), "8,5");
+  await user.type(screen.getByLabelText("Main droite (kg) série 1"), "10");
+  await user.type(screen.getByLabelText("Trajet total (m) série 1"), "35");
+  await user.click(screen.getByRole("button", { name: "Valider la série" }));
+  expect(useSessionStore.getState().active?.sets).toMatchObject([
+    { charge: null, repsEffectuees: null, mesure: { type: "portage", metres: 35, kgGauche: 8.5, kgDroite: 10 } },
+  ]);
+});
+
+it("les traces Street distinguent le poids du corps et les mesures de portage", async () => {
+  const page = render(<HistoriqueExerciceLive exercice={{ ...exercice,
+    conventionCharge: "sans_charge", historique: [{ reps: 7, charge: 0 }],
+  }} />);
+  expect(screen.getByText("1 × 7 rép.")).toBeVisible();
+  expect(screen.queryByText(/0 kg/)).toBeNull();
+  page.rerender(<HistoriqueExerciceLive exercice={{ ...exercice,
+    formatEffort: "portage", historiqueMesures: [{
+      sessionLogId: "s1", date: "2026-02-01", series: [{
+        numero: 1, mesure: { type: "portage", metres: 32, kgGauche: 8.5, kgDroite: 10 },
+      }],
+    }],
+  }} />);
+  expect(screen.getByText(/févr.*32 m · G 8,5 kg · D 10 kg/)).toBeVisible();
+  expect(screen.queryByText(/55 kg/)).toBeNull();
+});
+
+it("une série lestée Street hors calibration se valide en un geste", async () => {
+  const valider = vi.fn();
+  render(<LecteurExercice exercice={{ ...exercice, cibleStreet: "3 rép." }}
+    rpeReduction={0} modeReserve={false} onSerieValidee={valider} onSuivant={null} />);
+  expect(screen.getByText("Objectif par série")).toBeVisible();
+  expect(screen.queryByText("Non prescrit")).toBeNull();
+  expect(screen.queryByText("3-0-1-0")).toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: "Valider la série" }));
+  expect(valider).toHaveBeenCalledOnce();
+  expect(useSessionStore.getState().active?.sets[0]).toMatchObject({ charge: 60, repsEffectuees: 8, rpeEffectif: null });
+});

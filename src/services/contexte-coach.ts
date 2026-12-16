@@ -2,7 +2,8 @@ import { db } from "@/db/client";
 import {
   exerciseInstances, exercises, exerciseInTemplate, programmeBlocs, seanceTemplates, sessionLogs, sessionPlanItems, setLogs,
 } from "@/db/schema";
-import { and, eq, isNull } from "drizzle-orm";
+import { seancesRealisees } from "@/db/archivage";
+import { and, desc, eq, isNotNull, isNull } from "drizzle-orm";
 import { libelleCycle } from "@/lib/referentiels/cycle";
 import type { ContexteEcran } from "@/lib/coach/contexte-ecran";
 import { vueDuProgramme } from "./cycle";
@@ -140,7 +141,18 @@ export async function resoudreContexte(
       const courante = contexte.sessionLogId
         ? await db.query.sessionLogs.findFirst({ where: and(eq(sessionLogs.id, contexte.sessionLogId), eq(sessionLogs.userId, userId), isNull(sessionLogs.archiveLe), isNull(sessionLogs.dureeMinutes)) })
         : await seanceCourante(userId);
-      if (!courante) { lignes.push("Aucune séance en cours vérifiée pour ce compte."); break; }
+      if (!courante) {
+        lignes.push("Aucune séance en cours vérifiée pour ce compte.");
+        // Une référence live refusée ne doit jamais être redirigée vers une
+        // autre séance. Sans référence, seule la date du dernier bilan est utile.
+        if (!contexte.sessionLogId) {
+          const [derniere] = await db.select({ date: sessionLogs.date }).from(sessionLogs)
+            .where(and(seancesRealisees(userId), isNotNull(sessionLogs.dureeMinutes)))
+            .orderBy(desc(sessionLogs.date), desc(sessionLogs.createdAt)).limit(1);
+          lignes.push(derniere ? "Dernière séance terminée le " + derniere.date + "." : "Historique sans séance enregistrée.");
+        }
+        break;
+      }
       lignes.push(`Séance regardée : ${courante.date}.`);
       refs.seanceTemplateId = courante.seanceTemplateId;
       refs.sessionLogId = courante.id;

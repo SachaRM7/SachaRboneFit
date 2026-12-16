@@ -122,8 +122,7 @@ function referenceComplete(sets: LastSessionSets["sets"], attendues: number | nu
  * déclenchait exactement la même augmentation.
  *
  * Deux règles s'ajoutent :
- * - fourchette complétée à un RPE déjà maximal → on charge quand même (c'est le
- *   principe), mais le message le signale : la prochaine séance sera dure ;
+ * - fourchette complétée à un RPE déjà maximal → consolidation sans nouvelle charge ;
  * - fourchette NON complétée à un RPE maximal → on ne demande pas une répétition
  *   de plus, on répète la même séance. Ajouter du travail sur un effort déjà
  *   maximal ne produit pas de progression, seulement de la fatigue.
@@ -149,12 +148,23 @@ export function computeNextSets(
   const toutesAuMax = sets.every((s) => s.reps >= maxReps);
   const complete = referenceComplete(sets, lastSession.seriesAttendues);
 
+  // Effort déjà maximal même en haut de fourchette : on répète à l'identique.
+  if (moyenne !== null && moyenne >= RPE_LIMITE) {
+    return {
+      charge: sets[0]!.charge,
+      reps: sets.map((s) => s.reps),
+      fourchetteCompletee: toutesAuMax && complete,
+      messageProgression: `RPE ${moyenne.toFixed(1)} la dernière fois — on refait la même, sans ajouter`,
+      consolidation: true,
+      motifProgression: "consolidation_effort",
+    };
+  }
+
   // La montée de charge exige les DEUX : toutes les séries attendues faites, et
   // toutes au haut de fourchette. `toutesAuMax` seul se satisfaisait d'un
   // tableau plus court.
   if (toutesAuMax && complete) {
     const suite = prochaineCharge(target.charge, sets[0]!.charge);
-    const effortMaximal = moyenne !== null && moyenne >= RPE_LIMITE;
     const assistance = target.charge.natureCharge === "assistance";
     const repsDeDepart = Array.from(
       { length: target.seriesCibles },
@@ -201,25 +211,11 @@ export function computeNextSets(
       fourchetteCompletee: true,
       messageProgression: assistance
         ? `Fourchette complétée — assistance ${suite.valeur} au lieu de ${sets[0]!.charge}, tu portes ${pas} de plus`
-        : effortMaximal
-          ? `Fourchette complétée à RPE ${moyenne!.toFixed(1)} — +${pas} kg, ça va piquer`
-          : `Fourchette complétée — +${pas} kg → ${suite.valeur} kg`,
+        : `Fourchette complétée — +${pas} kg → ${suite.valeur} kg`,
       consolidation: false,
       // L'assistance est une montée comme une autre : progresser, c'est avoir
       // besoin de moins d'aide.
-      motifProgression: effortMaximal ? "montee_effort_maximal" : "montee",
-    };
-  }
-
-  // Effort déjà maximal sans avoir rempli la fourchette : on répète à l'identique.
-  if (moyenne !== null && moyenne >= RPE_LIMITE) {
-    return {
-      charge: sets[0]!.charge,
-      reps: sets.map((s) => s.reps),
-      fourchetteCompletee: false,
-      messageProgression: `RPE ${moyenne.toFixed(1)} la dernière fois — on refait la même, sans ajouter`,
-      consolidation: true,
-      motifProgression: "consolidation_effort",
+      motifProgression: "montee",
     };
   }
 
@@ -246,10 +242,13 @@ export function computeNextSets(
     };
   }
 
-  // Sinon : une répétition de plus sur la première série qui n'est pas au maximum.
-  const premiereNonMax = sets.findIndex((s) => s.reps < maxReps);
+  // Rattraper d’abord la première série en retrait. À égalité on ouvre
+  // le palier suivant, sans dépasser la borne ni ajouter plus d'une répétition.
+  const palier = sets.reduce((haut, s) => Math.min(maxReps, Math.max(haut, s.reps)), 0);
+  const aRattraper = sets.findIndex((s) => s.reps < palier);
+  const cible = aRattraper < 0 ? sets.findIndex((s) => s.reps < maxReps) : aRattraper;
   const nouvellesReps = sets.map((s, i) =>
-    i === premiereNonMax ? Math.min(s.reps + 1, maxReps) : s.reps,
+    i === cible ? Math.min(s.reps + 1, maxReps) : s.reps,
   );
 
   return {

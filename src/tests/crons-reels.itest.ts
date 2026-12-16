@@ -1,34 +1,13 @@
 import { describe, it, expect, beforeAll, beforeEach, vi } from "vitest";
 import { randomUUID } from "node:crypto";
 
-/**
- * Les deux crons écrivaient un texte fixe. On vérifie qu'ils n'en écrivent plus.
- *
- * CE QUE CES TESTS SURVEILLENT VRAIMENT
- *
- * Un cron qui « marche » est un cron qui rend 200 et incrémente un compteur.
- * Les deux crons rendaient 200 et incrémentaient un compteur depuis le premier
- * jour — en écrivant « Configurez l'intégration LLM pour un debrief
- * personnalisé » dans la colonne `contenu`. Le succès apparent était le défaut.
- *
- * Donc on ne teste pas le statut HTTP. On teste CE QUI EST ÉCRIT :
- *
- *   — la lettre de séance vient de la rotation réelle, pas d'un `"A"` forcé ;
- *   — le texte stocké est celui du modèle, pas un gabarit ;
- *   — un échec du modèle n'écrit RIEN, et n'écrase pas ce qui existait ;
- *   — le prompt d'un compte ne contient pas les données d'un autre.
- *
- * Le modèle est remplacé par une doublure qui ENREGISTRE ce qu'on lui envoie :
- * c'est le seul moyen de vérifier l'isolation, un prompt ne se relit pas depuis
- * la base. Elle peut aussi être mise en panne, parce que le comportement en
- * échec est précisément ce qui a été corrigé.
- */
-
+// Les briefs sont produits localement. Observer les vraies entrées de chaque
+// générateur et injecter les pannes à cette frontière, sans appel externe.
 const SACHA = randomUUID();
 const MARIA = randomUUID();
 
 /** Ce que la doublure a reçu, appel par appel. Vidé entre les scénarios. */
-let promptsVus: string[] = [];
+let contextesVus: string[] = [];
 let appels = 0;
 
 /**
@@ -54,25 +33,21 @@ let panne: Panne = null;
  */
 const MARQUEUR_FUITE = "COURBATURE-CONFIDENTIELLE-42";
 
-vi.mock("@/lib/coach/llm-client", async (original) => {
-  const vrai = await original<typeof import("@/lib/coach/llm-client")>();
+vi.mock("@/services/briefs-llm", async (original) => {
+  const vrai = await original<typeof import("@/services/briefs-llm")>();
+  const { CoachIndisponible } = await import("@/lib/coach/llm-client");
+  const observer = (fn: typeof vrai.genererBriefPreSeance) => async (data: unknown) => {
+    appels++;
+    contextesVus.push(JSON.stringify(data));
+    if (panne === "http503") throw new CoachIndisponible(MARQUEUR_FUITE, 503);
+    if (panne === "nonConfigure") throw new CoachIndisponible("Clé OPENCODE_API_KEY non configurée");
+    const sortie = await fn(data);
+    return panne === "vide" ? { ...sortie, texte: "   " } : sortie;
+  };
   return {
     ...vrai,
-    appelerLLM: async (options: { messages: { content: string }[] }) => {
-      appels += 1;
-      promptsVus.push(options.messages.map((m) => m.content).join("\n"));
-      if (panne === "http503") {
-        throw new vrai.CoachIndisponible(`OpenCode 503 : {"echo": "${MARQUEUR_FUITE}"}`, 503);
-      }
-      if (panne === "nonConfigure") {
-        throw new vrai.CoachIndisponible("Clé OPENCODE_API_KEY non configurée");
-      }
-      return {
-        texte: panne === "vide" ? "   " : `Texte du modèle numéro ${appels}`,
-        appelsOutils: [],
-        modeleUtilise: "test:modele-doublure",
-      };
-    },
+    genererBriefPreSeance: observer(vrai.genererBriefPreSeance),
+    genererDebriefHebdo: observer(vrai.genererDebriefHebdo),
   };
 });
 
@@ -201,7 +176,7 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
-  promptsVus = [];
+  contextesVus = [];
   panne = null;
 });
 
@@ -246,19 +221,19 @@ describe("le précalcul de la séance de demain", () => {
     expect(ligne!.seanceTemplateId).not.toBe(templates.A);
   });
 
-  it("écrit le texte du modèle, pas un gabarit", async () => {
+  it("écrit le nom de la séance réellement prévue", async () => {
     const ligne = await db.query.precalcSessions.findFirst({
       where: and(
         eq(schema.precalcSessions.userId, SACHA),
         eq(schema.precalcSessions.targetDate, DEMAIN),
       ),
     });
-    expect(ligne!.contenu).toContain("Texte du modèle");
+    expect(ligne!.contenu).toContain("Demain : B — Séance B.");
     // La phrase exacte que la version précédente écrivait, à chaque nuit.
     expect(ligne!.contenu).not.toContain("Configurez l'intégration LLM");
   });
 
-  it("garde la trace du modèle qui a répondu", async () => {
+  it("garde la trace du générateur local", async () => {
     const ligne = await db.query.precalcSessions.findFirst({
       where: and(
         eq(schema.precalcSessions.userId, SACHA),
@@ -266,7 +241,7 @@ describe("le précalcul de la séance de demain", () => {
       ),
     });
     const contexte = ligne!.contexteUtilise as Record<string, unknown>;
-    expect(contexte.modeleUtilise).toBe("test:modele-doublure");
+    expect(contexte.modeleUtilise).toBe("deterministe:briefs-v1");
     expect(typeof contexte.genereLe).toBe("string");
   });
 
@@ -284,11 +259,11 @@ describe("le précalcul de la séance de demain", () => {
     expect(lignes, "un précalcul par jour et par compte").toHaveLength(1);
   });
 
-  it("ne met dans le prompt que les données du compte concerné", async () => {
-    promptsVus = [];
+  it("ne met dans le contexte que les données du compte concerné", async () => {
+    contextesVus = [];
     await autorise(precalc);
-    expect(promptsVus.length).toBeGreaterThan(0);
-    for (const p of promptsVus) {
+    expect(contextesVus.length).toBeGreaterThan(0);
+    for (const p of contextesVus) {
       // Un identifiant d'un autre compte dans un prompt, c'est une fuite qui
       // ne se voit pas : le texte produit reste plausible.
       expect(p, "un prompt porte l'identifiant d'un autre compte").not.toContain(MARIA);
@@ -348,7 +323,7 @@ describe("le précalcul de la séance de demain", () => {
 });
 
 describe("le débrief de la semaine", () => {
-  it("écrit un texte du modèle pour la semaine en cours", async () => {
+  it("écrit le bilan réel de la semaine en cours", async () => {
     const res = await autorise(weekly);
     expect(res.status).toBe(200);
     const bilan = await res.json();
@@ -357,7 +332,7 @@ describe("le débrief de la semaine", () => {
     const ligne = await db.query.weeklyDebriefs.findFirst({
       where: eq(schema.weeklyDebriefs.userId, SACHA),
     });
-    expect(ligne!.contenu).toContain("Texte du modèle");
+    expect(ligne!.contenu).toContain("1 séance, 2 séries, 62 min au total");
     expect(ligne!.contenu).not.toContain("Configurez l'intégration LLM");
   });
 
@@ -374,7 +349,7 @@ describe("le débrief de la semaine", () => {
   });
 
   it("n'invente ni progressions ni stagnations", async () => {
-    // Le passage a lieu DANS ce test : `promptsVus` est vidé avant chacun, et
+    // Le passage a lieu DANS ce test : `contextesVus` est vidé avant chacun, et
     // c'est justement ce que le modèle reçoit qu'on veut relire ici.
     await autorise(weekly);
 
@@ -386,19 +361,19 @@ describe("le débrief de la semaine", () => {
     expect(stats).not.toHaveProperty("progressions");
     expect(stats).not.toHaveProperty("stagnations");
 
-    expect(promptsVus.length).toBeGreaterThan(0);
-    for (const p of promptsVus) {
+    expect(contextesVus.length).toBeGreaterThan(0);
+    for (const p of contextesVus) {
       expect(p).not.toContain("progressions");
       expect(p).not.toContain("stagnations");
     }
   });
 
-  it("garde la trace du modèle qui a répondu", async () => {
+  it("garde la trace du générateur local", async () => {
     const ligne = (await db.query.weeklyDebriefs.findFirst({
       where: eq(schema.weeklyDebriefs.userId, SACHA),
     }))!;
     const stats = ligne.stats as Record<string, unknown>;
-    expect(stats.modeleUtilise).toBe("test:modele-doublure");
+    expect(stats.modeleUtilise).toBe("deterministe:briefs-v1");
     expect(typeof stats.genereLe).toBe("string");
   });
 
@@ -427,10 +402,10 @@ describe("le débrief de la semaine", () => {
 
   it("ne mélange pas deux comptes de la même salle", async () => {
     panne = null;
-    promptsVus = [];
+    contextesVus = [];
     await autorise(weekly);
 
-    for (const p of promptsVus) {
+    for (const p of contextesVus) {
       expect(p).not.toContain(SACHA);
       expect(p).not.toContain(MARIA);
     }
@@ -583,7 +558,7 @@ describe("les placeholders écrits avant ce lot ne survivent pas", () => {
         eq(schema.precalcSessions.targetDate, DEMAIN),
       ),
     }))!;
-    expect(vrai.contenu).toContain("Texte du modèle");
+    expect(vrai.contenu).toContain("Demain : B — Séance B.");
 
     panne = "http503";
     const bilan = await (await autorise(precalc)).json();
@@ -617,7 +592,7 @@ describe("les placeholders écrits avant ce lot ne survivent pas", () => {
         eq(schema.precalcSessions.targetDate, DEMAIN),
       ),
     }))!;
-    expect(ligne.contenu).toContain("Texte du modèle");
+    expect(ligne.contenu).toContain("Demain : B — Séance B.");
     expect(ligne.contenu).not.toContain("Configurez l'intégration LLM");
     // Et l'`upsert` a mis à jour : il n'a pas empilé une seconde ligne.
     const lignes = await db.select().from(schema.precalcSessions)
@@ -710,7 +685,7 @@ describe("la semaine ne s'exprime plus en kilos", () => {
     });
 
     panne = null;
-    promptsVus = [];
+    contextesVus = [];
     await autorise(weekly);
 
     const ligne = (await db.query.weeklyDebriefs.findFirst({
@@ -719,7 +694,7 @@ describe("la semaine ne s'exprime plus en kilos", () => {
     const stats = ligne.stats as Record<string, unknown>;
 
     expect(stats, "le volume global en kilos est revenu").not.toHaveProperty("volumeTotal");
-    for (const p of promptsVus) {
+    for (const p of contextesVus) {
       expect(p, "un tonnage hebdomadaire est encore envoyé au modèle")
         .not.toMatch(/volumeTotal|volume_total/);
       // 80×8×2 + 64×10 = 1920 : le total qu'un `sum(charge × reps)` produirait.

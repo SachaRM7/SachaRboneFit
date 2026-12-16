@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db/client";
-import { exerciseInstances, exercises } from "@/db/schema";
+import { choixStreet } from "@/services/street";
+import { exerciseInstances, exercises, sessionLogs } from "@/db/schema";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { getAuthenticatedUserId } from "@/lib/supabase/auth-helper";
 import { creationMachineSchema } from "@/lib/validators/exercise-instance";
@@ -74,6 +75,7 @@ export async function GET(request: Request) {
         poidsNonCompte: exerciseInstances.poidsNonCompte,
         nom: exercises.nom,
         slug: exercises.slug,
+        formatEffort: exercises.formatEffort,
         pilier: exercises.pilier,
         profilTension: exercises.profilTension,
         categorieRole: exercises.categorieRole,
@@ -90,6 +92,20 @@ export async function GET(request: Request) {
           : isNull(exerciseInstances.archiveLe),
       );
 
+    const sessionId = searchParams.get("sessionLogId");
+    if (sessionId && gymId) {
+      const session = await db.query.sessionLogs.findFirst({
+        where: and(eq(sessionLogs.id, sessionId), eq(sessionLogs.userId, userId), eq(sessionLogs.gymId, gymId), isNull(sessionLogs.archiveLe)),
+        columns: { street: true },
+      });
+      if (!session) return NextResponse.json([], { status: 404 });
+      if (session.street) {
+        const choix = await choixStreet(userId, sessionId, gymId);
+        return NextResponse.json(allInstances.filter((i) => choix.has(i.id)).map((i) => ({
+          ...i, musclesPrincipaux: i.musclesPrincipaux ?? [], street: choix.get(i.id),
+        })));
+      }
+    }
     return NextResponse.json(
       allInstances.map((i) => ({ ...i, musclesPrincipaux: i.musclesPrincipaux ?? [] })),
     );

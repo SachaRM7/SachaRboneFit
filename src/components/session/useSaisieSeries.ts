@@ -50,7 +50,8 @@ import { demanderConfirmation } from "@/components/ui/confirmation";
  */
 
 /** Ce qu'une ligne montre : des chaînes, parce qu'un champ vide n'est pas zéro. */
-export interface Brouillon {
+import { lireMesure, relireMesure, type SaisieMesure } from "./ChampsMesure";
+export interface Brouillon extends SaisieMesure {
   charge: string;
   reps: string;
   rpe: string;
@@ -172,7 +173,7 @@ export function useSaisieSeries({
   const proposition = (numero: number): Brouillon => ({
     charge: chargeParDefaut != null ? String(chargeParDefaut) : "",
     reps: String(exercice.repsSuggerees?.[numero - 1] ?? exercice.fourchetteRepsMin),
-    rpe: rpeParDefaut,
+    rpe: exercice.cibleStreet || exercice.formatEffort || exercice.conventionCharge === "sans_charge" ? "" : rpeParDefaut,
   });
 
   const serieEnregistree = (numero: number) =>
@@ -195,6 +196,7 @@ export function useSaisieSeries({
     const saisie = serieEnregistree(numero);
     if (saisie) {
       return {
+        ...relireMesure(saisie.mesure),
         charge: saisie.charge != null ? String(saisie.charge) : "",
         reps: saisie.repsEffectuees != null ? String(saisie.repsEffectuees) : "",
         rpe: saisie.rpeEffectif != null ? String(saisie.rpeEffectif) : "",
@@ -256,6 +258,7 @@ export function useSaisieSeries({
       setBrouillons((b) => ({
         ...b,
         [numero]: {
+          ...relireMesure(enregistree.mesure),
           charge: enregistree.charge != null ? String(enregistree.charge) : "",
           reps:
             enregistree.repsEffectuees != null
@@ -270,8 +273,9 @@ export function useSaisieSeries({
     }
 
     const v = valeurs(numero);
-    const charge = chargeAEnregistrer(v.charge, exercice.conventionCharge);
-    const reps = Number.parseInt(v.reps, 10);
+    const mesure = exercice.formatEffort ? lireMesure(exercice.formatEffort, v) : undefined;
+    const charge = exercice.formatEffort ? null : chargeAEnregistrer(v.charge, exercice.conventionCharge);
+    const reps = !exercice.formatEffort && /^\d+$/.test(v.reps.trim()) ? Number(v.reps) : null;
 
     /*
      * Le refus est ici AUSSI, pas seulement au serveur.
@@ -282,11 +286,12 @@ export function useSaisieSeries({
      */
     const motif = motifSerieInvalide(
       {
-        repsEffectuees: Number.isFinite(reps) ? reps : null,
+        repsEffectuees: reps, mesure,
         charge,
         rpeEffectif: effortSaisi(v.rpe),
       },
       {
+        formatEffort: exercice.formatEffort,
         conventionCharge: exercice.conventionCharge,
         natureCharge: exercice.natureCharge,
       },
@@ -303,11 +308,12 @@ export function useSaisieSeries({
       exerciseInstanceId: exercice.id,
       numeroSerie: numero,
       charge,
-      repsEffectuees: Number.isFinite(reps) ? reps : null,
+      repsEffectuees: reps, mesure,
       rpeEffectif: effortSaisi(v.rpe),
       // Même raison : `basculer` est le gestionnaire du clic de validation.
       // eslint-disable-next-line react-hooks/purity
       validatedAt: Date.now(),
+      pausesAvantMs: active?.pausesMs,
       reposReelSecondes: intervalleDepuisLaSeriePrecedente(),
       // L'intervalle dit combien de temps s'est écoulé ; ceci dit si le repos
       // a été écourté volontairement. Un « Passer » suivi de trois minutes
@@ -340,7 +346,7 @@ export function useSaisieSeries({
       {
         exerciseInstanceId: exercice.id,
         numeroSerie: numero,
-        repsEffectuees: Number.isFinite(reps) ? reps : null,
+        repsEffectuees: reps, mesure,
         charge,
       },
     ];
@@ -445,7 +451,7 @@ export function useSaisieSeries({
    * enregistrer autre chose que ce qui a été soulevé.
    */
   const alerte =
-    serieCourante === null
+    serieCourante === null || exercice.formatEffort || exercice.conventionCharge === "sans_charge"
       ? null
       : alerteChargeIrrealisable(exercice, valeurs(serieCourante).charge);
 

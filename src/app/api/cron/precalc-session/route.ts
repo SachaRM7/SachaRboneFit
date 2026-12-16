@@ -7,7 +7,7 @@ import { prochaineSeance } from "@/services/programmes";
 import { contraintesActives } from "@/services/contraintes";
 import { recuperationMusculaire, resumeRecuperation } from "@/services/recuperation";
 import { mesurerCycle } from "@/services/cycle";
-import { genererBriefPreSeance, contenuIAValide, raisonCourte } from "@/services/briefs-llm";
+import { genererBriefPreSeance, BriefIndisponible, contenuIAValide, raisonCourte } from "@/services/briefs-llm";
 import { libelleMuscle } from "@/lib/referentiels/libelles";
 
 export const runtime = "nodejs";
@@ -146,6 +146,7 @@ async function precalculerPour(userId: string, cible: string): Promise<Issue> {
   let brief;
   try {
     brief = await genererBriefPreSeance(contexte);
+    if (!contenuIAValide(brief.texte, brief)) throw new BriefIndisponible("réponse vide ou invalide");
   } catch (e) {
     /*
      * Ni placeholder, ni écrasement — mais le silence non plus.

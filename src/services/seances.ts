@@ -1,6 +1,6 @@
 import { db } from "@/db/client";
 import {
-  exerciseInstances, programmeBlocs, seanceTemplates,
+  exerciseInstances, exercises, programmeBlocs, seanceTemplates,
   sessionIncidents, sessionLogs, sessionPlanItems, setLogs, setLogRevisions,
 } from "@/db/schema";
 import { and, desc, eq, gte, inArray, isNull, lt } from "drizzle-orm";
@@ -28,8 +28,9 @@ import { feuDeTendance } from "./progression";
 export interface SerieASauver {
   exerciseInstanceId: string;
   numeroSerie: number;
-  repsEffectuees: number;
-  charge: number;
+  repsEffectuees: number | null;
+  charge: number | null;
+  mesure?: import("@/lib/engine/mesures").Mesure | null;
   rpeEffectif?: number | null;
   tempoRespecte?: boolean | null;
   reposReelSecondes?: number | null;
@@ -257,10 +258,12 @@ export async function terminerSeance(donnees: CloturSeance): Promise<SessionLog>
     ? await db
         .select({
           id: exerciseInstances.id,
+          formatEffort: exercises.formatEffort,
           conventionCharge: exerciseInstances.conventionCharge,
           natureCharge: exerciseInstances.natureCharge,
         })
         .from(exerciseInstances)
+        .innerJoin(exercises, eq(exercises.id, exerciseInstances.exerciseId))
         .where(inArray(exerciseInstances.id, instancesCitees))
     : [];
   const conventionParInstance = new Map(conventions.map((c) => [c.id, c]));
@@ -271,8 +274,12 @@ export async function terminerSeance(donnees: CloturSeance): Promise<SessionLog>
   const exigences = { effortRequis: effortRequisPour(await phaseDuCycle(existante.seanceTemplateId)) };
 
   const series: SerieASauver[] = [];
+  const cles = new Set<string>();
   for (const s of donnees.series) {
-    if (!s.exerciseInstanceId) continue;
+    if (!conventionParInstance.has(s.exerciseInstanceId)) throw new SeanceIntrouvable();
+    const cle = `${s.exerciseInstanceId}:${s.numeroSerie}`;
+    if (cles.has(cle)) throw new SerieInvalide(s.numeroSerie, "doublon");
+    cles.add(cle);
     const motif = motifSerieInvalide(
       s, conventionParInstance.get(s.exerciseInstanceId) ?? {}, exigences,
     );
@@ -311,7 +318,8 @@ export async function terminerSeance(donnees: CloturSeance): Promise<SessionLog>
           exerciseInstanceId: s.exerciseInstanceId,
           numeroSerie: s.numeroSerie,
           repsEffectuees: s.repsEffectuees,
-          charge: s.charge,
+          charge: s.mesure ? null : s.charge ?? 0,
+          mesure: s.mesure,
           rpeEffectif: s.rpeEffectif ?? null,
           tempoRespecte: s.tempoRespecte ?? null,
           // Ces deux colonnes existaient mais n'etaient jamais alimentees :
@@ -612,11 +620,14 @@ export async function enregistrerSerie(donnees: {
   const [convention] = await db
     .select({
       id: exerciseInstances.id,
+      formatEffort: exercises.formatEffort,
       conventionCharge: exerciseInstances.conventionCharge,
       natureCharge: exerciseInstances.natureCharge,
     })
     .from(exerciseInstances)
+    .innerJoin(exercises, eq(exercises.id, exerciseInstances.exerciseId))
     .where(eq(exerciseInstances.id, s.exerciseInstanceId));
+  if (!convention) throw new SeanceIntrouvable();
 
   const motif = motifSerieInvalide(s, convention ?? {}, {
     effortRequis: effortRequisPour(await phaseDuCycle(existante.seanceTemplateId)),
@@ -645,7 +656,8 @@ export async function enregistrerSerie(donnees: {
       exerciseInstanceId: s.exerciseInstanceId,
       numeroSerie: s.numeroSerie,
       repsEffectuees: s.repsEffectuees,
-      charge: s.charge,
+      charge: s.mesure ? null : s.charge ?? 0,
+      mesure: s.mesure,
       rpeEffectif: s.rpeEffectif ?? null,
       tempoRespecte: s.tempoRespecte ?? null,
       reposReelSecondes: s.reposReelSecondes ?? null,
@@ -719,6 +731,7 @@ export async function seriesDeLaSeance(
     numeroSerie: l.numeroSerie,
     repsEffectuees: l.repsEffectuees,
     charge: l.charge,
+    ...(l.mesure ? { mesure: l.mesure } : {}),
     rpeEffectif: l.rpeEffectif,
     tempoRespecte: l.tempoRespecte,
     reposReelSecondes: l.reposReelSecondes,

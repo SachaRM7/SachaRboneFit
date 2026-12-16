@@ -69,7 +69,7 @@ export default async function HistoriquePage() {
   for (const s of series) {
     const actuel = statsParSeance.get(s.sessionLogId) ?? { nbSeries: 0, volume: 0 };
     actuel.nbSeries += 1;
-    actuel.volume += s.charge * s.reps;
+    if (s.charge !== null && s.reps !== null) actuel.volume += s.charge * s.reps;
     statsParSeance.set(s.sessionLogId, actuel);
   }
 

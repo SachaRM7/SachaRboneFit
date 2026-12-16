@@ -1,3 +1,4 @@
+import { choixStreet } from "@/services/street";
 import { NextResponse } from "next/server";
 import { ligneeApresSubstitution } from "@/lib/live/vue-live";
 import { and, eq, isNull } from "drizzle-orm";
@@ -36,7 +37,7 @@ import { getAuthenticatedUserId } from "@/lib/supabase/auth-helper";
  */
 
 /** Ce que l'utilisateur peut invoquer. La dernière laisse la porte ouverte. */
-export const RAISONS_SUBSTITUTION = [
+const RAISONS_SUBSTITUTION = [
   "occupee",
   "inconfortable",
   "trop_complique",
@@ -83,10 +84,13 @@ export async function POST(request: Request) {
   // La séance appartient-elle bien à ce compte ? Sans cette lecture, un
   // identifiant deviné suffirait à réécrire le plan de quelqu'un d'autre.
   const seance = await db.query.sessionLogs.findFirst({
-    where: and(eq(sessionLogs.id, sessionLogId), eq(sessionLogs.userId, userId)),
-    columns: { id: true, gymId: true },
+    where: and(eq(sessionLogs.id, sessionLogId), eq(sessionLogs.userId, userId), isNull(sessionLogs.archiveLe)),
+    columns: { id: true, gymId: true, street: true, dureeMinutes: true },
   });
   if (!seance) return NextResponse.json({ error: "Séance introuvable" }, { status: 404 });
+
+  if (seance.dureeMinutes !== null)
+    return NextResponse.json({ error: "Séance terminée" }, { status: 409 });
 
   // Le remplaçant doit exister, ne pas être archivé, et être dans la salle où
   // l'on se trouve : proposer une machine qu'on n'a pas devant soi n'aide pas.
@@ -107,10 +111,22 @@ export async function POST(request: Request) {
     ),
   });
 
+  let prescription = {};
+  if (seance.street) {
+    const choix = seance.gymId && item ? await choixStreet(userId, sessionLogId, seance.gymId) : null;
+    const nouveau = choix?.get(remplacantInstanceId);
+    if (!nouveau?.possible || nouveau.groupe !== choix?.get(remplaceInstanceId)?.groupe)
+      return NextResponse.json({ error: "Variante indisponible. Vérifie le matériel et les prérequis." }, { status: 409 });
+    prescription = {
+      cibleStreet: nouveau.cible, fourchetteRepsMin: nouveau.quantite,
+      fourchetteRepsMax: nouveau.quantite, chargeCible: null, tempo: null,
+    };
+  }
   if (item) {
-    await db
+    const [modifie] = await db
       .update(sessionPlanItems)
       .set({
+        ...prescription,
         exerciseInstanceId: remplacantInstanceId,
         substitutionDeInstanceId: remplaceInstanceId,
         // Écrit une seule fois : après deux remplacements successifs, il
@@ -153,7 +169,9 @@ export async function POST(request: Request) {
         messageProgression: null,
         updatedAt: new Date(),
       })
-      .where(eq(sessionPlanItems.id, item.id));
+      .where(and(eq(sessionPlanItems.id, item.id), eq(sessionPlanItems.exerciseInstanceId, remplaceInstanceId)))
+      .returning({ id: sessionPlanItems.id });
+    if (!modifie) return NextResponse.json({ error: "Plan déjà modifié" }, { status: 409 });
   }
 
   if (eviterAlAvenir) {

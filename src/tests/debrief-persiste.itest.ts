@@ -97,9 +97,9 @@ describe("la lecture ne coûte rien", () => {
   it("la génération est explicite, et une seule fois", async () => {
     const avant = appels;
     const genere = await genererDebrief(U, seance);
-    expect(appels).toBe(avant + 1);
-    expect(genere.contenu).toContain("Débrief numéro");
-    expect(genere.modele).toBe("test:modele");
+    expect(appels).toBe(avant);
+    expect(genere.contenu).toContain("80 kg × 8");
+    expect(genere.modele).toBe("deterministe:debrief-v1");
   });
 
   it("dix lectures ensuite ne rappellent jamais le modèle", async () => {
@@ -107,18 +107,24 @@ describe("la lecture ne coûte rien", () => {
     for (let i = 0; i < 10; i += 1) {
       const res = await route.GET(new Request("http://t/"), params(seance));
       const { debrief } = await res.json();
-      expect(debrief.contenu).toContain("Débrief numéro");
+      expect(debrief.contenu).toContain("80 kg × 8");
     }
     expect(appels, "consulter l'historique coûte encore des appels modèle").toBe(avant);
   });
 
   it("régénérer remplace, sans empiler", async () => {
     const precedent = (await debriefEnregistre(U, seance))!.contenu;
+    await db.update(schema.setLogs).set({ charge: 85 })
+      .where(eq(schema.setLogs.sessionLogId, seance));
+    expect((await debriefEnregistre(U, seance))!.perime).toBe(true);
     const res = await route.POST(new Request("http://t/", { method: "POST" }), params(seance));
     expect(res.status).toBe(200);
 
     const apres = (await debriefEnregistre(U, seance))!;
     expect(apres.contenu).not.toBe(precedent);
+    expect(apres.contenu).toContain("85 kg × 8");
+    expect(apres.perime).toBe(false);
+    expect(appels).toBe(0);
 
     const lignes = await db.select().from(schema.sessionDebriefs)
       .where(eq(schema.sessionDebriefs.sessionLogId, seance));
@@ -130,7 +136,7 @@ describe("ce que le débrief conserve", () => {
   it("porte sa date et le modèle qui l'a écrit", async () => {
     const d = (await debriefEnregistre(U, seance))!;
     expect(d.genereLe).toBeInstanceOf(Date);
-    expect(d.modele).toBe("test:modele");
+    expect(d.modele).toBe("deterministe:debrief-v1");
   });
 
   it("se déclare périmé quand les séries changent, sans se régénérer", async () => {

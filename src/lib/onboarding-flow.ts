@@ -62,3 +62,14 @@ export function blocageEtape(etape: number, etat: EtatOnboardingMinimal): string
   }
   return null;
 }
+
+export function champMasqueParClavier({
+  champHaut, champBas, footerHaut, viewportHaut, viewportHauteur,
+}: {
+  champHaut: number; champBas: number; footerHaut: number;
+  viewportHaut: number; viewportHauteur: number;
+}) {
+  const marge = 12;
+  const basVisible = Math.min(footerHaut, viewportHaut + viewportHauteur) - marge;
+  return champHaut < viewportHaut + marge || champBas > basVisible;
+}

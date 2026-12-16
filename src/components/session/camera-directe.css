@@ -1,0 +1,175 @@
+.fit-camera {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  padding-top: 8px;
+  color: var(--encre);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.fit-camera h3 {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.fit-camera .fc-title,
+.fit-camera .fc-actions,
+.fit-camera .fc-choice,
+.fit-camera .fc-metrics {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.fit-camera .fc-actions {
+  flex-wrap: wrap;
+}
+.fit-camera button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 10px 13px;
+  border-radius: 14px;
+  background: var(--papier-2);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.fit-camera :is(.fc-actions, .fc-choice) button {
+  flex: 1;
+}
+.fit-camera .fc-actions button.fc-go {
+  background: var(--electric);
+  color: #202923;
+  font-weight: 700;
+}
+.fit-camera .fc-choice button[aria-pressed="true"] {
+  background: var(--hero);
+  color: var(--hero-ink);
+}
+.fit-camera label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.fit-camera input[type="checkbox"] {
+  appearance: auto;
+  min-height: 0;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  accent-color: var(--encre);
+}
+.fc-scene {
+  position: relative;
+  background: #15241d;
+  border-radius: 18px;
+  overflow: hidden;
+}
+.fc-scene[hidden] {
+  display: none;
+}
+.fc-image {
+  position: relative;
+  width: 100%;
+}
+.fc-mirror {
+  transform: scaleX(-1);
+}
+.fc-image video,
+.fc-image canvas {
+  display: block;
+  width: 100%;
+  max-height: 43dvh;
+  object-fit: contain;
+}
+.fc-image canvas {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  pointer-events: none;
+}
+.fc-live {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: #172920da;
+  color: #e3fc92;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.fit-camera .fc-guide {
+  text-align: center;
+  font-weight: 600;
+  min-height: 1.5em;
+}
+.fc-metrics {
+  background: var(--hero);
+  color: var(--hero-ink);
+  padding: 14px 8px;
+  border-radius: 18px;
+  text-align: center;
+}
+.fc-metrics div {
+  flex: 1;
+  font-size: 12px;
+}
+.fc-metrics strong {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  font-size: clamp(21px, 6vw, 32px);
+  line-height: 1.3;
+}
+.fc-metrics div:first-child strong {
+  color: var(--electric);
+}
+.fit-camera small {
+  font-size: 12px;
+  color: var(--encre-2);
+}
+.fit-camera [role="alert"] {
+  font-weight: 600;
+  color: var(--encre);
+}
+.fc-modal[data-slot="dialog-content"] {
+  width: min(96vw, 32rem);
+  max-width: 96vw;
+  padding: 16px;
+  max-height: calc(
+    100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px
+  );
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.fc-modal .fit-camera {
+  padding-top: 0;
+}
+.fc-modal .fc-actions {
+  position: sticky;
+  bottom: -16px;
+  background: var(--popover, var(--papier));
+  padding-block: 8px;
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .fit-camera:has(.fc-scene:not([hidden])) {
+    grid-template-columns: 1.25fr 1fr;
+  }
+  .fit-camera .fc-scene {
+    grid-row: 2/6;
+    align-self: center;
+  }
+  .fit-camera .fc-image :is(video, canvas) {
+    max-height: 62dvh;
+  }
+  .fit-camera .fc-title {
+    grid-column: 1/-1;
+  }
+  .fc-modal[data-slot="dialog-content"] {
+    width: 96vw;
+  }
+}

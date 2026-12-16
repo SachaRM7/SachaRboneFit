@@ -177,6 +177,9 @@ const url = process.env.DATABASE_URL!;
  */
 const client = postgres(url, optionsAvecPipeline(0));
 const clientTransaction = postgres(url, optionsAvecPipeline(0));
+// Les transactions utilisent un second pilote. Lui appliquer les mêmes
+// sérialiseurs Drizzle évite de doubler l'encodage JSONB en écriture.
+drizzle(clientTransaction, { schema });
 
 async function reserverTransaction(): Promise<ReservedSql> {
   // `reserve()` ne réveille pas une connexion fermée avec max_pipeline=0.

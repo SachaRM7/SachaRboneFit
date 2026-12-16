@@ -4,7 +4,7 @@ import { db } from "@/db/client";
 import { sessionLogs, dailyStates, bodyWeights, seanceTemplates, precalcSessions, weeklyDebriefs, gyms, exerciseInstances } from "@/db/schema";
 import { machinesUtilisablesAujourdhui, seancesRealisees } from "@/db/archivage";
 import { eq, desc, and, inArray, isNull, gte } from "drizzle-orm";
-import { computeFeuJour, etatPourLeMoteur } from "@/lib/engine/feu-biologique";
+import { feuObserve } from "@/lib/engine/feu-biologique";
 import { alertes } from "@/services/progression";
 import { vueDuProgramme } from "@/services/cycle";
 import { prochaineSeance } from "@/services/programmes";
@@ -204,7 +204,7 @@ export async function essentielTableauDeBord(userId: string) {
   if (contexte.etatDuJour) {
     // Mêmes valeurs par défaut que le constructeur de séance : le tableau de
     // bord annonçait un feu que la séance pouvait ensuite contredire.
-    feuJour = computeFeuJour(etatPourLeMoteur(contexte.etatDuJour)).feu;
+    feuJour = feuObserve(contexte.etatDuJour);
   }
 
   let feuTendance: "vert" | "orange" | "rouge" | null = null;

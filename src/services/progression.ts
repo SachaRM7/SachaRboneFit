@@ -1,3 +1,4 @@
+import { seriesDeForce } from "@/lib/engine/mesures";
 import { db } from "@/db/client";
 import { seancesRealisees, seancesActives } from "@/db/archivage";
 import type { Lecteur } from "@/db/lecteur";
@@ -119,7 +120,7 @@ export async function stagnations(userId: string, seuilSemaines = 2): Promise<St
     .innerJoin(exerciseInstances, eq(exerciseInstances.id, setLogs.exerciseInstanceId))
     .innerJoin(exercises, eq(exercises.id, exerciseInstances.exerciseId))
     .where(and(eq(sessionLogs.userId, userId), isNull(sessionLogs.archiveLe)))
-    .orderBy(asc(sessionLogs.date));
+    .orderBy(asc(sessionLogs.date)).then(seriesDeForce);
 
   const parInstance = new Map<string, typeof lignes>();
   for (const l of lignes) {
@@ -242,7 +243,7 @@ export async function fourchettesCompletees(userId: string) {
     .innerJoin(exerciseInstances, eq(exerciseInstances.id, setLogs.exerciseInstanceId))
     .innerJoin(exercises, eq(exercises.id, exerciseInstances.exerciseId))
     .where(eq(setLogs.sessionLogId, derniere.id))
-    .orderBy(asc(setLogs.numeroSerie));
+    .orderBy(asc(setLogs.numeroSerie)).then(seriesDeForce);
 
   const parInstance = new Map<string, typeof lignes>();
   for (const l of lignes) {
@@ -331,7 +332,7 @@ export async function feuDeTendance(userId: string): Promise<FeuBiologique | nul
     .from(setLogs)
     .innerJoin(exerciseInstances, eq(exerciseInstances.id, setLogs.exerciseInstanceId))
     .innerJoin(exercises, eq(exercises.id, exerciseInstances.exerciseId))
-    .where(inArray(setLogs.sessionLogId, dernieres.map((s) => s.id)));
+    .where(inArray(setLogs.sessionLogId, dernieres.map((s) => s.id))).then(seriesDeForce);
 
   const sessions = await Promise.all(
     dernieres.map(async (s) => {
@@ -467,7 +468,7 @@ export async function recordsPersonnels(userId: string, limite = 20): Promise<Re
       eq(sessionLogs.userId, userId),
       isNull(sessionLogs.archiveLe),
       eq(exerciseInstances.natureCharge, "resistance"),
-    ));
+    )).then(seriesDeForce);
 
   const derniereDate = lignes.reduce((max, l) => (l.date > max ? l.date : max), "");
 
@@ -552,7 +553,7 @@ export async function volumeParMuscle(userId: string, depuisISO: string): Promis
     .innerJoin(sessionLogs, eq(sessionLogs.id, setLogs.sessionLogId))
     .innerJoin(exerciseInstances, eq(exerciseInstances.id, setLogs.exerciseInstanceId))
     .innerJoin(exercises, eq(exercises.id, exerciseInstances.exerciseId))
-    .where(and(and(eq(sessionLogs.userId, userId), isNull(sessionLogs.archiveLe)), gte(sessionLogs.date, depuisISO)));
+    .where(and(and(eq(sessionLogs.userId, userId), isNull(sessionLogs.archiveLe)), gte(sessionLogs.date, depuisISO))).then(seriesDeForce);
 
   const cumul = new Map<string, VolumeMuscle>();
 

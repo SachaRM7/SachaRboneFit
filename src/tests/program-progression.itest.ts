@@ -159,6 +159,8 @@ describe("1 — la charge programmée est le premier repère, et n'est pas une e
       seriesCibles: 3, fourchetteRepsMin: 8, fourchetteRepsMax: 12,
     });
     expect(sansCharge.chargeCible).toBeNull();
+    // Laisser le second gabarit vide pour les scénarios d’ordre.
+    await retirerExerciceDuTemplate(U, sansCharge.id);
   });
 });
 

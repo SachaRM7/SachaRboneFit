@@ -85,7 +85,7 @@ export default function FinishSessionPage() {
       active
         ? recapDeLaSeance({
             demarreeA: active.startedAt,
-            maintenant: Date.now(),
+            maintenant: (active.pauseDepuis ?? Date.now()) - (active.pausesMs ?? 0),
             series: active.sets,
           })
         : null,
@@ -112,7 +112,7 @@ export default function FinishSessionPage() {
   const enregistrer = async () => {
     if (!active || envoiEnCours.current || !recap) return;
 
-    const faites = active.sets.filter((s) => s.repsEffectuees !== null && s.charge !== null);
+    const faites = active.sets.filter((s) => s.mesure || (s.repsEffectuees !== null && s.charge !== null));
     if (faites.length === 0) {
       toast.error("Au moins une série est requise");
       return;
@@ -141,6 +141,7 @@ export default function FinishSessionPage() {
             numeroSerie: s.numeroSerie,
             repsEffectuees: s.repsEffectuees,
             charge: s.charge,
+            mesure: s.mesure,
             rpeEffectif: s.rpeEffectif ?? rattrapage[s.exerciseInstanceId] ?? null,
             reposReelSecondes: s.reposReelSecondes ?? null,
             // Le signalement vit au niveau de l'exercice ; il retombe ici sur

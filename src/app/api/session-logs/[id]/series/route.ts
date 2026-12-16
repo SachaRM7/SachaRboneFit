@@ -1,3 +1,4 @@
+import { serieSchema } from "@/lib/validators/serie";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getAuthenticatedUserId } from "@/lib/supabase/auth-helper";
@@ -48,17 +49,7 @@ export const runtime = "nodejs";
  */
 const revisionSchema = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 
-const serieSchema = z.object({
-  revision: revisionSchema,
-  exerciseInstanceId: z.string().uuid(),
-  numeroSerie: z.number().int().positive(),
-  repsEffectuees: z.number().int().nonnegative(),
-  charge: z.number().nonnegative(),
-  rpeEffectif: z.number().min(1).max(10).nullable().optional(),
-  tempoRespecte: z.boolean().nullable().optional(),
-  reposReelSecondes: z.number().int().nonnegative().nullable().optional(),
-  notes: z.string().nullable().optional(),
-});
+const envoiSchema = serieSchema.extend({ revision: revisionSchema });
 
 const retraitSchema = z.object({
   revision: revisionSchema,
@@ -94,7 +85,7 @@ export async function POST(
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id } = await params;
-  const parsed = serieSchema.safeParse(await request.json());
+  const parsed = envoiSchema.safeParse(await request.json());
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Données invalides", details: parsed.error.flatten() },

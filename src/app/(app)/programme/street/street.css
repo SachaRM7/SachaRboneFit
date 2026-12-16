@@ -1,0 +1,127 @@
+.street {
+  max-width: 42rem;
+  margin: auto;
+  padding: 0 1rem 5rem;
+  color: var(--encre);
+  overflow-wrap: anywhere;
+}
+.street :is(button, input, select, summary, .action) {
+  min-height: 44px;
+  font: inherit;
+  cursor: pointer;
+}
+.street :is(button, select, input, .action) {
+  padding: 0.68rem 0.95rem;
+  border-radius: 1rem;
+  background: var(--papier-2);
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.street :is(summary, label) {
+  align-content: center;
+}
+.street h2,
+.street h3 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.street h2 {
+  font-size: clamp(1.7rem, 6vw, 2.1rem);
+  line-height: 1.13;
+}
+.street h3 {
+  font-size: 1.22rem;
+}
+.street .sw-block {
+  background: var(--carte);
+  border: 1px solid var(--filet);
+  padding: 1.1rem;
+  border-radius: 1.5rem;
+  margin-block: 1rem;
+}
+.street .sw-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+.street .sw-hero {
+  background: var(--hero);
+  color: var(--hero-ink);
+  padding: 1.35rem;
+  border-radius: 1.6rem;
+  display: grid;
+  gap: 1rem;
+}
+.street .sw-hero small {
+  color: var(--electric);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.street .sw-hero .sw-line {
+  height: 0.35rem;
+  background: #ffffff22;
+  border-radius: 2rem;
+  overflow: hidden;
+}
+.street .sw-line div {
+  height: 100%;
+  background: var(--electric);
+}
+.street :is(.sw-primary, .action) {
+  background: var(--electric);
+  color: #202923;
+  font-weight: 700;
+  width: 100%;
+  margin-block: 0.45rem;
+}
+.street .sw-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.25rem;
+  margin: 1.1rem 0;
+}
+.street .sw-days button {
+  padding: 0;
+  min-width: 0;
+}
+.street [aria-pressed="true"] {
+  background: var(--encre);
+  color: var(--papier);
+}
+.street .sw-move {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--filet-doux);
+}
+.street .sw-move strong {
+  flex: 1;
+}
+.street p {
+  margin-block: 0.45rem;
+  line-height: 1.45;
+}
+.street details details {
+  border-top: 1px solid var(--filet);
+}
+.street summary {
+  font-weight: 600;
+}
+.street label {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.street input[type="checkbox"] {
+  width: 1.25rem;
+  accent-color: var(--encre);
+}
+.street button:disabled {
+  opacity: 0.55;
+}

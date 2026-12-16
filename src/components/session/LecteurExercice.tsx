@@ -1,4 +1,8 @@
 "use client";
+import { CameraDirecte } from "./CameraDirecte";
+import { familleDirecte } from "@/lib/video/direct";
+import { imagesAffichables } from "@/lib/referentiels/illustrations";
+import { ChampsMesure, resumeMesure } from "./ChampsMesure";
 import { useState, type ReactNode } from "react";
 import { useCoachFacultatif } from "@/components/coach/ContexteCoach";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -7,6 +11,7 @@ import { motifSerieInvalide, LIBELLES_MOTIF_INVALIDE } from "@/lib/engine/serie-
 import { chargeAEnregistrer } from "@/lib/validators/exercise-instance";
 import {
   Activity,
+  Camera,
   Check,
   ChevronRight,
   Dumbbell,
@@ -101,7 +106,13 @@ export function LecteurExercice({
     retirerLaDerniereSerie,
   } = useSaisieSeries({ exercice, rpeReduction, modeReserve, onSerieValidee });
 
-  const { contexte, remplacer } = useContexteExecution(exercice);
+  const { contexte: brut, remplacer } = useContexteExecution(exercice);
+  // Un tempo de force par défaut ne décrit ni une distance ni un maintien.
+  const contexte = brut && exercice.formatEffort && !exercice.tempo
+    ? { ...brut, tempo: null }
+    : brut;
+  const [direct, ouvrirDirect] = useState(false);
+  const famille = familleDirecte(exercice.slug);
   const [demonstration, setDemonstration] = useState(false);
   const [fiche, setFiche] = useState(false);
   const [serieEditee, setSerieEditee] = useState<number | null>(null);
@@ -158,7 +169,7 @@ export function LecteurExercice({
         <PreparationMachine contexte={contexte} onOuvrir={() => document.querySelector("[data-execution-reglages]")?.scrollIntoView({ block: "start" })} />
       )}
 
-      {sansRepere && modeReserve && (
+      {!exercice.formatEffort && exercice.conventionCharge !== "sans_charge" && sansRepere && modeReserve && (
         <GuidagePremiereSerie exercice={exercice} rpeReduction={rpeReduction} />
       )}
 
@@ -179,7 +190,7 @@ export function LecteurExercice({
           LE HERO — l'identité de l'exercice, dessin compris.
           ------------------------------------------------------------------ */}
       <header className="lecteur-hero">
-        {exercice.slug ? (
+        {exercice.slug && imagesAffichables(exercice.slug).length > 0 ? (
           <button
             type="button"
             onClick={() => setDemonstration(true)}
@@ -199,8 +210,8 @@ export function LecteurExercice({
           </span>
         )}
         <div className="lecteur-titre">
-          <h2>{exercice.nom}</h2>
-          {exercice.machineNom && exercice.machineNom !== exercice.nom && <p>{exercice.machineNom}</p>}
+          <h2>{exercice.cibleStreet && exercice.machineNom ? exercice.machineNom : exercice.nom}</h2>
+          {!exercice.cibleStreet && exercice.machineNom && exercice.machineNom !== exercice.nom && <p>{exercice.machineNom}</p>}
         {muscles.length > 0 && (
           <div className="focus-exercise-tags" aria-label="Muscles sollicités">
             {muscles.map((muscle) => <span key={muscle}>{muscle}</span>)}
@@ -211,24 +222,47 @@ export function LecteurExercice({
       </header>
 
       <section className="focus-exercise-info" aria-label="Consignes de l'exercice">
-        <div className="focus-exercise-metrics">
-          <div>
-            <strong className="chiffres"><Weight aria-hidden />{exercice.seriesCibles} × {exercice.fourchetteRepsMin}–{exercice.fourchetteRepsMax}</strong>
-            <span>Séries × reps</span>
+        {exercice.cibleStreet ? (
+          <div className="focus-exercise-metrics focus-street-metrics">
+            <div>
+              <strong className="chiffres">{exercice.seriesCibles}</strong>
+              <span>{exercice.seriesCibles > 1 ? "Séries" : "Série"}</span>
+            </div>
+            <div>
+              <strong className="chiffres">{exercice.cibleStreet.replace(/(\d)\.(?=\d)/g, "$1,")}</strong>
+              <span>Objectif par série</span>
+            </div>
+            <div>
+              <strong className="chiffres">{exercice.reposSecondes != null ? exercice.reposSecondes + " s" : "Libre"}</strong>
+              <span>Repos</span>
+            </div>
           </div>
-          <div>
-            <strong><Target aria-hidden /><span>{reservePrescrite !== null ? <>{reservePrescrite} reps<br />en réserve</> : "Non prescrit"}</span></strong>
-            <span>Effort cible</span>
+        ) : (
+          <div className="focus-exercise-metrics">
+            <div>
+              <strong className="chiffres"><Weight aria-hidden />{exercice.seriesCibles}{!exercice.formatEffort && ` × ${exercice.fourchetteRepsMin}–${exercice.fourchetteRepsMax}`}</strong>
+              <span>{exercice.formatEffort ? "Séries prévues" : "Séries × reps"}</span>
+            </div>
+            <div>
+              <strong><Target aria-hidden /><span>{reservePrescrite !== null ? <>{reservePrescrite} reps<br />en réserve</> : "Non prescrit"}</span></strong>
+              <span>Effort cible</span>
+            </div>
+            <div>
+              <strong className="chiffres"><Hourglass aria-hidden />{exercice.reposSecondes ?? "—"}{exercice.reposSecondes !== null && exercice.reposSecondes !== undefined ? " s" : ""}</strong>
+              <span>Repos</span>
+            </div>
+            <div>
+              <strong className="chiffres"><Activity aria-hidden />{tempoDeLaPrescription ?? "—"}</strong>
+              <span>Tempo <button type="button" className="focus-tempo-help" aria-label="Comprendre le tempo" onClick={() => setFiche(true)}><Info aria-hidden /></button></span>
+            </div>
           </div>
-          <div>
-            <strong className="chiffres"><Hourglass aria-hidden />{exercice.reposSecondes ?? "—"}{exercice.reposSecondes !== null && exercice.reposSecondes !== undefined ? " s" : ""}</strong>
-            <span>Repos</span>
-          </div>
-          <div>
-            <strong className="chiffres"><Activity aria-hidden />{tempoDeLaPrescription ?? "—"}</strong>
-            <span>Tempo <button type="button" className="focus-tempo-help" aria-label="Comprendre le tempo" onClick={() => setFiche(true)}><Info aria-hidden /></button></span>
-          </div>
-        </div>
+        )}
+        {famille && serieCourante !== null && (
+          <button type="button" className="focus-technique-link" style={{ minHeight: 44 }} onClick={() => ouvrirDirect(true)}>
+            <span><Camera aria-hidden />Caméra en direct</span>
+            <ChevronRight className="w-4 h-4" aria-hidden />
+          </button>
+        )}
         <button type="button" className="focus-technique-link" onClick={() => setFiche(true)}>
             <span><SlidersHorizontal aria-hidden />Technique & réglages</span>
             <ChevronRight className="w-4 h-4" aria-hidden />
@@ -265,7 +299,10 @@ export function LecteurExercice({
                   )}
                 </span>
                 <span className="lecteur-faite-valeur chiffres">
-                  {v.charge} {libelleChampCharge(exercice.natureCharge)} × {v.reps}
+                  {exercice.formatEffort ? resumeMesure(exercice.formatEffort, v) : <>
+                    {exercice.conventionCharge !== "sans_charge" && `${v.charge} ${libelleChampCharge(exercice.natureCharge)} × `}
+                    {v.reps} rép.
+                  </>}
                   {v.rpe &&
                     (modeReserve
                       ? ` · RIR ${rpeVersReserve(effortSaisi(v.rpe)) ?? "—"}`
@@ -332,7 +369,7 @@ export function LecteurExercice({
 
       {/* Le point de départ, puis le cran suivant : sur la carte, au moment du
           geste. Les explications restent dans « Technique & réglages ». */}
-      {sansRepere && modeReserve && (
+      {!exercice.formatEffort && exercice.conventionCharge !== "sans_charge" && sansRepere && modeReserve && (
         <RepereEnCarte
           exercice={exercice}
           rpeReduction={rpeReduction}
@@ -384,6 +421,20 @@ export function LecteurExercice({
         </button>
       </div>
 
+      {direct && famille && serieCourante !== null && (
+        <Dialog open onOpenChange={open => ouvrirDirect(open)}>
+          <DialogContent className="fc-modal" showCloseButton={false} glisserPourFermer={false}>
+            <DialogTitle className="sr-only">Caméra en direct</DialogTitle>
+            <CameraDirecte key={exercice.id + ":" + serieCourante} id={famille}
+              fermer={() => ouvrirDirect(false)}
+              appliquer={(n) => {
+                ecrire(serieCourante, "reps", String(n));
+                ouvrirDirect(false);
+                toast.success("Vérifie les répétitions avant de valider la série.");
+              }} />
+          </DialogContent>
+        </Dialog>
+      )}
       {demonstration && exercice.slug && (
         <DemonstrationMouvement
           slug={exercice.slug}
@@ -458,14 +509,18 @@ function SerieEnCours({
   rpeReduction: number;
   onAide: () => void;
   premierEssai: boolean;
-  valeurs: { charge: string; reps: string; rpe: string };
-  ecrire: (champ: "charge" | "reps" | "rpe", valeur: string) => void;
+  valeurs: import("./useSaisieSeries").Brouillon;
+  ecrire: (champ: keyof import("./useSaisieSeries").Brouillon, valeur: string) => void;
   alerte: { message: string; choix: number[] } | null;
   onValider: () => void;
   /** Retirer cette série ajoutée à la main, ou `null` si elle ne l'est pas. */
   onSupprimer: (() => void) | null;
 }) {
+  const sansCharge = exercice.conventionCharge === "sans_charge";
+  const rapide = !!exercice.cibleStreet || !!exercice.formatEffort || sansCharge;
   const terminerSerie = () => {
+    if (rapide && !modeReserve) return onValider();
+    if (exercice.formatEffort) return setRessenti(true);
     const motif = motifSerieInvalide({
       charge: chargeAEnregistrer(valeurs.charge, exercice.conventionCharge),
       repsEffectuees: Number.parseInt(valeurs.reps, 10),
@@ -522,9 +577,10 @@ function SerieEnCours({
       {/* Charge et répétitions se partagent une rangée : ce sont les deux
           nombres qu'on ajuste ensemble, et les empiler coûtait un demi-écran. */}
       <div className="mesures-paire" hidden={ressenti}>
-        {/* --- La charge, aux crans de l'appareil --- */}
+        {exercice.formatEffort ? <ChampsMesure format={exercice.formatEffort} numero={numero} valeurs={valeurs} ecrire={ecrire} /> : <>
+        {!sansCharge && (
         <div className="mesure">
-        <p className="eyebrow">{exercice.natureCharge === "assistance" ? "Assistance (kg)" : "Poids (kg)"}{consigne && <button type="button" className="mesure-info" aria-label={consigne} onClick={onAide}><Info aria-hidden /></button>}</p>
+        <p className="eyebrow">{exercice.natureCharge === "assistance" ? "Assistance (kg)" : exercice.conventionCharge === "poids_par_main" ? "Par main (kg)" : "Poids (kg)"}{consigne && <button type="button" className="mesure-info" aria-label={consigne} onClick={onAide}><Info aria-hidden /></button>}</p>
         <div className="mesure-ligne">
           {/* Les boutons encadrent la valeur : les pouces atteignent les bords de
               l'écran, pas son centre. Ils disparaissent quand l'appareil n'a pas
@@ -562,6 +618,7 @@ function SerieEnCours({
         </div>
       </div>
 
+        )}
         {/* --- Les répétitions : un cran est un cran --- */}
         <div className="mesure">
           <p className="eyebrow">Répétitions</p>
@@ -595,6 +652,7 @@ function SerieEnCours({
           </button>
         </div>
         </div>
+        </>}
       </div>
 
       {/*
@@ -624,8 +682,8 @@ function SerieEnCours({
       )}
 
       {ressenti && <div className="live-ressenti-recap">
-        <strong>{valeurs.charge} {libelleChampCharge(exercice.natureCharge)} · {valeurs.reps} reps</strong>
-        <button type="button" onClick={() => setRessenti(false)}>Modifier charge / reps</button>
+        <strong>{exercice.formatEffort ? resumeMesure(exercice.formatEffort, valeurs) : <>{!sansCharge && `${valeurs.charge} ${libelleChampCharge(exercice.natureCharge)} · `}{valeurs.reps} reps</>}</strong>
+        <button type="button" onClick={() => setRessenti(false)}>{rapide ? "Modifier" : "Modifier charge / reps"}</button>
       </div>}
       {/* La cible reste une prescription ; seul le choix ci-dessous est observé. */}
       {ressenti && <div className="mesure live-ressenti" role="group" aria-label="Après la série : ton ressenti">
@@ -707,6 +765,9 @@ function SerieEnCours({
       }
       {/* Le geste. Gros, accentué, atteignable au pouce — et le seul de sa
           taille sur l'écran, pour qu'aucun autre ne lui ressemble. */}
+      {rapide && !ressenti && !modeReserve && (
+        <button type="button" className="min-h-11" onClick={() => setRessenti(true)}>Ressenti facultatif</button>
+      )}
       <button type="button" onClick={ressenti ? onValider : terminerSerie} className="serie-valider" disabled={ressenti && modeReserve && reserve === null}>
         <Check className="w-5 h-5" aria-hidden />
         {ressenti ? "Enregistrer la série" : "Valider la série"}

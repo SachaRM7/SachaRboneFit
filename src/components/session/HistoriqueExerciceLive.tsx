@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChevronRight, History } from "@/components/ui/icons";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { afficherMesure } from "@/lib/engine/mesures";
 import { rpeVersReserve } from "@/lib/engine/reserve";
 import type { ExercicePrescrit } from "./types";
 
@@ -11,6 +12,21 @@ const dateCourte = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateSt
 
 export function HistoriqueExerciceLive({ exercice }: { exercice: ExercicePrescrit }) {
   const [ouvert, setOuvert] = useState(false);
+  const sansCharge = exercice.conventionCharge === "sans_charge";
+  const mesures = exercice.historiqueMesures ?? [];
+  if (exercice.formatEffort && mesures.length) return (
+    <section className="focus-history-block" aria-label="Historique de cet exercice">
+      <header><h3>Historique de cet exercice</h3></header>
+      {mesures.map((s) => <details key={s.sessionLogId}>
+        <summary className="min-h-11 cursor-pointer py-3">
+          {dateCourte(s.date)} · {s.series.length === 1
+            ? afficherMesure(s.series[0]!.mesure)
+            : s.series.length + " séries"}
+        </summary>
+        {s.series.map((l) => <p key={l.numero}>Série {l.numero} · {afficherMesure(l.mesure)}</p>)}
+      </details>)}
+    </section>
+  );
   // Older cached plans have undated sets; keep them visible without inventing a date.
   const seances = exercice.historiqueSeances?.length
     ? exercice.historiqueSeances
@@ -35,7 +51,7 @@ export function HistoriqueExerciceLive({ exercice }: { exercice: ExercicePrescri
         return <div key={seance.sessionLogId}>
           <span>{seance.date ? dateCourte(seance.date) : "Dernière séance"}</span>
           <div className="focus-history-performance">
-            <strong className="chiffres">{identiques ? `${seance.sets.length} × ${premiere.reps} @ ${nombre(premiere.charge)} kg` : `${seance.sets.length} séries${memeCharge ? ` @ ${nombre(premiere.charge)} kg` : ""}`}</strong>
+            <strong className="chiffres">{identiques ? `${seance.sets.length} × ${premiere.reps}${sansCharge ? " rép." : ` @ ${nombre(premiere.charge)} kg`}` : `${seance.sets.length} séries${!sansCharge && memeCharge ? ` @ ${nombre(premiere.charge)} kg` : ""}`}</strong>
             {reserve !== null && <small>{reserve === 5 ? "5+" : reserve} RIR</small>}
           </div>
         </div>;
@@ -48,7 +64,7 @@ export function HistoriqueExerciceLive({ exercice }: { exercice: ExercicePrescri
           {seances.map((seance) => <section key={seance.sessionLogId}>
             <h3>{seance.date ? dateCourte(seance.date) : "Dernière séance"}</h3>
             <ul className="live-history-details">{seance.sets.map((serie) => <li key={serie.numero}>
-              <span>Série {serie.numero}</span><strong>{serie.reps} × {nombre(serie.charge)} kg</strong>
+              <span>Série {serie.numero}</span><strong>{serie.reps}{sansCharge ? " rép." : ` × ${nombre(serie.charge)} kg`}</strong>
               {serie.rpe != null && <span>{rpeVersReserve(serie.rpe) === 5 ? "5+" : rpeVersReserve(serie.rpe)} RIR</span>}
             </li>)}</ul>
           </section>)}
