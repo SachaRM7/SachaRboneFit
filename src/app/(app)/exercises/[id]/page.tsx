@@ -1,6 +1,8 @@
 import { redirect, notFound } from "next/navigation";
 import { Exercise3DPreview } from "@/components/exercises/three/ExerciseViewer";
 import { renderingForExercise } from "@/lib/exercises-3d/catalogue";
+import { DemonstrationMoveKit } from "@/components/exercises/movekit/MoveKit";
+import { moveKitPour } from "@/lib/movekit";
 import { getAuthenticatedUserId } from "@/lib/supabase/auth-helper";
 import { db } from "@/db/client";
 import { exercises, exerciseInstances } from "@/db/schema";
@@ -72,6 +74,7 @@ export default async function ExerciseDetailPage({
 
   const principaux = versMuscles(exercise.musclesPrincipaux);
   const movement3d = renderingForExercise(exercise.slug);
+  const moveKit = moveKitPour(exercise.slug);
   const secondaires = versMuscles(exercise.musclesSecondaires);
 
   return (
@@ -93,6 +96,7 @@ export default async function ExerciseDetailPage({
         <h1 className="text-xl font-bold text-encre">{exercise.nom}</h1>
       </div>
 
+      {moveKit && <DemonstrationMoveKit exercice={moveKit} />}
       {movement3d && <Exercise3DPreview movement={movement3d} />}
       {fiche && exercise.slug && (
         <DemonstrationExercice

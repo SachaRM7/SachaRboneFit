@@ -163,3 +163,8 @@ Les illustrations d'exercices proviennent de
 [workout-guide](https://github.com/bryllim/workout-guide) par Bryl Lim, d'après
 [Everkinetic](https://github.com/everkinetic/data), sous licence
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+Les données de la bibliothèque MoveKit (`src/lib/movekit/base.json`) proviennent de
+[MoveKit](https://movekit.com), sous licence
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Leurs vidéos et images n'en
+font pas partie : voir `src/lib/movekit/ATTRIBUTION.md`.
