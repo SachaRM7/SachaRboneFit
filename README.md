@@ -167,4 +167,6 @@ Les illustrations d'exercices proviennent de
 Les données de la bibliothèque MoveKit (`src/lib/movekit/base.json`) proviennent de
 [MoveKit](https://movekit.com), sous licence
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Leurs vidéos et images n'en
-font pas partie : voir `src/lib/movekit/ATTRIBUTION.md`.
+font pas partie et ne sont pas utilisées : voir `src/lib/movekit/ATTRIBUTION.md`.
+
+Le mannequin 3D et ses animations sont originaux : voir `public/models/exercises-3d/README.md`.

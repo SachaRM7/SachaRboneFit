@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  apercusAutorises,
   BASE_MOVEKIT,
   chercherMoveKit,
   moveKitPour,
@@ -61,17 +60,5 @@ describe("recherche", () => {
     const r = chercherMoveKit({ muscle: "Biceps", materiel: "Poulie" });
     expect(r.length).toBeGreaterThan(0);
     expect(r.every((e) => e.muscles.includes("Biceps") && e.materiel.includes("Poulie"))).toBe(true);
-  });
-});
-
-describe("aperçus filigranés", () => {
-  it("sont coupés en production", () => {
-    expect(apercusAutorises({ VERCEL_ENV: "production", NODE_ENV: "production" })).toBe(false);
-    expect(apercusAutorises({ NODE_ENV: "production" })).toBe(false);
-    expect(apercusAutorises({})).toBe(false);
-  });
-  it("sont permis en préproduction et en développement", () => {
-    expect(apercusAutorises({ VERCEL_ENV: "preview", NODE_ENV: "production" })).toBe(true);
-    expect(apercusAutorises({ NODE_ENV: "development" })).toBe(true);
   });
 });

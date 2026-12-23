@@ -52,27 +52,3 @@ export const MATERIELS_MOVEKIT = distinctes(base.flatMap((e) => e.materiel));
 
 export const pageMoveKit = (slug: string) =>
   `https://movekit.com/exercises/${slug}`;
-
-/**
- * Les aperçus filigranés de MoveKit sont réservés au développement, à la
- * préproduction et à l'évaluation. Ils ne sont JAMAIS servis en production, où il
- * faut un pack acheté. Dans le doute (build de production hors Vercel) : non.
- */
-export function apercusAutorises(
-  env: Record<string, string | undefined> = process.env,
-): boolean {
-  return env.VERCEL_ENV
-    ? env.VERCEL_ENV !== "production"
-    : env.NODE_ENV === "development";
-}
-
-export interface ApercuMoveKit {
-  video: string;
-  image: string;
-}
-
-export function apercuMoveKit(slug: string): ApercuMoveKit | null {
-  if (!apercusAutorises()) return null;
-  const racine = `https://previews.movekit.com/exercises/${slug}`;
-  return { video: `${racine}/video.mp4`, image: `${racine}/poster-thumb.webp` };
-}

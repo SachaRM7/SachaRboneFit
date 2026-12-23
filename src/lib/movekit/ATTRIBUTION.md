@@ -6,8 +6,6 @@
 Modifications : sélection de champs, libellés français pris dans le pack `fr`
 de MoveKit, tri. Régénération : `npx tsx src/scripts/importer-movekit.ts [version]`.
 
-**Hors licence ouverte** : vidéos, images et consignes de coaching. Aucune n'est
-copiée dans ce dépôt. Les aperçus filigranés sont lus depuis `previews.movekit.com`,
-hors production seulement (`apercusAutorises`). Pour la production, il faut un pack
-acheté (https://movekit.com/license), et ses fichiers ne doivent pas être publics
-ni versionnés ici : ce dépôt GitHub est public.
+**Hors licence ouverte** : vidéos, images et consignes de coaching de MoveKit. Rien
+de tout cela n'est utilisé ni copié ici. Les animations 3D de l'app sont originales :
+voir `public/models/exercises-3d/README.md`.

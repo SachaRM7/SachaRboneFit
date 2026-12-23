@@ -1,5 +1,5 @@
-import { creerDetecteur } from "./capture";
-import type { suiviDirect } from "./direct";
+import { creerDetecteur, type Frame } from "./capture";
+import type { Analyse } from "./mesures";
 import { dessiner } from "./export";
 
 export type Lecture = {
@@ -9,6 +9,28 @@ export type Lecture = {
   tempo: string;
   nouveau: boolean;
 };
+/** Un point en 3D, en mètres, centré sur le bassin (repère de MediaPipe). */
+export type PointMonde = { x: number; y: number; z: number; visibility: number };
+/** Ce que la caméra attend d'un suivi, quel que soit ce qu'il mesure. */
+export interface SuiviCamera {
+  couper(): void;
+  ajouter(
+    frame: Frame,
+    w: number,
+    h: number,
+    monde: PointMonde[],
+  ): {
+    total: number;
+    nouveau: boolean;
+    indication: string;
+    dernier: { flexion: number; extension: number } | null;
+    observation?: { deg: number } | null;
+    /** Tracé du compteur historique. */
+    analyse?: Analyse;
+    /** Tracé propre au suivi ; prioritaire sur `analyse`. */
+    tracer?: (ctx: CanvasRenderingContext2D) => void;
+  };
+}
 export function explication(e: unknown) {
   const name = e instanceof Error ? e.name : "";
   if (name === "NotAllowedError" || name === "SecurityError")
@@ -23,7 +45,7 @@ export async function ouvrirCamera(
   video: HTMLVideoElement,
   overlay: HTMLCanvasElement,
   objectif: "environment" | "user",
-  suivi: ReturnType<typeof suiviDirect>,
+  suivi: SuiviCamera,
   signal: AbortSignal,
   lire: (v: Lecture) => void,
   incident: (texte: string) => void,
@@ -160,10 +182,15 @@ export async function ouvrirCamera(
                   visibility: pt.visibility,
                 }))
               : [];
+          const monde =
+            nombre === 1
+              ? (pose.worldLandmarks[0] ?? []).map(({ x, y, z, visibility }) => ({ x, y, z, visibility }))
+              : [];
           pose.close();
-          const a = suivi.ajouter({ t, p }, w, h);
+          const a = suivi.ajouter({ t, p }, w, h, monde);
           traits.clearRect(0, 0, w, h);
-          if (a.observation)
+          if (a.tracer) a.tracer(traits);
+          else if (a.observation && a.analyse)
             dessiner(
               traits,
               a.analyse,

@@ -1,0 +1,228 @@
+.lecteur {
+  overflow: hidden;
+  border: 1px solid var(--filet);
+  border-radius: 22px;
+  background: var(--carte);
+  color: var(--encre);
+}
+.scene {
+  position: relative;
+  height: clamp(320px, 96vw, 460px);
+  background: radial-gradient(circle at 50% 42%, #2a2f3a 0%, #15181f 62%, #0e1015 100%);
+}
+.toile,
+.affiche {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.affiche {
+  object-fit: contain;
+  opacity: 0.55;
+}
+.toile canvas {
+  display: block;
+  cursor: grab;
+}
+.toile :global(.lecteur3d-angles) {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.toile :global(.lecteur3d-angles) span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 4px 9px;
+  border: 1.5px solid #ff6a35;
+  border-radius: 9px;
+  background: #0e1015d9;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.message {
+  position: absolute;
+  inset: auto 16px 16px;
+  color: #dfe3ea;
+  font-size: 13px;
+  text-align: center;
+}
+.mode {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  padding: 3px;
+  border-radius: 13px;
+  background: #0e1015c9;
+}
+.mode button {
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: #c3c9d4;
+  font-size: 13px;
+  font-weight: 600;
+}
+.mode button[aria-pressed="true"] {
+  background: #f1f3f6;
+  color: #15181f;
+}
+.faute {
+  position: absolute;
+  inset: auto 12px 12px;
+  padding: 10px 13px;
+  border-radius: 13px;
+  background: #0e1015e6;
+  color: #e7eaf0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.faute strong {
+  color: #ff8a5e;
+}
+.scene[data-faute] {
+  box-shadow: inset 0 0 0 2px #ff6a35;
+}
+.commandes {
+  display: grid;
+  gap: 14px;
+  padding: 14px;
+}
+.ligne {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lire,
+.vitesse {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--encre);
+  color: var(--papier);
+}
+.vitesse {
+  background: var(--papier-2);
+  color: var(--encre);
+  font-size: 14px;
+  font-weight: 700;
+}
+.piste {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  accent-color: var(--encre);
+}
+.vues {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.vues button,
+.erreurs button {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--filet);
+  border-radius: 12px;
+  color: var(--encre-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+.vues button[aria-pressed="true"],
+.erreurs button[aria-pressed="true"] {
+  border-color: var(--encre);
+  background: var(--encre);
+  color: var(--papier);
+}
+.titre {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+}
+.charge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--papier-2);
+}
+.charge > div {
+  flex: 1;
+  min-width: 0;
+}
+.detail {
+  color: var(--encre-3);
+  font-size: 12px;
+}
+.charge button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--carte);
+}
+.charge output {
+  min-width: 74px;
+  font-weight: 700;
+  text-align: center;
+}
+.erreurs > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.camera {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 50px;
+  border-radius: 14px;
+  background: var(--electric);
+  color: #202923;
+  font-weight: 700;
+}
+.note {
+  color: var(--encre-3);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.lecteur button:disabled {
+  opacity: 0.5;
+}
+.correcteur {
+  display: grid;
+  gap: 12px;
+}
+.conseil {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--papier-2);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.bilan {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+.bilan li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--filet);
+}

@@ -58,27 +58,13 @@ export default async function ExercisesPage() {
       >
         <span>
           <span className="block text-xs uppercase tracking-widest opacity-70">
-            Nouveau · prototype
+            577 mouvements
           </span>
           <strong className="mt-1 block text-lg">
-            Explore le mouvement en 3D
+            Exercices en 3D
           </strong>
           <span className="mt-1 block text-xs opacity-80">
-            Trois exercices, tous les angles, à ton rythme.
-          </span>
-        </span>
-        <span aria-hidden className="text-2xl">
-          ↗
-        </span>
-      </Link>
-      <Link
-        href="/exercises/movekit"
-        className="mx-4 mb-5 flex items-center justify-between gap-4 rounded-2xl border border-filet bg-carte p-5 text-encre"
-      >
-        <span>
-          <strong className="block text-lg">Bibliothèque MoveKit</strong>
-          <span className="mt-1 block text-xs text-encre-3">
-            711 mouvements en français, par muscle et par matériel.
+            Tous les angles, ta charge, et les erreurs à éviter.
           </span>
         </span>
         <span aria-hidden className="text-2xl">

@@ -110,6 +110,10 @@ type Justification = "regle-dans-la-requete" | "bornee-par-des-seances" | "archi
 const LECTEURS: Record<string, { lectures: number; pourquoi: Justification; note?: string }> = {
   "services/street.ts": { lectures: 1, pourquoi: "regle-dans-la-requete" },
   "app/(app)/programme/video/page.tsx": { lectures: 1, pourquoi: "regle-dans-la-requete" },
+  "app/(app)/exercises/[id]/page.tsx": {
+    lectures: 1, pourquoi: "regle-dans-la-requete",
+    note: "Dernière charge affichée par le modèle 3D : filtre explicite du compte et de l'archivage.",
+  },
   "app/api/technique/route.ts": {
     lectures: 1, pourquoi: "bornee-par-des-seances",
     note: "La série doit appartenir à la séance du compte relue juste avant, hors archives.",
