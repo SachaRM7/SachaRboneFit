@@ -118,6 +118,8 @@ export function correcteur(r: Reference) {
   let ecarts = new Map<Conseil["cle"], { somme: number; n: number }>();
   const reps: Repetition[] = [];
   let lisse: number | null = null;
+  /** Dernier essai trop court pour compter : on le dit, sans l'ajouter aux répétitions. */
+  let essai: string | null = null;
   const noter = (cle: Conseil["cle"], v: number) => {
     const e = ecarts.get(cle) ?? { somme: 0, n: 0 };
     ecarts.set(cle, { somme: e.somme + v, n: e.n + 1 });
@@ -126,11 +128,12 @@ export function correcteur(r: Reference) {
     const e = ecarts.get(cle);
     return e && e.n >= 3 ? e.somme / e.n : 0;
   };
+  const plusLoin = () => `Va plus loin : ${NOMS[r.pilote].toLowerCase()} à ${deg(angleSommet)}, vise ${deg(r.fin)}.`;
   function conclure(t: number): Repetition {
     const duree = t - debut;
     const conseils: Conseil[] = [];
     if (sommet < SEUILS.amplitude)
-      conseils.push({ cle: "amplitude", texte: `Va plus loin : ${NOMS[r.pilote].toLowerCase()} à ${deg(angleSommet)}, vise ${deg(r.fin)}.` });
+      conseils.push({ cle: "amplitude", texte: plusLoin() });
     const b = moyen("buste");
     if (Math.abs(b) > SEUILS.buste)
       conseils.push({ cle: "buste", texte: b > 0 ? `Redresse le buste : ${deg(b)} de trop vers l’avant.` : `Ne te jette pas en arrière : ${deg(-b)} d’écart au buste.` });
@@ -149,6 +152,7 @@ export function correcteur(r: Reference) {
     couper() {
       phase = "attente";
       lisse = null;
+      essai = null;
       ecarts = new Map();
     },
     ajouter(a: Angles, t: number): { x: number | null; angle: number | null; nouvelle: Repetition | null; indication: string } {
@@ -187,12 +191,13 @@ export function correcteur(r: Reference) {
           if (sommet > 0.4) {
             nouvelle = conclure(t);
             reps.push(nouvelle);
-          }
+            essai = null;
+          } else essai = plusLoin();
           phase = "depart";
           debut = t;
         }
       }
-      const indication = phase === "attente" ? "Mets-toi en position de départ." : (reps.at(-1)?.conseils[0]?.texte ?? (reps.length ? "Bonne répétition, garde ce geste." : "Suivi prêt, commence."));
+      const indication = phase === "attente" ? "Mets-toi en position de départ." : (essai ?? reps.at(-1)?.conseils[0]?.texte ?? (reps.length ? "Bonne répétition, garde ce geste." : "Suivi prêt, commence."));
       return { x, angle: mesure, nouvelle, indication };
     },
   };

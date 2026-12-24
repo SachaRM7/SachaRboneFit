@@ -38,7 +38,7 @@ def masse(v,N,g):
     b("L",50,.66,60,.13,.008); b("L",-30,.57,30,.05,.004); b("L",190,.38,60,.07,.009); b("L",190,.68,60,.10,.006)
     # Silhouette de la vidéo : hanches étroites, jambes fines, épaules moins larges.
     y=v[:,1]; bras=np.clip(g[:,1],0,1); cote=np.abs(N[:,0])
-    fin=np.interp(y,[.05,.12,.30,.48,.60,.72,.88,.98,1.10,1.30,1.42],[0,.002,.0055,.003,.006,.008,.006,.005,.003,.002,0])
+    fin=np.interp(y,[.05,.12,.22,.30,.40,.48,.60,.66,.72,.88,.98,1.10,1.30,1.42],[0,.002,.0065,.0105,.010,.0075,.0145,.0140,.0105,.007,.005,.003,.002,0])
     hanche=.013*np.exp(-((y-.90)/.10)**2)*cote+.006*np.exp(-((y-1.08)/.08)**2)*cote
     return h*.6-(fin+hanche)*(1-bras)-.0045*bras*np.exp(-((np.abs(v[:,0])-.27)/.10)**2)
 def orteils(v):
@@ -54,7 +54,7 @@ def orteils(v):
 # Athlète naturel, comme dans la vidéo de référence : relief lisible mais doux.
 FORCE=dict(F=.5,B=.62,T=.28,A=.55,L=.62)
 def relief(v,N,g,gain=1.0):
-    C=cartes(v,N,g); n=len(v); h=np.zeros(n); D=np.full((len(M),n),-1.,np.float32); creux=np.zeros(n)
+    C=cartes(v,N,g); n=len(v); h=np.zeros(n); D=np.full((len(M),n),-1.,np.float32); creux=np.zeros(n); stries=np.zeros(n); dmax=np.zeros(n)
     for i,(c,z,H,P) in enumerate(M):
         q,ok,R=C[c]; P=spline(P)
         if c in "FB": tours=[0]
@@ -65,6 +65,10 @@ def relief(v,N,g,gain=1.0):
             e=np.c_[(q[k,0]+t)*(Rm if c not in "FB" else 1),q[k,1]]; pe=P*[Rm if c not in "FB" else 1,1]
             d[k]=np.maximum(d[k],sdf(e,pe))
         w=max(d.max()*.8,.004); x=np.clip(d/w,0,1)
+        # Fibres : de fines stries dans la longueur du muscle, qui ondulent un peu.
+        a=(P-P.mean(0))*[Rm if c not in "FB" else 1,1]; w_,V_=np.linalg.eigh(a.T@a); m_=(q[:,:2]-P.mean(0))*[Rm if c not in "FB" else 1,1]; u_,v_=m_@V_[:,0],m_@V_[:,1]
+        fib=.00020*np.sin(2*np.pi*(u_/.0105+.45*np.sin(v_*38+i)+.25*np.sin(v_*91+2*i)))*np.clip(d/.006,0,1)*ok
+        stries=np.where(d>dmax,fib,stries); dmax=np.maximum(dmax,d)
         h=np.maximum(h,ok*H*FORCE[c]*(.55 if z=="core" else 1)*(1-(1-x)**2.3)*(d>0)); D[i]=np.where(ok>.3,np.minimum(d,(ok-.3)*.03),-1)
         creux=np.maximum(creux,ok*np.exp(-(d/.0035)**2))
-    return gain*(h-.0010*creux*(h<.003)),D,creux
+    return gain*(h+stries-.0010*creux*(h<.003)),D,creux

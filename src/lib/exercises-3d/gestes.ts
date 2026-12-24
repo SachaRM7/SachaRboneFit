@@ -134,7 +134,7 @@ export const pendre = (s: Spec, x = 0.25, z = 0.02, pouce: V = Zv, l = 0.625) =>
 };
 export const HALT = { hg: haltere, hd: haltere };
 export const TENU2 = { hg: "G", hd: "D" } as const satisfies Record<string, Tenue>;
-const NUQUE: V = [0, 1.482, -0.1];
+const NUQUE: V = [0, 1.47, -0.1];
 export const PORTS = {
   corps: {
     bras: (s, u) => leviers(s, [0.12, -Math.cos(u * 1.35), Math.sin(u * 1.35)], Y, 14, [0, 0.4, 1], { poing: 0.2, monde: true }),
@@ -147,8 +147,8 @@ export const PORTS = {
     m: { mobile: { barre }, charge: CHARGES.barre }, o: (s) => ({ barre: barreEn(s, NUQUE) }), point: [0, 1.46, -0.1], penche: 36,
   },
   barreFront: {
-    bras: (s) => surBarre(s, [0, 1.462, 0.09], 0.27, { coude: [0.35, -1, 0.35], poing: 0.8 }),
-    m: { mobile: { barre }, charge: CHARGES.barre }, o: (s) => ({ barre: barreEn(s, [0, 1.462, 0.09]) }), point: [0, 1.44, 0.07], penche: 20,
+    bras: (s) => surBarre(s, [0, 1.45, 0.09], 0.27, { coude: [0.35, -1, 0.35], poing: 0.8 }),
+    m: { mobile: { barre }, charge: CHARGES.barre }, o: (s) => ({ barre: barreEn(s, [0, 1.45, 0.09]) }), point: [0, 1.44, 0.07], penche: 20,
   },
   zercher: {
     bras: () => deux({ ep: [32, 4, 0], pli: 118, pro: 40 }),

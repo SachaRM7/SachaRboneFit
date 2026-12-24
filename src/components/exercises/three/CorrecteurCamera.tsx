@@ -93,7 +93,7 @@ export function CorrecteurCamera({ id, nom, fermer }: { id: string; nom: string;
         </div>
       )}
       {alerte && <p role="alert">{alerte}</p>}
-      {etat === "fini" && !alerte && reps.length === 0 && <p>Aucune répétition complète reconnue. Vérifie le cadrage et la lumière.</p>}
+      {etat === "fini" && !alerte && reps.length === 0 && <p>Aucune répétition complète reconnue. Va plus loin dans le geste, ou vérifie le cadrage et la lumière.</p>}
       {etat === "fini" && reps.length > 0 && (
         <div>
           <p className={styles.conseil}>

@@ -13,15 +13,15 @@ const TISSU = new THREE.Color(0x333334);
 const CIBLE = new THREE.Color(0xee5f2c);
 const AIDE = new THREE.Color(0xe08a66);
 /** Part de lumière qui vient des panneaux du studio. */
-const ENVIRONNEMENT = 0.74;
+const ENVIRONNEMENT = 0.66;
 const LISERE = new THREE.Color(0x9389ea);
 /** Fond du lecteur et des vignettes. */
 export const FOND = 0x030409;
 
 const MATIERES: Record<Matiere, [number, number, number]> = {
   // couleur, rugosité, métal
-  acier: [0xc2c2c2, 0.34, 0.55],
-  cadre: [0x747474, 0.55, 0.3],
+  acier: [0xd8d8da, 0.28, 0.62],
+  cadre: [0x747476, 0.42, 0.45],
   coussin: [0x333333, 0.8, 0],
   fonte: [0x3c3c3c, 0.58, 0.05],
   accent: [0xa8a8a8, 0.6, 0.1],
@@ -186,7 +186,7 @@ const POINTS_VISIBLES = [...new Set(OS_VISIBLES.flat())];
  * et la distance à son bord (vert) ; `etats` dit pour chaque zone : 0 rien, 1 soutien, 2 ciblée.
  */
 function matiereCorps(modele: Mannequin, etats: number[]) {
-  const m = new THREE.MeshStandardMaterial({ normalMap: modele.relief, roughness: 0.5, metalness: 0 });
+  const m = new THREE.MeshStandardMaterial({ normalMap: modele.relief, normalScale: new THREE.Vector2(1.2, 1.2), roughness: 0.46, metalness: 0 });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, {
       uPeau: { value: PEAU }, uTissu: { value: TISSU }, uCible: { value: CIBLE }, uAide: { value: AIDE }, uLisere: { value: LISERE },
@@ -211,12 +211,12 @@ function matiereCorps(modele: Mannequin, etats: number[]) {
         halo = actif * (1.0 - plein) * exp(min(bord, 0.0) * 2.4) * smoothstep(-1.0, -0.7, bord) * (1.0 - tissu);
         chaud = plein * cible * (1.0 - tissu);
         vec3 base = mix(uPeau, toile, tissu);
-        base = mix(base, uLisere, halo * 0.8);
+        base = mix(base, uLisere, halo * 0.88);
         base = mix(base, mix(uAide, uCible, cible), plein * mix(mix(0.74, 0.96, cible), mix(0.34, 0.6, cible), tissu));
         float creux = texture2D(uOmbre, vDetail).r;
         diffuseColor.rgb = base * mix(mix(0.3, 1.0, smoothstep(0.1, 0.95, creux)), 1.0, tissu * 0.8);`)
       .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.95, tissu);")
-      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n float rasant = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 2.5);\n totalEmissiveRadiance += uLisere * halo * (0.16 + 1.1 * rasant) + uCible * chaud * 0.05;");
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n float rasant = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 2.5);\n totalEmissiveRadiance += uLisere * halo * (0.26 + 1.7 * rasant) + uCible * chaud * 0.05\n  + vec3(0.30, 0.34, 0.95) * rasant * rasant * 0.38 * (1.0 - 0.7 * tissu);");
   };
   return m;
 }
@@ -387,7 +387,7 @@ export function eclairer(scene: THREE.Scene, rendu: THREE.WebGLRenderer) {
   scene.environment = studio(rendu);
   scene.environmentIntensity = ENVIRONNEMENT;
   // Une seule source dirigée, douce : elle modèle les muscles et pose l'ombre au sol.
-  const cle = new THREE.DirectionalLight(0xffffff, 1.15);
+  const cle = new THREE.DirectionalLight(0xffffff, 1.3);
   cle.position.set(-1.5, 4.6, 2.6);
   cle.castShadow = true;
   cle.shadow.mapSize.set(1024, 1024);

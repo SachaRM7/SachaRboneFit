@@ -24,7 +24,7 @@ export const AVANT_PIED: V = [0.004, -0.07, 0.13];
 
 const R2 = Math.SQRT1_2;
 const DB: V = [R2, -R2, 0];
-const EPAULE: V = [0.198, 1.432, -0.01];
+const EPAULE: V = [0.18, 1.418, -0.01];
 const COUDE = add(EPAULE, mul(DB, BRAS));
 const POIGNET = add(COUDE, mul(DB, AVANT));
 const HANCHE: V = [0.095, 0.94, 0];
@@ -59,7 +59,7 @@ export const INDICE: Record<string, number> = Object.fromEntries(
   OS.map((n, i) => [n, i]),
 );
 const GAUCHE: Record<string, V> = {
-  clav: [0.03, 1.43, 0.01],
+  clav: [0.03, 1.42, 0.01],
   epaule: EPAULE,
   bras: EPAULE,
   coude: COUDE,

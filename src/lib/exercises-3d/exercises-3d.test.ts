@@ -179,6 +179,14 @@ describe("correcteur", () => {
     for (let i = 0; i < 60; i++) c.ajouter(anglesPose(calculer(m, 0.15 * (1 - Math.cos(i / 4))).pose.pts), i / 12);
     expect(c.reps).toHaveLength(0);
   });
+  it("dit d'aller plus loin quand l'essai est trop court pour compter", () => {
+    const m = creerMouvement("barbell-squat")!;
+    const c = correcteur(reference(m)!);
+    let dit = "";
+    for (let i = 0; i < 60; i++) dit = c.ajouter(anglesPose(calculer(m, 0.15 * (1 - Math.cos(i / 4))).pose.pts), i / 12).indication;
+    expect(c.reps).toHaveLength(0);
+    expect(dit).toMatch(/^Va plus loin/);
+  });
   it("chaque erreur proposée est décrite", () => {
     for (const id of TOUS) for (const e of creerMouvement(id)!.erreurs ?? []) expect(ERREURS[e]).toBeDefined();
   });

@@ -16,10 +16,10 @@ def lisser(x,f,tours,k=None,a=.6):
 N0=normales(v0,f0); h0=lisser(masse(v0,N0,g0),f0,6); p0=v0+N0*h0[:,None]
 # Cou : au-dessus de la pomme d'Adam, mâchoire et visage sont ramenés sur une colonne lisse.
 def colonne(p):
-    q=p.copy(); y=p[:,1]; c=np.array([0,-.012]); r=p[:,[0,2]]-c-np.c_[0*y,.10*np.clip(y-1.49,0,.1)]; m=np.hypot(r[:,0]/.060,r[:,1]/.064); t=sm(1.468,1.498,y)
+    q=p.copy(); y=p[:,1]; c=np.array([0,-.012]); r=p[:,[0,2]]-c-np.c_[0*y,.10*np.clip(y-1.49,0,.1)]; c_=1-.10*sm(1.500,1.560,y)-.30*sm(1.560,1.610,y); m=np.hypot(r[:,0]/(.066*c_),r[:,1]/(.070*c_)); t=sm(1.468,1.498,y)
     e=np.where(m>1,1/np.maximum(m,1e-6),1); e=1+(e-1)*t; q[:,[0,2]]=p[:,[0,2]]-r+r*e[:,None]; return q
 kc=(p0[:,1]>1.462)&(np.hypot(p0[:,0],p0[:,2])<.17)&(np.abs(p0[:,0])<.105)&(g0[:,1]<.05)&(p0[:,1]>1.462+.6*np.maximum(np.abs(p0[:,0])-.062,0))
-p0=np.where((kc&(np.abs(p0[:,0])<.10))[:,None],colonne(p0),p0); p0=lisser(p0,f0,14,kc)
+p0=np.where((kc&(np.abs(p0[:,0])<.10))[:,None],colonne(p0),p0); p0=lisser(p0,f0,30,kc)
 P0=normales(p0,f0)
 # 2. short : le corps lissé, puis écarté
 br=g0[:,1]; k=(p0[:,1]>.665)&(p0[:,1]<1.075)&(br<.3)
@@ -36,7 +36,7 @@ def habiller(p,c,y,br):
 # Tête : un ovale lisse remplace le visage. Le cou est conservé et rentre dedans.
 def oeuf(q):
     e=lambda c,r:(lambda k0,k1:k0*(k0-1)/np.maximum(k1,1e-9))(np.linalg.norm((q-c)/r,axis=1),np.linalg.norm((q-c)/np.array(r)**2,axis=1))
-    a,b=e(np.array([0,1.672,-.002]),[.0700,.084,.080]),e(np.array([0,1.634,.018]),[.0590,.092,.064]); k=.045; h=np.maximum(k-abs(a-b),0)/k
+    a,b=e(np.array([0,1.672,-.002]),[.0735,.085,.081]),e(np.array([0,1.634,.018]),[.0590,.092,.064]); k=.045; h=np.maximum(k-abs(a-b),0)/k
     return np.minimum(a,b)-h*h*k/4
 CT=np.array([0,1.655,.008])
 def ovale(nu,nv):
@@ -48,6 +48,12 @@ def ovale(nu,nv):
     i=np.arange(nu*nv).reshape(nv,nu); i=(np.arange(nv)[:,None]*(nu+1)+np.arange(nu)).ravel(); f=np.concatenate([np.c_[i,i+1,i+nu+1],np.c_[i+1,i+nu+2,i+nu+1]])
     P=p[f]; ok=np.linalg.norm(np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]),axis=1)>1e-9
     return p,f[ok],uv
+def affiner(p,g):
+    """Largeurs mesurées sur la vidéo : buste plus étroit, épaules rapprochées et plus basses. Appliqué à la
+    fin : les contours des muscles restent dessinés sur le corps d'avant. Même décalage dans squelette.ts."""
+    q=p.copy(); y=p[:,1]; b=np.clip(g[:,1],0,1); s=np.sign(p[:,0]); x=np.abs(p[:,0])
+    k=np.interp(y,[.76,.90,1.05,1.30,1.42,1.50],[0,.045,.045,.070,.091,0])
+    q[:,0]=s*(x-(x*k*(1-b)+np.minimum(x,.018)*b)-(1-b)*sm(.0,.06,x)*np.interp(y,[.30,.50,.66,.80,.93],[0,.006,.014,.011,0])); q[:,1]=y-.014*(b+(1-b)*sm(1.36,1.43,y)*sm(.05,.16,x)); return q
 def decapiter(p,f): return p,~((p[f][:,:,1]>1.60).any(1))
 # 3. version détaillée
 V=np.c_[v0,p0,c0,P0,C0]
@@ -73,6 +79,7 @@ F,B=proche(v1,v0,f0); I=lambda X:np.einsum("ij,ijk->ik",B,X[f0[F]])
 p1=I(p0); n1=I(P0); n1/=np.linalg.norm(n1,axis=1,keepdims=True); h1,_,_=relief(p1,n1,g1); h1=lisser(h1,f1,1)
 o1=orteils(p1); h1=h1+np.where(o1<0,o1*.6,o1)
 c1=I(c0); lo,s1=habiller(p1+n1*h1[:,None],c1,p1[:,1],g1[:,1])
+hi,lo=affiner(hi,gh),affiner(lo,g1)
 hi,kh=decapiter(hi,fh); lo,k1=decapiter(lo,f1); fh=fh[kh]; f1=f1[k1]; uf1=uf1[k1]
 op,of,_=ovale(160,100); hi,fh=np.r_[hi,op],np.r_[fh,of+len(hi)]
 op,of,ou=ovale(40,26); n1=len(lo); lo,f1=np.r_[lo,op],np.r_[f1,of+n1]; uf1=np.r_[uf1,of+len(uv1)]; uv1=np.r_[uv1,ou]

@@ -26,7 +26,7 @@ export const squat = (port: NomPort, o: OSquat = {}): Mouvement => {
     const lean = (o.penche ?? p.penche) * Math.sin((u * Math.PI) / 2);
     // La hanche part d'abord : le genou se plie alors régulièrement jusqu'en bas.
     const s = debout({
-      bassin: [0, lerp(hauteur(o.ecart ?? 0.16), o.prof ?? 0.5, u ** 1.4) + cale + saut + mollet * 0.075, 0], r: [lean, 0, 0], dos: [u * -7, 0, 0], cou: [lean * 0.05, 0, 0],
+      bassin: [0, lerp(hauteur(o.ecart ?? 0.16), o.prof ?? 0.5, u * u * (3 - 2 * u)) + cale + saut + mollet * 0.075, 0], r: [lean, 0, 0], dos: [u * -7, 0, 0], cou: [lean * 0.05, 0, 0],
       ...(saut > 0.02 || mollet > 0.01
         ? jambes({ ...surPointe(o.ecart ?? 0.16, 0, saut ? Math.min(42, saut * 240) : mollet * 34, o.cap ?? 20, saut) })
         : pieds(o.ecart ?? 0.16, 0, o.cap ?? 20, 0, cale ? { pointe: 14, a: [o.ecart ?? 0.16, CHEVILLE + cale, 0] } : {})),
