@@ -247,19 +247,19 @@ export const pontFessier = (o: { une?: boolean; charge?: "barre" | "haltere" | "
     s = caler(s, [0, 1.36, -0.112], app);
     const zp = o.banc ? 0.52 : o.ballon ? 0.4 : hp ? 0.66 : 0.46;
     const ext = glis ? lerp(0, 0.36, 1 - u0) : 0;
-    s = { ...s, ...jambes(o.grenouille ? { a: [0.06, 0.08, zp - 0.02], pointe: 0, cap: 60, genou: [1, 0.5, 0.2] } : { a: [o.ballon || o.sangles ? 0.09 : 0.16, CHEVILLE + hp - (glis ? 0 : 0), zp + ext], pointe: glis || o.ballon ? -30 : 0, cap: 8, genou: [0.25, 1, 0.25] }) };
+    s = { ...s, ...jambes(o.grenouille ? { a: [0.06, 0.08, zp - 0.02], pointe: 0, cap: 60, genou: [1, 0.5, 0.2] } : { a: [o.ballon || o.sangles ? 0.09 : o.banc ? 0.2 : 0.16, CHEVILLE + hp - (glis ? 0 : 0), zp + ext], pointe: glis || o.ballon ? -30 : 0, cap: 8, genou: [0.25, 1, 0.25] }) };
     if (glis && !o.ballon && !o.sangles) s.r = [lerp(haut, -100, 1 - u0), 0, 0];
     if (glis) s = caler(s, [0, 1.36, -0.112], app);
     if (o.une) s = { ...s, jg: { ...s.jg, a: [0.08, s.jg.a![1], s.jg.a![2]] }, jd: { ha: [o.banc ? lerp(92, 84, u) : lerp(60, 26, u), 1, 0], pli: o.banc ? 96 : 6, chev: 10 } };
     if (o.beq) s = { ...s, jd: { ...s.jd, a: add(s.jd.a!, [0, 0, 0.24]), pointe: -22 } };
     const c = surBassin(s, [0, 0.96, 0.17]);
-    if (o.charge === "barre" || o.smith) return { ...s, ...deux({ a: add(c, [0.33, 0, 0]), pouce: neg(X), coude: [0.7, 0, -1] }) };
+    if (o.charge === "barre" || o.smith) return { ...s, ...deux({ a: add(c, [0.41, 0, 0]), pouce: neg(X), coude: [0.7, 0, -1] }) };
     if (o.charge && o.charge !== "elastique") return { ...s, ...deux({ a: add(c, [0.13, 0.03, 0]), pouce: neg(X), coude: [1, 0, -0.6], poing: 0.6 }) };
     if (o.banc || o.machine) return { ...s, ...deux(o.banc ? { a: [0.52, ASSISE + 0.03, -0.47], doigts: [1, 0, 0.1], paume: neg(Y), coude: [0, -0.4, 1], poing: 0.1 } : RELACHE) };
     return { ...s, ...deux({ ep: [lerp(6, -24, u), 20, 0], pli: 6, pro: 80, poing: 0 }) };
   };
   return assembler(spec, {
-    vue: -40, haut: 14, erreurs: ["cambre", "amplitude"],
+    vue: -37, haut: 11, erreurs: ["cambre", "amplitude"],
     fixe: [
       ...(o.banc ? [boite([0, ASSISE - 0.035, -0.56], [1.2, 0.07, 0.32], "coussin") as Piece, ...[-0.45, 0.45].map((x) => tube([x, 0.02, -0.56], [x, 0.38, -0.56], 0.028))] : tapis(-0.15)),
       ...(o.ballon ? [] : hp ? caisson([0, hp, 0.78], [0.6, hp, 0.36]) : []), ...(o.smith ? [-1, 1].flatMap((k) => [tube([k * 0.72, 0.03, -0.0], [k * 0.72, 1.9, 0], 0.016, "acier"), tube([k * 0.72, 0, -0.7], [k * 0.72, 1.95, -0.7], 0.034), tube([k * 0.72, 0.03, -0.7], [k * 0.72, 0.03, 0.4], 0.03)]) : []),
@@ -641,7 +641,7 @@ export function course(o: OCourse = {}): Mouvement {
     if (p.startsWith("fermier") || p === "hexa") return { ...s, dos: [0, 0, 0], bg: g, bd: d };
     return { ...s, ...(PORTS[p as NomPort] as Port).bras(s, 0) };
   };
-  const m: Partial<Mouvement> = { cycle: true, duree: o.fente ? 3.2 : marche ? 1.25 : o.sprint ? 0.52 : 0.72, vue: o.torsion ? 40 : o.fente ? 8 : 66, erreurs: o.fente ? ["genoux", "dos-rond"] : p ? ["epaules", "dos-rond"] : [] };
+  const m: Partial<Mouvement> = { cycle: true, duree: o.fente ? 3.2 : marche ? 1.25 : o.sprint ? 0.52 : 0.72, vue: o.torsion ? 40 : o.fente ? 0 : 66, haut: o.fente ? 4 : 12, erreurs: o.fente ? ["genoux", "dos-rond"] : p ? ["epaules", "dos-rond"] : [] };
   if (o.tapis) {
     const q = euler([-Math.atan(pente) / RAD, 0, 0]);
     m.fixe = [boite([0, h0 - 0.045, 0], [0.62, 0.07, 1.6], "coussin", q), ...[-1, 1].flatMap((k) => [boite([k * 0.35, h0 - 0.03, 0], [0.08, 0.11, 1.66], "cadre", q) as Piece, tube([k * 0.35, 0.02, 0.7], [k * 0.33, 1.25 + h0, 0.82], 0.026), tube([k * 0.33, 1.02 + h0, 0.8], [k * 0.33, 0.98 + h0, 0.35], 0.02)]), boite([0, 1.28 + h0, 0.84], [0.66, 0.26, 0.06], "cadre", euler([-24, 0, 0])), boite([0, 1.29 + h0, 0.8], [0.4, 0.15, 0.02], "bleu", euler([-24, 0, 0]))];

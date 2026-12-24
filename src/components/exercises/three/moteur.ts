@@ -10,8 +10,10 @@ import type { V } from "@/lib/exercises-3d/maths";
 export type Rendu = "corps" | "squelette";
 const PEAU = new THREE.Color(0xb0b0b3);
 const TISSU = new THREE.Color(0x333334);
-const CIBLE = new THREE.Color(0xe35426);
+const CIBLE = new THREE.Color(0xee5f2c);
 const AIDE = new THREE.Color(0xe08a66);
+/** Part de lumière qui vient des panneaux du studio. */
+const ENVIRONNEMENT = 0.74;
 const LISERE = new THREE.Color(0x9389ea);
 /** Fond du lecteur et des vignettes. */
 export const FOND = 0x030409;
@@ -192,27 +194,29 @@ function matiereCorps(modele: Mannequin, etats: number[]) {
     });
     s.vertexShader = s.vertexShader.replace("void main() {", "attribute float hauteur;\nvarying vec3 vRepos;\nvarying vec2 vDetail;\nvoid main() {\n vRepos = vec3(position.x, hauteur, position.z);\n vDetail = uv;");
     s.fragmentShader = s.fragmentShader
-      .replace("void main() {", `varying vec3 vRepos;\nvarying vec2 vDetail;\nuniform vec3 uPeau, uTissu, uCible, uAide, uLisere;\nuniform sampler2D uMuscles, uOmbre;\nuniform float uEtats[${ZONES.length + 1}];\nvoid main() {`)
+      .replace("void main() {", `varying vec3 vRepos;\nvarying vec2 vDetail;\nuniform vec3 uPeau, uTissu, uCible, uAide, uLisere;\nuniform sampler2D uMuscles, uOmbre;\nuniform float uEtats[${ZONES.length + 1}];\nfloat halo, chaud;\nvoid main() {`)
       .replace("#include <color_fragment>", `
         float flou = fwidth(vRepos.y) * 0.7 + 1e-5;
-        float tissu = step(abs(vRepos.x), 0.3) * smoothstep(flou, -flou, vRepos.y - 1.034) * smoothstep(-flou, flou, vRepos.y - 0.712);
-        vec3 toile = uTissu * mix(1.0, 1.3, step(1.001, vRepos.y));
+        float tissu = step(abs(vRepos.x), 0.3) * smoothstep(flou, -flou, vRepos.y - 1.016) * smoothstep(-flou, flou, vRepos.y - 0.716);
+        vec3 toile = uTissu * mix(1.0, 1.35, step(0.983, vRepos.y));
         ivec2 texel = ivec2(vDetail * vec2(textureSize(uMuscles, 0)));
         int zone = int(texelFetch(uMuscles, texel, 0).r * 255.0 / 14.0 + 0.5);
         float etat = uEtats[zone];
         // Sous le short, seuls les fessiers se devinent.
         etat *= mix(1.0, zone == ${ZONES.indexOf("fessiers") + 1} ? 1.0 : 0.0, tissu);
-        float bord = texture2D(uMuscles, vDetail).g;
+        // Distance au bord du muscle : positive dedans (12 mm), négative dehors (30 mm).
+        float bord = texture2D(uMuscles, vDetail).g * 2.0 - 1.0;
         float actif = step(0.5, etat), cible = step(1.5, etat);
-        float plein = actif * smoothstep(0.2, 0.55, bord);
-        float lisere = actif * smoothstep(0.0, 0.16, bord) * (1.0 - plein) * (1.0 - tissu);
+        float plein = actif * smoothstep(-0.03, 0.6, bord);
+        halo = actif * (1.0 - plein) * exp(min(bord, 0.0) * 2.4) * smoothstep(-1.0, -0.7, bord) * (1.0 - tissu);
+        chaud = plein * cible * (1.0 - tissu);
         vec3 base = mix(uPeau, toile, tissu);
-        base = mix(base, uLisere, lisere * 0.72);
+        base = mix(base, uLisere, halo * 0.8);
         base = mix(base, mix(uAide, uCible, cible), plein * mix(mix(0.74, 0.96, cible), mix(0.34, 0.6, cible), tissu));
         float creux = texture2D(uOmbre, vDetail).r;
-        diffuseColor.rgb = base * mix(0.28, 1.0, smoothstep(0.15, 0.95, creux));`)
+        diffuseColor.rgb = base * mix(mix(0.3, 1.0, smoothstep(0.1, 0.95, creux)), 1.0, tissu * 0.8);`)
       .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.95, tissu);")
-      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance += uLisere * lisere * 0.12 + uCible * plein * cible * 0.05 * (1.0 - tissu);");
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n float rasant = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 2.5);\n totalEmissiveRadiance += uLisere * halo * (0.16 + 1.1 * rasant) + uCible * chaud * 0.05;");
   };
   return m;
 }
@@ -351,38 +355,63 @@ export function regler(rendu: THREE.WebGLRenderer) {
   rendu.toneMapping = THREE.NeutralToneMapping;
   rendu.toneMappingExposure = 1;
   rendu.shadowMap.enabled = true;
+  rendu.shadowMap.type = THREE.VSMShadowMap;
 }
-export function eclairer(scene: THREE.Scene, ombres: boolean) {
-  // Studio sombre : une grande source haute, un contour froid derrière, peu d'ambiance.
-  scene.add(new THREE.HemisphereLight(0xf6f6f8, 0x1c1c1e, 1.05));
-  const cle = new THREE.DirectionalLight(0xffffff, 3.1);
+const studios = new WeakMap<THREE.WebGLRenderer, THREE.Texture>();
+/** Studio photo : de grands panneaux lumineux autour du corps, qui l'enveloppent sans ombre dure. */
+function studio(rendu: THREE.WebGLRenderer) {
+  let carte = studios.get(rendu);
+  if (carte) return carte;
+  const s = new THREE.Scene();
+  s.background = new THREE.Color(0x0b0b0d);
+  const panneau = (x: number, y: number, z: number, l: number, h: number, force: number, teinte = 0xffffff) => {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(l, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(teinte).multiplyScalar(force), side: THREE.DoubleSide }));
+    p.position.set(x, y, z);
+    p.lookAt(0, 0, 0);
+    s.add(p);
+  };
+  panneau(-1.5, 5, 2, 7, 5, 4.2);
+  panneau(-5, 1.2, 2.5, 3, 5, 2.4);
+  panneau(5, 1, 1.5, 3, 5, 1.7, 0xeceeff);
+  panneau(0, 0.5, 6, 5, 3, 0.7);
+  panneau(3.5, 2.5, -4.5, 3, 5, 3.4, 0xe6e6ff);
+  panneau(-4, 2, -4.5, 2, 5, 2.4, 0xe6e6ff);
+  const g = new THREE.PMREMGenerator(rendu);
+  carte = g.fromScene(s, 0.05).texture;
+  g.dispose();
+  vider(s);
+  studios.set(rendu, carte);
+  return carte;
+}
+export function eclairer(scene: THREE.Scene, rendu: THREE.WebGLRenderer) {
+  scene.environment = studio(rendu);
+  scene.environmentIntensity = ENVIRONNEMENT;
+  // Une seule source dirigée, douce : elle modèle les muscles et pose l'ombre au sol.
+  const cle = new THREE.DirectionalLight(0xffffff, 1.15);
   cle.position.set(-1.5, 4.6, 2.6);
-  if (ombres) {
-    cle.castShadow = true;
-    cle.shadow.mapSize.set(2048, 2048);
-    const c = cle.shadow.camera;
-    c.left = c.bottom = -2;
-    c.right = c.top = 2;
-    c.near = 0.5;
-    c.far = 10;
-    cle.shadow.bias = -0.0004;
-    cle.shadow.normalBias = 0.035;
-    cle.shadow.radius = 2.5;
-    cle.shadow.intensity = 0.7;
-  }
-  const contre = new THREE.DirectionalLight(0xf0f0f4, 1.7);
-  contre.position.set(2.4, 2.6, -3);
-  const appoint = new THREE.DirectionalLight(0xffffff, 0.45);
-  appoint.position.set(3, 1.2, 2.5);
-  const studio = new THREE.Group();
-  studio.name = "studio";
-  studio.add(cle, cle.target, contre, appoint);
-  scene.add(studio);
+  cle.castShadow = true;
+  cle.shadow.mapSize.set(1024, 1024);
+  const c = cle.shadow.camera;
+  c.left = c.bottom = -2;
+  c.right = c.top = 2;
+  c.near = 0.5;
+  c.far = 10;
+  cle.shadow.bias = -0.0005;
+  cle.shadow.normalBias = 0.03;
+  cle.shadow.radius = 7;
+  cle.shadow.blurSamples = 12;
+  cle.shadow.intensity = 0.6;
+  const groupe = new THREE.Group();
+  groupe.name = "studio";
+  groupe.add(cle, cle.target);
+  scene.add(groupe);
 }
 /** Le studio tourne avec la caméra : le corps est toujours éclairé du même côté. */
 export function suivreCamera(scene: THREE.Scene, camera: THREE.Camera, cible: THREE.Vector3) {
   const d = camera.position.clone().sub(cible);
-  scene.getObjectByName("studio")?.rotation.set(0, Math.atan2(d.x, d.z), 0);
+  const a = Math.atan2(d.x, d.z);
+  scene.getObjectByName("studio")?.rotation.set(0, a, 0);
+  scene.environmentRotation.set(0, a, 0);
 }
 export function sol(): THREE.Mesh {
   const m = new THREE.Mesh(new THREE.CircleGeometry(6, 64), new THREE.ShadowMaterial({ opacity: 0.45 }));

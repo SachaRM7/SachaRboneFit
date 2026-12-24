@@ -32,14 +32,16 @@ const unBras = (s: Spec, repos: Bras): Spec => ({ ...s, bd: repos });
 /** Allongé sur un banc incliné de `deg` (0 plat, négatif décliné) ou au sol. */
 export const allonge = (deg: number, o: { sol?: boolean; h?: number; leve?: boolean } = {}): Spec => {
   const h = o.sol ? 0.0 : o.h ?? ASSISE;
+  // À plat sur un banc, le bassin reste posé et la poitrine se bombe.
+  const plat = deg === 0 && !o.sol;
   const n: V = [0, Math.cos(deg * RAD), Math.sin(deg * RAD)], l: V = [0, Math.sin(deg * RAD), -Math.cos(deg * RAD)];
   const bassin = add([0, h, deg > 0 ? 0 : -0.12], add(mul(n, 0.118), mul(l, deg > 0 ? 0.09 : 0)));
   return debout({
-    bassin, r: [deg - 90, 0, 0], dos: [deg > 0 ? -3 : -6, 0, 0], cou: [o.sol ? 0 : 4, 0, 0],
+    bassin, r: [deg - (plat ? 82 : 90), 0, 0], dos: [plat ? -17 : deg > 0 ? -3 : -6, 0, 0], cou: [o.sol ? 0 : 4, 0, 0],
     ...(o.sol ? jambes({ a: [0.16, CHEVILLE, bassin[2] + 0.45], cap: 6, genou: [0.05, 1, 0.1] })
       : deg < 0 ? jambes({ a: [0.12, bassin[1] - 0.1, bassin[2] + 0.72], cap: 0, pointe: 10, genou: [0, 1, 0.2] })
       : o.leve ? jambes({ a: [0.12, h + 0.32, 0.42], cap: 0, genou: [0, 1, 0.1] })
-      : jambes({ a: [0.26, CHEVILLE, deg > 0 ? 0.5 : 0.32], cap: 14, genou: [0.4, 0.9, 0.6] })),
+      : jambes({ a: [plat ? 0.29 : 0.26, CHEVILLE, deg > 0 ? 0.5 : 0.3], cap: 12, genou: [0.28, 0.9, 0.6] })),
   });
 };
 const decorBanc = (deg: number, o: { sol?: boolean; h?: number }): Piece[] => {
@@ -78,10 +80,10 @@ export const developpe = (o: OCouche = {}): Mouvement => {
     if (o.une) return unBras({ ...s, ...b }, { a: add(surThorax(s, [-0.2, 0.98, 0.06]), [0, 0, 0]), pouce: neg(versPieds), coude: [-1, -0.3, 0], poing: 0.3 });
     return { ...s, ...b };
   };
-  const vue = -40;
+  const vue = -34;
   if (o.cable) return assembler(spec, cables([{ p: [1.0, 0.2, -0.45], dir: X, main: "G" }, { p: [-1.0, 0.2, -0.45], dir: neg(X), main: "D" }], "poignees", { decor: decorBanc(deg, o) }), { vue: 30, erreurs: ["coudes", "amplitude"] });
   return assembler(spec, outil(o.une ? "un-haltere" : ou, {}, true), {
-    vue, haut: 28, erreurs: o.erreurs ?? (o.neutre ? ["amplitude", "cambre"] : ["coudes", "amplitude", "cambre"]),
+    vue, haut: 26, erreurs: o.erreurs ?? (o.neutre ? ["amplitude", "cambre"] : ["coudes", "amplitude", "cambre"]),
     fixe: [...(barreLongue && !o.sol && !o.smith && deg === 0 ? decorBanc(deg, o).slice(0, 1) : decorBanc(deg, o)), ...(o.smith ? rails(allonge(deg).bassin[2] - (deg > 0 ? 0.42 : 0.36) + (deg > 0 ? 0.0 : 0)) : barreLongue && !o.sol && deg === 0 ? rackCouche(0.56, milieuEpaules(allonge(deg, o))[2] - 0.2, 0.92, 0.3) : barreLongue && !o.sol ? montants(0.58, milieuEpaules(allonge(deg, o))[2] - 0.2, deg > 0 ? 1.28 : 1.0) : [])],
   });
 };
@@ -151,13 +153,13 @@ export const barreFront = (o: { outil?: Outil; deg?: number; tate?: boolean; jm?
     const dir: V = [ou === "halteres" ? 0.02 : -0.08, Math.sin(incl * RAD), Math.cos(incl * RAD)];
     if (o.tate) return { ...s, ...leviers(s, [0.12, -0.05, 1], [-1, -0.2, 0], lerp(4, 118, u), [0, 0.2, 1]) };
     return { ...s, ...leviers(s, dir, [0, 1, 0.1], lerp(4, o.jm ? 112 : 108, u), ou === "halteres" ? [0, 0.5, 1] : [-1, 0, 0]) };
-  }, outil(ou, { defaut: ou === "halteres" ? 8 : 25 }), { fixe: decorBanc(deg, {}), vue: -74, haut: 10, erreurs: ["amplitude", "cambre"] });
+  }, outil(ou, { defaut: ou === "halteres" ? 8 : 25 }), { fixe: decorBanc(deg, {}), vue: -76, haut: 4, erreurs: ["amplitude", "cambre"] });
 };
 
 // --- Vertical --------------------------------------------------------------------
 /** Assis sur un banc à dossier, dos calé. */
 export const assis = (dossier = 82, o: Partial<Spec> = {}): Spec => debout({
-  bassin: [0, ASSISE + 0.115, 0], r: [dossier - 90, 0, 0], ...jambes({ a: [0.2, CHEVILLE, 0.42], cap: 14 }), ...o,
+  bassin: [0, ASSISE + 0.115, 0], r: [dossier - 90, 0, 0], ...jambes({ a: [0.23, CHEVILLE, 0.42], cap: 14 }), ...o,
 });
 export interface OVertical { assis?: boolean; outil?: Outil; prise?: number; neutre?: boolean; arnold?: boolean; nuque?: boolean; smith?: boolean; une?: boolean; elanJambes?: boolean; sol?: boolean; genou?: boolean; alterne?: boolean; bradford?: boolean; dossier?: boolean; cable?: boolean; elastique?: boolean }
 export const militaire = (o: OVertical = {}): Mouvement => {
@@ -185,7 +187,7 @@ export const militaire = (o: OVertical = {}): Mouvement => {
     return { ...base, ...b };
   };
   const decor: Piece[] = o.sol ? tapis(0.2) : o.assis ? bancDossier(ASSISE) : [];
-  const er: Partial<Mouvement> = { vue: -36, erreurs: o.assis ? ["epaules", "amplitude"] : ["cambre", "epaules", "amplitude"] };
+  const er: Partial<Mouvement> = { vue: -34, haut: 5, erreurs: o.assis ? ["epaules", "amplitude"] : ["cambre", "epaules", "amplitude"] };
   if (o.elastique) return assembler(spec, { fixe: decor }, er, { suite: (p) => ({ c: (["G", "D"] as const).map((c) => ({ pts: [p.pts["avantPied" + c]!, p.pts["prise" + c]!], r: 0.009, m: "accent" as const })) }) });
   if (o.cable) return assembler(spec, cables([{ p: [0.75, 0.13, -0.1], dir: X, main: "G" }, { p: [-0.75, 0.13, -0.1], dir: neg(X), main: "D" }], "poignees"), er);
   return assembler(spec, outil(o.une ? "un-haltere" : ou, long ? { defaut: 40 } : {}, true), er, { fixe: [...decor, ...(o.smith ? rails(o.nuque ? -0.1 : 0.12) : [])] }, o.une && ou === "kettlebells" ? { mobile: { hg: kettlebell }, tenu: { hg: "RG" as Tenue }, charge: CHARGES.kettlebell } : {});
@@ -226,7 +228,7 @@ const penche = (deg: number, x = 0.15, z = 0.24): Spec => equilibrer(debout({ ba
 export interface ORowing { deg?: number; outil?: Outil; prise?: number; supination?: boolean; neutre?: boolean; une?: boolean; sol?: boolean; haut?: boolean; smith?: boolean; alterne?: boolean; elastique?: boolean; sac?: boolean }
 export const rowing = (o: ORowing = {}): Mouvement => {
   const ou = o.outil ?? "barre";
-  const deg = o.deg ?? 52;
+  const deg = o.deg ?? 44;
   const spec = (u: number): Spec => {
     const s = penche(deg, 0.15, deg > 75 ? 0.3 : 0.24);
     const w = o.prise ?? (ou === "barre" ? 0.31 : 0.24);
@@ -236,7 +238,7 @@ export const rowing = (o: ORowing = {}): Mouvement => {
     const b = deux({ a: lerpV(g, [w, fin[1], fin[2]], u), pouce, coude: [o.haut ? 1.6 : o.neutre || o.supination ? 0.25 : 0.7, 0.8, -0.7] });
     return { ...s, ...b, scap: [0, lerp(8, -8, u)], ...(o.une ? { bd: { a: surThorax(s, [-0.2, 0.86, 0.2]), pouce: X, coude: [-1, 0.2, 0] as V, poing: 0.3 } } : {}) };
   };
-  const er: Partial<Mouvement> = { vue: 26, haut: 7, erreurs: ["dos-rond", "elan", "epaules", "amplitude"] };
+  const er: Partial<Mouvement> = { vue: 33, haut: 3, erreurs: ["dos-rond", "elan", "epaules", "amplitude"] };
   if (o.elastique) return assembler(spec, er, { suite: (p) => ({ c: (["G", "D"] as const).map((c) => ({ pts: [p.pts["avantPied" + c]!, p.pts["prise" + c]!], r: 0.009, m: "accent" as const })) }) });
   if (o.sac) return assembler(spec, er, { mobile: { sac: sacADos() }, charge: { ...CHARGES.lest, defaut: 10, max: 30 }, suite: (p) => ({ o: { sac: pose(add(mul(add(p.pts.priseG!, p.pts.priseD!), 0.5), [0, -0.2, 0])) } }) });
   return assembler(spec, outil(o.une ? "un-haltere" : ou, ou === "barre" ? { defaut: 50 } : { defaut: 18 }), er, o.smith ? { fixe: rails(0.27) } : {});
@@ -306,7 +308,7 @@ export const tirageHorizontal = (o: { prise?: "triangle" | "barre" | "une" | "co
   const pr = o.prise ?? "triangle";
   const h = 0.36;
   const spec = (u: number): Spec => {
-    const s = debout({ bassin: [0, h + 0.115, 0], r: [lerp(16, -5, u), 0, 0], scap: [0, lerp(16, -12, u)], ...jambes({ a: [0.12, 0.36, 0.74], cap: 4, pointe: -62, genou: [0.15, 1, 0] }) });
+    const s = debout({ bassin: [0, h + 0.115, 0], r: [lerp(20, 2, u), 0, 0], dos: [-8, 0, 0], scap: [0, lerp(16, -12, u)], ...jambes({ a: [0.13, 0.38, 0.75], cap: 4, pointe: -62, genou: [0.15, 1, 0] }) });
     const m = milieuEpaules(s);
     const w = pr === "triangle" ? 0.045 : pr === "une" ? 0.14 : pr === "corde" ? 0.05 : o.large ? 0.42 : 0.24;
     const neutre = pr === "triangle" || pr === "une" || pr === "corde";
@@ -317,8 +319,8 @@ export const tirageHorizontal = (o: { prise?: "triangle" | "barre" | "une" | "co
   const z = 1.2;
   return assembler(spec, cables([{ p: [pr === "une" ? 0.12 : 0, o.visage ? 1.0 : 0.72, z], dir: Zv, main: pr === "une" ? "G" : "GD" }], pr === "une" ? "poignee" : pr === "corde" ? "corde" : pr === "triangle" ? "triangle" : "barre", {
     largeur: pr === "triangle" ? 0.1 : o.large ? 0.5 : 0.32, charge: { defaut: 45 },
-    decor: [boite([0, h - 0.035, -0.02], [0.34, 0.07, 0.62], "coussin"), tube([0, h - 0.06, -0.2], [0, 0.03, -0.2], 0.035), tube([0, 0.05, -0.25], [0, 0.05, z], 0.035), boite([0, 0.33, 0.83], [0.46, 0.26, 0.03], "cadre", euler([-20, 0, 0])), tube([0, 0.05, 0.86], [0, 0.3, 0.84], 0.03)],
-  }), { vue: 78, haut: 7, voir: [[0, 0, 1.6], [0, 1.45, 1.6]], erreurs: ["elan", "dos-rond", "epaules", "amplitude"] });
+    decor: [boite([0, h - 0.035, -0.02], [0.34, 0.07, 0.62], "coussin"), tube([0, h - 0.06, -0.2], [0, 0.03, -0.2], 0.035), tube([0, 0.05, -0.25], [0, 0.05, z], 0.035), boite([0, 0.35, 0.84], [0.46, 0.26, 0.03], "cadre", euler([-20, 0, 0])), tube([0, 0.05, 0.86], [0, 0.3, 0.84], 0.03)],
+  }), { vue: 124, haut: 8, voir: [[0, 0, 1.6], [0, 1.45, 1.6]], erreurs: ["elan", "dos-rond", "epaules", "amplitude"] });
 };
 export const tirageVertical = (o: { prise?: "large" | "serree" | "neutre" | "supination" | "moyenne" | "une"; machine?: boolean; genoux?: boolean; elastique?: boolean } = {}): Mouvement => {
   const pr = o.prise ?? "moyenne";
@@ -334,7 +336,7 @@ export const tirageVertical = (o: { prise?: "large" | "serree" | "neutre" | "sup
     const b = deux({ a: lerpV(dep, fin, u), pouce: neutre ? neg(Zv) : pr === "supination" || pr === "serree" ? X : neg(X), coude: [pr === "large" || pr === "moyenne" ? 1.4 : 0.6, -1, pr === "neutre" || pr === "supination" ? 0.3 : -0.35] });
     return pr === "une" ? unBras({ ...s, ...b }, { a: [-0.15, 0.7, 0.32], pouce: X, coude: [-1, 0, -0.3], poing: 0.3 }) : { ...s, ...b };
   };
-  const er: Partial<Mouvement> = { vue: 208, haut: 8, erreurs: ["elan", "epaules", "amplitude"] };
+  const er: Partial<Mouvement> = { vue: 216, haut: 4, erreurs: ["elan", "epaules", "amplitude"] };
   if (o.elastique) return assembler(spec, er, { fixe: portique(2.15, 0.6, 0.12), suite: (p) => ({ c: (["G", "D"] as const).map((c) => ({ pts: [[c === "G" ? 0.12 : -0.12, 2.15, 0.12], p.pts["prise" + c]!], r: 0.009, m: "accent" as const })) }) });
   const decor: Piece[] = o.genoux ? tapis(0) : [boite([0, 0.42, -0.02], [0.38, 0.07, 0.38], "coussin"), boite([0, 0.2, 0.0], [0.11, 0.38, 0.11], "cadre"), boite([0, 0.2, 0.34], [0.09, 0.38, 0.09], "cadre"), boite([0, 0.012, 0.4], [0.56, 0.024, 1.2], "acier"), boite([0, 1.12, 1.02], [0.66, 2.24, 0.36], "colonne"), boite([-0.2, 1.12, 0.835], [0.07, 2.2, 0.02], "cadre"), boite([0.2, 1.12, 0.835], [0.07, 2.2, 0.02], "cadre"), tube([-0.24, 0.69, 0.24], [0.24, 0.69, 0.24], 0.05, "coussin"), tube([0, 0.69, 0.26], [0, 0.6, 0.62], 0.028), tube([0, 0.05, -0.2], [0, 0.05, 0.6], 0.035)];
   return assembler(spec, cables([{ p: [pr === "une" ? 0.12 : 0, 2.06, 0.32], dir: Zv, main: pr === "une" ? "G" : "GD" }], pr === "une" ? "poignee" : pr === "neutre" ? "triangle" : "barre", { largeur: pr === "neutre" ? 0.1 : pr === "large" || pr === "moyenne" ? 0.64 : 0.36, charge: { defaut: 45 }, decor }), er);
@@ -349,7 +351,7 @@ export const traction = (o: { prise?: "pronation" | "supination" | "neutre" | "l
     const v = o.scapula ? 0.0 : o.suspendu ? 0 : u;
     const sc = o.scapula ? lerp(16, -10, u) : o.suspendu ? 12 : lerp(14, -10, v);
     let s = debout({ r: [lerp(0, -12, v), 0, 0], dos: [lerp(0, -8, v), 0, 0], cou: [-8 * v, 0, 0], scap: [sc, 0],
-      ...jambes(o.equerre ? { ha: [92, 2, 0], pli: 4, chev: 22 } : o.machine ? { ha: [80, 3, 0], pli: 98, chev: 20 } : { ha: [lerp(4, 16, v), 3, 0], pli: lerp(24, 62, v), chev: 30 }) });
+      ...jambes(o.equerre ? { ha: [92, 2, 0], pli: 4, chev: 22 } : o.machine ? { ha: [80, 3, 0], pli: 98, chev: 20 } : { ha: [lerp(2, 5, v), 3, 0], pli: lerp(8, 11, v), chev: 35 }) });
     const e = o.scapula ? lerp(haut, haut - 0.055, u) : lerp(haut, 0.17, v);
     s = caler(s, [0, EP[1], EP[2]], [0, H - e - (sc + 10) * 0.0012, lerp(0, -0.15, v)]);
     if (o.pied) Object.assign(s, jambes({ a: [0.1, 0.85 + CHEVILLE, 0.4], pointe: 0 }));
@@ -357,7 +359,7 @@ export const traction = (o: { prise?: "pronation" | "supination" | "neutre" | "l
     return { ...s, ...deux({ a: [w, H - (pr === "serviette" ? 0.24 : 0), 0], pouce, coude: [pr === "large" ? 1.3 : 0.7, -1, pr === "supination" || pr === "neutre" ? 0.5 : 0.05] }) };
   };
   return assembler(spec, {
-    vue: 204, haut: 6, zoom: 0.95, erreurs: o.suspendu ? ["epaules"] : ["elan", "epaules", "amplitude"],
+    vue: 222, haut: 3, zoom: 0.95, erreurs: o.suspendu ? ["epaules"] : ["elan", "epaules", "amplitude"],
     fixe: [...portique(H, 0.62), ...(pr === "neutre" ? [-1, 1].map((k) => tube([k * 0.2, H, -0.12], [k * 0.2, H, 0.16], 0.017, "acier")) : []), ...(pr === "serviette" ? [-1, 1].map((k) => boite([k * 0.17, H - 0.18, 0], [0.05, 0.4, 0.03], "blanc")) : []), ...(o.pied ? caisson([0, 0.85, 0.44], [0.5, 0.85, 0.36]) : [])],
     ...(o.lest ? { charge: CHARGES.lest, mobile: { lest: (kg) => [tube([0, 0.32, 0], [0, 0, 0], 0.007, "acier"), ...Array.from({ length: Math.max(1, Math.ceil(kg / 20)) }, (_, i) => disque([0, -0.1, i * 0.034], Zv, 0.1 + Math.min(kg, 20) * 0.004, 0.03))] } } : {}),
     ...(o.machine ? { charge: { ...CHARGES.pile, defaut: 30 }, mobile: { appui: [boite([0, -0.05, 0], [0.42, 0.07, 0.3], "coussin"), tube([0, -0.08, 0], [0, -0.08, 0.5], 0.03)] } } : {}),
@@ -394,7 +396,7 @@ export function planche(o: { mains: V; ep: number; dorsal?: boolean; pieds?: num
   const hanches = o.hanches ?? 0;
   const x = o.ecartPieds ?? 0.09;
   const jambe: Jambe = o.genoux ? { a: [x, 0.13, zEp - dz - 0.36], pointe: 60, genou: [0, -1, 0.3] } : { a: [x, yCh, zEp - dz], pointe: 70, orteils: 66, cap: 2, genou: [0, -1, 0.4] };
-  let s = debout({ r: [90 - a + hanches * 0.9, 0, 0], dos: [o.dos ?? 0, 0, 0], cou: [-12, 0, 0], ...jambes(jambe) });
+  let s = debout({ r: [90 - a + hanches * 0.9, 0, 0], dos: [o.dos ?? 0, 0, 0], cou: [-5, 0, 0], ...jambes(jambe) });
   s = caler(s, [0, EP[1], EP[2]], [0, yEp, zEp]);
   if (o.un) s.jd = { ...s.jd, a: add(s.jd.a!, [0, 0.14, 0]) };
   return { ...s, ...bras(s) };
@@ -402,7 +404,7 @@ export function planche(o: { mains: V; ep: number; dorsal?: boolean; pieds?: num
 export interface OPompe { w?: number; h?: number; pieds?: number; genoux?: boolean; poignees?: boolean; pike?: boolean; archer?: boolean; une?: boolean; assistee?: boolean; explosive?: boolean; lest?: boolean; prof?: number; caissons?: boolean; murale?: boolean; ballon?: boolean; plus?: boolean; elevation?: boolean; coude?: number; equilibre?: boolean; sangles?: boolean; piedsSangles?: boolean; tuck?: boolean; dive?: boolean; halt?: boolean; supination?: boolean }
 export const pompe = (o: OPompe = {}): Mouvement => {
   const h = o.murale ? 1.28 : o.h ?? (o.poignees || o.halt || o.caissons ? 0.14 : 0);
-  const w = o.w ?? 0.27;
+  const w = o.w ?? 0.32;
   const spec = (u0: number): Spec => {
     const u = o.explosive ? etapes([[0, 0], [0.45, 1], [0.7, 0], [0.86, 0], [1, 0]], u0) : o.plus ? 0 : u0;
     const vol = o.explosive ? Math.max(0, Math.sin(((u0 - 0.68) / 0.24) * Math.PI)) * (u0 > 0.68 && u0 < 0.92 ? 0.12 : 0) : 0;
@@ -455,7 +457,7 @@ export const pompe = (o: OPompe = {}): Mouvement => {
   if (o.equilibre) decor.push(boite([0, 1.1, -0.3], [1.5, 2.2, 0.05], "mur"));
   if (o.assistee) decor.push(boule([-0.62, 0.1, 0], 0.1, "accent"));
   return assembler(o.pike ? pike : spec, {
-    fixe: decor, vue: o.murale ? 80 : 62, haut: 9, erreurs: o.pike || o.equilibre ? ["amplitude", "cambre"] : ["bassin", "coudes", "amplitude", "nuque"],
+    fixe: decor, vue: o.murale ? 80 : 46, haut: 6, erreurs: o.pike || o.equilibre ? ["amplitude", "cambre"] : ["bassin", "coudes", "amplitude", "nuque"],
     ...(o.explosive ? { cycle: true, duree: 2.2 } : {}),
     ...(o.lest ? { charge: CHARGES.lest, mobile: { lest: (kg) => [disque([0, 0, 0], Y, 0.1 + 0.005 * Math.min(25, kg), 0.045)] }, suite: (p) => ({ o: { lest: pose(add(p.pts.thorax!, [0, 0.13, 0.08]), euler([12, 0, 0])) } }) } : {}),
     ...(o.halt ? { mobile: HALT, tenu: TENU2, charge: CHARGES.halteres } : {}),
@@ -642,7 +644,7 @@ export const elevation = (o: OElevation = {}): Mouvement => {
     if (o.une) return unBras({ ...s, ...b }, o.penche ? { a: [-0.42, 1.25, 0.12], pouce: Y, coude: [-1, -0.5, 0] } : o.cable ? { a: [-0.16, 1.02, 0.15], pouce: Zv, coude: [-1, 0, -0.3], poing: 0.3 } : surHanche(s));
     return { ...s, ...b };
   };
-  const er: Partial<Mouvement> = { vue: sens === "frontale" ? 55 : sens === "oiseau" ? 28 : 4, erreurs: ["elan", "epaules", "amplitude"] };
+  const er: Partial<Mouvement> = { vue: sens === "frontale" ? 55 : sens === "oiseau" ? 28 : 0, haut: 4, erreurs: ["elan", "epaules", "amplitude"] };
   if (o.cable) {
     if (sens === "oiseau" && o.croise) return assembler(spec, cables([{ p: [-0.95, 1.5, 0.32], dir: neg(X), main: "G" }, { p: [0.95, 1.5, 0.32], dir: X, main: "D" }], "poignees", { charge: { defaut: 10 } }), er);
     if (sens === "oiseau") return assembler(spec, cables([{ p: [-0.95, 0.13, 0.28], dir: neg(X), main: "G" }], "poignee", { charge: { defaut: 5 } }), er);
@@ -728,7 +730,7 @@ export const poulies = (sens: "milieu" | "haut-bas" | "bas-haut" | "presse" | "p
   const t = dos
     ? [{ p: [0.42, y, -0.75] as V, dir: neg(Zv), main: "G" as const }, { p: [-0.42, y, -0.75] as V, dir: neg(Zv), main: "D" as const }]
     : [{ p: [1.25, y, -0.2] as V, dir: X, main: "G" as const }, { p: [-1.25, y, -0.2] as V, dir: neg(X), main: "D" as const }];
-  return assembler(spec, cables(une ? t.slice(0, 1) : t, une ? "poignee" : "poignees", { charge: { defaut: 15 } }), { vue: dos ? 62 : 24, haut: 8, erreurs: ["elan", "epaules", "amplitude"] });
+  return assembler(spec, cables(une ? t.slice(0, 1) : t, une ? "poignee" : "poignees", { charge: { defaut: 15 } }), { vue: dos ? 50 : 24, haut: 5, erreurs: ["elan", "epaules", "amplitude"] });
 };
 export const pecDeck = (o: { inverse?: boolean; une?: boolean } = {}): Mouvement => {
   const spec = (u: number): Spec => {

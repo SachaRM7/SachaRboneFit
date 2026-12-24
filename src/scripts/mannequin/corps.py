@@ -1,7 +1,7 @@
 """Assemble le mannequin : maillage détaillé (hi.obj) et léger (lo.obj), poids, carte des muscles."""
 from relief import *
 from scipy.spatial import cKDTree
-TAILLE,OURLET=1.034,.712
+TAILLE,OURLET=1.016,.716
 z=np.load(S+"r0.npz"); g0=groupes(z["si"],z["sw"]); v0,f0=z["v"],z["f"]
 z1=np.load(S+"r1.npz"); g1=groupes(z1["si"],z1["sw"]); v1,f1=z1["v"],z1["f"]
 uv0,uf0=lire(0,"texcoords","texcoord_faces"); uv1,uf1=lire(1,"texcoords","texcoord_faces")
@@ -16,7 +16,7 @@ def lisser(x,f,tours,k=None,a=.6):
 N0=normales(v0,f0); h0=lisser(masse(v0,N0,g0),f0,6); p0=v0+N0*h0[:,None]
 # Cou : au-dessus de la pomme d'Adam, mâchoire et visage sont ramenés sur une colonne lisse.
 def colonne(p):
-    q=p.copy(); y=p[:,1]; c=np.array([0,-.012]); r=p[:,[0,2]]-c-np.c_[0*y,.10*np.clip(y-1.49,0,.1)]; m=np.hypot(r[:,0]/.056,r[:,1]/.060); t=sm(1.468,1.498,y)
+    q=p.copy(); y=p[:,1]; c=np.array([0,-.012]); r=p[:,[0,2]]-c-np.c_[0*y,.10*np.clip(y-1.49,0,.1)]; m=np.hypot(r[:,0]/.060,r[:,1]/.064); t=sm(1.468,1.498,y)
     e=np.where(m>1,1/np.maximum(m,1e-6),1); e=1+(e-1)*t; q[:,[0,2]]=p[:,[0,2]]-r+r*e[:,None]; return q
 kc=(p0[:,1]>1.462)&(np.hypot(p0[:,0],p0[:,2])<.17)&(np.abs(p0[:,0])<.105)&(g0[:,1]<.05)&(p0[:,1]>1.462+.6*np.maximum(np.abs(p0[:,0])-.062,0))
 p0=np.where((kc&(np.abs(p0[:,0])<.10))[:,None],colonne(p0),p0); p0=lisser(p0,f0,14,kc)
@@ -27,7 +27,7 @@ cs=lisser(p0,f0,70,k); r0,_,_=relief(p0,P0,g0); r0=lisser(np.maximum(r0,0),f0,2)
 d=((cs-p0)*P0).sum(1); bas=np.exp(-(p0[:,0]/.05)**2-((y-.875)/.05)**2)*(p0[:,2]>0)
 d=np.where(k,np.maximum(d,r0*(y<.80)*sm(.84,.76,y))*(1-bas)+d*bas,0); d=lisser(d,f0,8)
 d=np.maximum(d,r0*sm(.76,.73,y))
-ecart=.004+.0045*sm(.98,.90,y)+.003*sm(.80,.715,y)
+ecart=.003+.002*sm(.98,.90,y)+.003*sm(.80,.715,y)
 a=np.arctan2(p0[:,0],p0[:,2]); ecart=ecart+.0012*np.sin(a*5+y*46)*sm(.98,.9,y)*sm(.715,.8,y)
 c0=p0+P0*(d+ecart)[:,None]; C0=normales(c0,f0)
 def habiller(p,c,y,br):
@@ -36,7 +36,7 @@ def habiller(p,c,y,br):
 # Tête : un ovale lisse remplace le visage. Le cou est conservé et rentre dedans.
 def oeuf(q):
     e=lambda c,r:(lambda k0,k1:k0*(k0-1)/np.maximum(k1,1e-9))(np.linalg.norm((q-c)/r,axis=1),np.linalg.norm((q-c)/np.array(r)**2,axis=1))
-    a,b=e(np.array([0,1.672,-.002]),[.0705,.082,.091]),e(np.array([0,1.636,.021]),[.0605,.089,.071]); k=.045; h=np.maximum(k-abs(a-b),0)/k
+    a,b=e(np.array([0,1.672,-.002]),[.0700,.084,.080]),e(np.array([0,1.634,.018]),[.0590,.092,.064]); k=.045; h=np.maximum(k-abs(a-b),0)/k
     return np.minimum(a,b)-h*h*k/4
 CT=np.array([0,1.655,.008])
 def ovale(nu,nv):
@@ -54,7 +54,7 @@ V=np.c_[v0,p0,c0,P0,C0]
 vh,fh,Vh,gh,yh=diviser(p0,f0,V,g0,y[:,None]); 
 nh=Vh[:,9:12]/np.linalg.norm(Vh[:,9:12],axis=1,keepdims=True); base=vh
 h,D,_=relief(base,nh,gh); h=lisser(h+orteils(base),fh,3)
-yy=base[:,1]; bande=.0012*sm(1.0,1.0025,yy)-.0012*np.exp(-((yy-1.001)/.0016)**2)-.0012*np.exp(-((yy-.7225)/.0016)**2)
+yy=base[:,1]; bande=.0012*sm(.982,.9845,yy)-.0012*np.exp(-((yy-.983)/.0016)**2)-.0012*np.exp(-((yy-.7225)/.0016)**2)
 nc=Vh[:,12:15]/np.linalg.norm(Vh[:,12:15],axis=1,keepdims=True)
 hi,sh=habiller(base+nh*h[:,None],Vh[:,6:9]+nc*bande[:,None],yy,gh[:,1])
 # 4. version légère : chaque sommet retrouvé sur la version détaillée d'origine

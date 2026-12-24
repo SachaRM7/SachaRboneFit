@@ -144,10 +144,10 @@ export const PORTS = {
   nuque: { bras: () => deux({ ep: [70, 95, 0], pli: 138, poing: 0.2 }), m: {}, point: [0, 1.3, 0], penche: 30 },
   barreDos: {
     bras: (s) => surBarre(s, NUQUE, 0.37, { coude: [0.35, -1, -0.45] }),
-    m: { mobile: { barre }, charge: CHARGES.barre }, o: (s) => ({ barre: barreEn(s, NUQUE) }), point: [0, 1.46, -0.1], penche: 40,
+    m: { mobile: { barre }, charge: CHARGES.barre }, o: (s) => ({ barre: barreEn(s, NUQUE) }), point: [0, 1.46, -0.1], penche: 36,
   },
   barreFront: {
-    bras: (s) => surBarre(s, [0, 1.462, 0.09], 0.24, { coude: [0.25, -0.1, 1], poing: 0.55 }),
+    bras: (s) => surBarre(s, [0, 1.462, 0.09], 0.27, { coude: [0.35, -1, 0.35], poing: 0.8 }),
     m: { mobile: { barre }, charge: CHARGES.barre }, o: (s) => ({ barre: barreEn(s, [0, 1.462, 0.09]) }), point: [0, 1.44, 0.07], penche: 20,
   },
   zercher: {

@@ -24,14 +24,15 @@ export const squat = (port: NomPort, o: OSquat = {}): Mouvement => {
     const mollet = o.mollets ? etapes([[0, 0], [0.5, 0], [0.72, 0], [1, 1]], u0) : 0;
     const u = o.saut ? etapes([[0, 0], [0.4, 1], [0.58, 0], [0.88, 0], [1, 0.12]], u0) : o.mollets ? etapes([[0, 0], [0.42, 1], [0.75, 0], [1, 0]], u0) : u0;
     const lean = (o.penche ?? p.penche) * Math.sin((u * Math.PI) / 2);
+    // La hanche part d'abord : le genou se plie alors régulièrement jusqu'en bas.
     const s = debout({
-      bassin: [0, lerp(hauteur(o.ecart ?? 0.16), o.prof ?? 0.5, u) + cale + saut + mollet * 0.075, 0], r: [lean, 0, 0], dos: [u * 5, 0, 0], cou: [-lean * 0.45, 0, 0],
+      bassin: [0, lerp(hauteur(o.ecart ?? 0.16), o.prof ?? 0.5, u ** 1.4) + cale + saut + mollet * 0.075, 0], r: [lean, 0, 0], dos: [u * -7, 0, 0], cou: [lean * 0.05, 0, 0],
       ...(saut > 0.02 || mollet > 0.01
         ? jambes({ ...surPointe(o.ecart ?? 0.16, 0, saut ? Math.min(42, saut * 240) : mollet * 34, o.cap ?? 20, saut) })
         : pieds(o.ecart ?? 0.16, 0, o.cap ?? 20, 0, cale ? { pointe: 14, a: [o.ecart ?? 0.16, CHEVILLE + cale, 0] } : {})),
     });
     return equilibrer(s, p.point, lerp(p.point[2] * 0.6, 0.05, u) + (o.z ?? 0) * u);
-  }, { erreurs: E_SQUAT, vue: port === "barreFront" ? 4 : -72, haut: 8, ...(o.saut ? { cycle: true, duree: 1.9 } : {}) });
+  }, { erreurs: E_SQUAT, vue: port === "barreFront" ? 0 : -78, haut: 4, ...(o.saut ? { cycle: true, duree: 1.9 } : {}) });
   const fixe: Piece[] = [];
   if (o.boite) fixe.push(...caisson([0, o.boite, -0.36], [0.5, o.boite, 0.4]));
   if (cale) fixe.push(boite([0, cale / 2, -0.03], [0.62, cale, 0.09], "bois"));
@@ -88,7 +89,7 @@ export const presse = (o: { mollets?: boolean; horizontale?: boolean; une?: bool
   const h = o.horizontale;
   // 45° : assis au sol, on pousse un chariot vers le haut. Horizontale : le siège recule.
   const pousse: V = h ? [0, 0.05, 1] : norm([0, 0.72, 0.69]);
-  const incl = h ? -28 : -50;
+  const incl = h ? -28 : -40;
   const pied = h ? -8 : -46;
   const fin = o.mollets ? 0.835 : 0.83, debut = o.mollets ? 0.835 : 0.47;
   const bassin: V = h ? [0, 0.52, -0.15] : [0, 0.32, -0.3];
@@ -103,7 +104,7 @@ export const presse = (o: { mollets?: boolean; horizontale?: boolean; une?: bool
   };
   const nPlaque = qRot(euler([pied, 0, 0]), Y);
   return assembler(spec, {
-    premier: o.mollets ? "concentrique" : "excentrique", vue: h ? -48 : -58, charge: h ? CHARGES.pile : { ...CHARGES.disques, defaut: 120, max: 500, pas: 10 }, erreurs: o.mollets ? ["amplitude"] : ["genoux", "amplitude"],
+    premier: o.mollets ? "concentrique" : "excentrique", vue: h ? -48 : -48, haut: h ? 12 : 16, charge: h ? CHARGES.pile : { ...CHARGES.disques, defaut: 120, max: 500, pas: 10 }, erreurs: o.mollets ? ["amplitude"] : ["genoux", "amplitude"],
     fixe: [
       boite(add(bassin, qRot(euler([incl, 0, 0]), [0, 0.28, -0.16])), [0.44, 0.78, 0.08], "coussin", euler([incl, 0, 0])),
       boite(add(bassin, [0, -0.145, 0.06]), [0.44, 0.07, 0.36], "coussin"),
@@ -232,7 +233,7 @@ export const souleve = (o: { type?: "barre" | "hexa" | "sumo" | "halteres" | "kb
     return { ...s, ...deux({ a: [main, y, zBarre], pouce, coude: [0.3, 0, -1] }) };
   };
   return assembler(spec, {
-    vue: t === "barre" || t === "sumo" ? 204 : 56, haut: 8, erreurs: ["dos-rond", "genoux", "cambre"],
+    vue: t === "barre" || t === "sumo" ? 207 : 56, haut: 4, erreurs: ["dos-rond", "genoux", "cambre"],
     ...(t === "hexa" ? { mobile: { barre: barreHexa }, tenu: {}, charge: CHARGES.hexa, suite: (p) => ({ o: { barre: pose(mul(add(p.pts.priseG!, p.pts.priseD!), 0.5)) } }) }
       : t === "halteres" ? { mobile: HALT, tenu: TENU2, charge: CHARGES.halteres }
       : t === "kb" ? { mobile: { kb: kettlebell }, tenu: { kb: "KGD" as const }, charge: CHARGES.kettlebell }
@@ -249,7 +250,7 @@ export const balancier = (): Mouvement => assembler((u) => {
   const m = milieuEpaules(s);
   return { ...s, ...deux({ a: [0.045, m[1] - Math.cos(a) * 0.605, m[2] + Math.sin(a) * 0.605], pouce: neg(X), coude: [1, -0.3, -0.4] }) };
 }, {
-  cycle: true, duree: 1.8, vue: -82, haut: 5, mobile: { kb: kettlebell }, tenu: { kb: "GD" }, charge: { ...CHARGES.kettlebell, defaut: 20 }, erreurs: ["dos-rond", "epaules", "cambre"],
+  cycle: true, duree: 1.8, vue: -70, haut: 3, mobile: { kb: kettlebell }, tenu: { kb: "GD" }, charge: { ...CHARGES.kettlebell, defaut: 20 }, erreurs: ["dos-rond", "epaules", "cambre"],
 });
 export const jefferson = (port: "corps" | "barre" | "halteres" | "kettlebells"): Mouvement => {
   const spec = (u: number): Spec => {
@@ -341,14 +342,14 @@ const bati = (z = -0.15): Piece[] => [tube([0, 0.03, z - 0.45], [0, 0.03, 0.4], 
 /** Assis, mains aux poignées de chaque côté du siège. */
 export const assisMachine = (h: number, r = -14): Spec => {
   const s = debout({ bassin: [0, h + 0.115, 0], r: [r, 0, 0], dos: [4, 0, 0] });
-  return { ...s, ...deux({ a: [0.25, h + 0.02, 0.05], pouce: Zv, coude: [0.5, 0, -1] }) };
+  return { ...s, ...deux({ a: [0.29, h + 0.02, 0.02], pouce: Zv, coude: [0.5, 0, -1] }) };
 };
 export const siegeMachine = (h: number, r = -14): Piece[] => {
   const q = euler([r, 0, 0]);
   return [
     boite([0, h - 0.035, 0.1], [0.42, 0.07, 0.46], "coussin"), boite(add([0, h + 0.115, 0], qRot(q, [0, 0.33, -0.165])), [0.38, 0.72, 0.07], "coussin", q),
     tube([0, h - 0.06, 0.05], [0, 0.03, -0.05], 0.045), tube([0, h - 0.06, -0.05], add([0, h + 0.115, 0], qRot(q, [0, 0.3, -0.22])), 0.03),
-    ...[-1, 1].map((k) => tube([k * 0.25, h - 0.05, 0.05], [k * 0.25, h + 0.09, 0.05], 0.016, "acier")), ...bati(),
+    ...[-1, 1].map((k) => tube([k * 0.29, h - 0.05, 0.02], [k * 0.29, h + 0.09, 0.02], 0.016, "acier")), ...bati(),
   ];
 };
 /** Bras de levier : un pivot, un boudin, une charge. */
@@ -359,9 +360,9 @@ export const extensionJambes = (): Mouvement => {
     const s = assisMachine(h);
     const a = lerp(-12, 84, u) * RAD;
     const g: V = [0.12, h + 0.095, gz - 0.02];
-    return { ...s, ...jambes({ a: add(g, [0, -Math.cos(a) * 0.41, Math.sin(a) * 0.41]), pointe: lerp(12, -84, u) + 10, cap: 0, genou: [0, 1, 0.6] }) };
+    return { ...s, ...jambes({ a: add(g, [0, -Math.cos(a) * 0.41, Math.sin(a) * 0.41]), pointe: lerp(12, -84, u) + 30, cap: 0, genou: [0, 1, 0.6] }) };
   }, {
-    fixe: [...siegeMachine(h), ...colonne([-0.62, 0, 0.18])], mobile: { levier: levierMachine }, charge: CHARGES.pile, vue: 72, haut: 7, erreurs: ["elan", "amplitude"],
+    fixe: [...siegeMachine(h), ...colonne([-0.62, 0, 0.18])], mobile: { levier: levierMachine }, charge: CHARGES.pile, vue: 78, haut: 4, erreurs: ["elan", "amplitude"],
     suite: (_p, u) => ({ o: { levier: pose([0, h + 0.09, gz], qAxe(X, -lerp(-2, 97, u) * RAD)) } }),
   });
 };

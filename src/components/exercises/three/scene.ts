@@ -64,7 +64,7 @@ export async function creerLecteur(
   rendu.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   regler(rendu);
   const scene = new THREE.Scene();
-  eclairer(scene, true);
+  eclairer(scene, rendu);
   scene.add(sol());
   const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 40);
   const controles = new OrbitControls(camera, rendu.domElement);
@@ -184,6 +184,7 @@ export async function creerLecteur(
       presence.disconnect();
       controles.dispose();
       acteur.liberer();
+      scene.environment?.dispose();
       rendu.dispose();
       rendu.forceContextLoss();
       rendu.domElement.remove();

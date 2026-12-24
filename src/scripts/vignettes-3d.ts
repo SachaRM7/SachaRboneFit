@@ -31,7 +31,7 @@ window.preparer = async (fichiers) => {
 window.vignette = (id, cibles, aides) => {
   const m = creerMouvement(id), scene = new THREE.Scene();
   scene.background = new THREE.Color(FOND);
-  eclairer(scene, true);
+  eclairer(scene, rendu);
   scene.add(sol());
   const a = new Acteur(modele, m, cibles, aides, m.charge?.defaut ?? 0);
   scene.add(a.groupe);

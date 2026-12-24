@@ -36,7 +36,11 @@ def masse(v,N,g):
     b("T",92,1.125,30,.05,-.014); b("T",60,1.10,30,.05,-.004); b("F",0,1.10,.08,.07,-.007)
     b("A",85,.05,60,.07,.013); b("A",-15,.20,50,.07,.006); b("A",190,.17,60,.08,.009); b("A",60,.36,90,.06,.005); b("A",-70,.36,60,.06,.004)
     b("L",50,.66,60,.13,.008); b("L",-30,.57,30,.05,.004); b("L",190,.38,60,.07,.009); b("L",190,.68,60,.10,.006)
-    return h*.6
+    # Silhouette de la vidéo : hanches étroites, jambes fines, épaules moins larges.
+    y=v[:,1]; bras=np.clip(g[:,1],0,1); cote=np.abs(N[:,0])
+    fin=np.interp(y,[.05,.12,.30,.48,.60,.72,.88,.98,1.10,1.30,1.42],[0,.002,.0055,.003,.006,.008,.006,.005,.003,.002,0])
+    hanche=.013*np.exp(-((y-.90)/.10)**2)*cote+.006*np.exp(-((y-1.08)/.08)**2)*cote
+    return h*.6-(fin+hanche)*(1-bras)-.0045*bras*np.exp(-((np.abs(v[:,0])-.27)/.10)**2)
 def orteils(v):
     """Le modèle a des pieds lisses : on sépare les orteils et on marque tendons et ongles."""
     x,y,z=np.abs(v[:,0]),v[:,1],v[:,2]; h=np.zeros(len(v)); k=(y<.09)&(z>.02)
@@ -61,6 +65,6 @@ def relief(v,N,g,gain=1.0):
             e=np.c_[(q[k,0]+t)*(Rm if c not in "FB" else 1),q[k,1]]; pe=P*[Rm if c not in "FB" else 1,1]
             d[k]=np.maximum(d[k],sdf(e,pe))
         w=max(d.max()*.8,.004); x=np.clip(d/w,0,1)
-        h=np.maximum(h,ok*H*FORCE[c]*(.8 if z=="core" else 1)*(1-(1-x)**2.3)*(d>0)); D[i]=np.where(ok>.3,np.minimum(d,(ok-.3)*.03),-1)
+        h=np.maximum(h,ok*H*FORCE[c]*(.55 if z=="core" else 1)*(1-(1-x)**2.3)*(d>0)); D[i]=np.where(ok>.3,np.minimum(d,(ok-.3)*.03),-1)
         creux=np.maximum(creux,ok*np.exp(-(d/.0035)**2))
     return gain*(h-.0010*creux*(h<.003)),D,creux

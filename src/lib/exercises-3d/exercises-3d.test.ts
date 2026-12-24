@@ -50,8 +50,8 @@ describe("couverture", () => {
     const dossier = path.join(process.cwd(), "public/models/exercises-3d");
     const data = lirePng(readFileSync(path.join(dossier, "muscles.png")));
     const pixels = ZONES.map(() => 0);
-    // Même lecture que `matiereCorps` : numéro × 14 dans le rouge, plein au-delà de 0,55 dans le vert.
-    for (let i = 0; i < data.length; i += 3) if (data[i + 1]! > 140 && data[i]!) pixels[Math.round(data[i]! / 14) - 1]!++;
+    // Même lecture que `matiereCorps` : numéro × 14 dans le rouge ; dans le vert, le muscle est plein au-delà de 198.
+    for (let i = 0; i < data.length; i += 3) if (data[i + 1]! > 198 && data[i]!) pixels[Math.round(data[i]! / 14) - 1]!++;
     expect(ZONES.filter((_, z) => pixels[z]! < 1000)).toEqual([]);
     const d = readFileSync(path.join(dossier, "mannequin.bin"));
     expect(d.readUInt32LE(12)).toBe(OS.length);
