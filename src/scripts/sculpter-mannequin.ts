@@ -1,9 +1,12 @@
 /**
- * Sculpte le mannequin 3D : npx tsx src/scripts/sculpter-mannequin.ts
+ * Sculpte le mannequin 3D : npx tsx src/scripts/sculpter-mannequin.ts <body.glb>
  *
- * Modèle original, sans source tierce. Le corps est une surface implicite faite de
- * muscles (ellipsoïdes et capsules fondus entre eux) ; on la maille, on la simplifie,
- * puis on calcule les poids d'articulation et la zone de chaque muscle.
+ * Les muscles et les os viennent de BodyParts3D (voir ATTRIBUTION.txt). Le script les
+ * lève en pose de repos, les étoffe, tend une peau par-dessus (`peau.ts`), puis modèle
+ * ce que la source n'a pas : abdominaux, tête lisse, mains, chaussures. Il calcule
+ * enfin les poids d'articulation et la zone de chaque muscle.
+ *
+ * Source : git show 46d8c15:public/models/exercises-3d/body.glb > body.glb
  */
 import fs from "node:fs/promises";
 import { MeshoptSimplifier } from "meshoptimizer";
@@ -12,6 +15,7 @@ import {
   add, clamp, cross, dot, len, lerp, lerpV, lisse, mul, norm, sub, type V,
 } from "../lib/exercises-3d/maths";
 import { ZONES, type Zone } from "../lib/exercises-3d/zones";
+import { envelopper, lirePieces, type Champ, type Triangle } from "./peau";
 
 type Groupe = "tronc" | "bras" | "jambe";
 interface Prim {
@@ -19,6 +23,7 @@ interface Prim {
   k: number;
   g: Groupe;
   z?: Zone;
+  creux?: boolean;
   /** Boîte englobante sphérique, pour ne pas tout évaluer partout. */
   c: V;
   r: number;
@@ -45,6 +50,10 @@ function C(g: Groupe, a: V, b: V, ra: number, rb: number, k: number, z?: Zone) {
     c: lerpV(a, b, 0.5), r: len(sub(b, a)) / 2 + Math.max(ra, rb),
   });
 }
+/** Retire de la matière en douceur. */
+function creuser(c: V, r: V, k: number) {
+  prims.push({ f: ell(c, r), k, g: "tronc", c, r: Math.max(...r) + k, creux: true });
+}
 /** Axes d'un ellipsoïde dont le grand axe (Y) suit `dir`. */
 const selon = (dir: V, avant: V): [V, V, V] => {
   const y = norm(dir);
@@ -59,65 +68,167 @@ const Z: V = [0, 0, 1];
 const sur = (a: V, b: V, t: number, av = 0, ex = 0): V =>
   add(add(lerpV(a, b, t), mul(Z, av)), mul(dehors, ex));
 
-// Tronc
-E("tronc", [0, 1.29, -0.005], [0.16, 0.2, 0.105], 0.03);
-E("tronc", [0, 1.1, 0.002], [0.12, 0.17, 0.083], 0.05, "core");
-E("tronc", [0, 0.955, -0.002], [0.15, 0.115, 0.095], 0.05);
-C("tronc", [0, 1.45, -0.02], [0, 1.58, 0], 0.068, 0.06, 0.035, "cou");
-C("tronc", [0.02, 1.53, -0.022], [0.165, 1.458, -0.018], 0.042, 0.033, 0.04, "haut_dos");
-E("tronc", [0.075, 1.36, -0.072], [0.075, 0.095, 0.036], 0.03, "haut_dos");
-E("tronc", [0.076, 1.352, 0.066], [0.09, 0.07, 0.03], 0.028, "pectoraux", selon([-0.12, 1, 0.1], Z));
-E("tronc", [0.07, 1.318, 0.075], [0.07, 0.036, 0.024], 0.022, "pectoraux");
-E("tronc", [0.135, 1.385, 0.042], [0.06, 0.042, 0.034], 0.03, "pectoraux", selon([-0.3, 1, 0], Z));
-E("tronc", [0.126, 1.25, -0.038], [0.05, 0.15, 0.068], 0.03, "dorsaux", selon([0.22, 1, 0], Z));
-E("tronc", [0.108, 1.14, 0.035], [0.03, 0.09, 0.05], 0.03, "core");
-C("tronc", [0.034, 1.0, -0.072], [0.038, 1.24, -0.082], 0.031, 0.024, 0.02, "lombaires");
-for (const [y, r] of [[1.215, 0.03], [1.15, 0.032], [1.085, 0.033], [1.01, 0.04]] as const)
-  E("tronc", [0.032, y, 0.074 - (1.21 - y) * 0.03], [0.034, r, 0.018], 0.01, "core");
-// Tête lisse de mannequin
-E("tronc", [0, 1.692, -0.008], [0.072, 0.088, 0.089], 0.03);
-E("tronc", [0, 1.628, 0.02], [0.052, 0.058, 0.06], 0.045);
-E("tronc", [0, 1.665, 0.074], [0.012, 0.026, 0.016], 0.02);
+// --- Anatomie --------------------------------------------------------------------
+/** Interpolation linéaire par morceaux sur une table [entrée, sortie]. */
+const table = (t: [number, number][]) => (x: number) => {
+  let i = 0;
+  while (i < t.length - 2 && x > t[i + 1]![0]) i++;
+  const [x0, y0] = t[i]!, [x1, y1] = t[i + 1]!;
+  return y0 + ((x - x0) / (x1 - x0)) * (y1 - y0);
+};
+/** Repères du modèle source (debout, bras le long du corps). */
+const SRC = { ep: [0.175, 1.393, -0.005] as V, co: [0.222, 1.113, 0.005] as V, po: [0.26, 0.888, 0.015] as V };
+const hauteurY = table([[0, 0], [0.063, 0.085], [0.443, 0.5], [0.903, 0.94], [1.393, 1.432], [1.5, 1.549], [1.72, 1.782]]);
+const largeur = table([[0.8, 1.04], [0.95, 1.05], [1.08, 0.98], [1.2, 1.07], [1.32, 1.15], [1.42, 1.13], [1.5, 1.1], [1.56, 1.09], [1.75, 1.06]]);
+const profondeur = table([[0.8, 1.02], [0.95, 1.0], [1.08, 0.86], [1.2, 0.9], [1.32, 0.93], [1.4, 1.02], [1.44, 1.08], [1.5, 1.06], [1.56, 1.0], [1.75, 1.03]]);
+const ecartJambe = table([[0, 0.025], [0.063, 0.025], [0.443, 0.018], [0.8, 0.012], [0.95, 0.006], [1.1, 0]]);
+const axeJambe = table([[0, 0.075], [0.063, 0.075], [0.443, 0.082], [0.903, 0.085]]);
+const versTronc = (p: V): V => {
+  const z = p[2] + 0.012;
+  // Ventre rentré : la source a une posture relâchée.
+  const ventre = z > 0 ? 1 - 0.2 * lisse(0.86, 1.0, p[1]) * lisse(1.24, 1.1, p[1]) : 1;
+  return [p[0] * largeur(p[1]) + (p[0] > 0.02 ? ecartJambe(p[1]) * lisse(0.95, 0.85, p[1]) : 0), hauteurY(p[1]), z * profondeur(p[1]) * ventre];
+};
+const versJambe = (p: V): V => {
+  const y = Math.min(p[1], 0.95), gros = 1.1 * lisse(-0.4, 0.2, p[1]) + 0.0;
+  const ax = axeJambe(y), t = versTronc(p);
+  const k = lisse(1.0, 0.86, p[1]);
+  const j: V = [ax + ecartJambe(p[1]) + (p[0] - ax) * gros, hauteurY(p[1]), (p[2] + 0.008) * gros + 0.002];
+  return lerpV(t, j, k);
+};
+/** Lève le bras de la source jusqu'à la pose de repos (45°), en l'étoffant. */
+const versBras = (p: V): V => {
+  const axe = norm(sub(SRC.po, SRC.ep)), l1 = dot(sub(SRC.co, SRC.ep), axe), l2 = dot(sub(SRC.po, SRC.ep), axe);
+  const u = dot(sub(p, SRC.ep), axe);
+  // Ligne d'os de la source, puis même avancement sur le bras cible.
+  const os = u < l1 ? add(SRC.ep, mul(sub(SRC.co, SRC.ep), u / l1)) : add(SRC.co, mul(sub(SRC.po, SRC.co), (u - l1) / (l2 - l1)));
+  const v = u < l1 ? (u / l1) * 0.29 : 0.29 + ((u - l1) / (l2 - l1)) * 0.26;
+  const x1 = norm(cross(axe, Z)), z1 = cross(x1, axe), x2 = norm(cross(d, Z)), z2 = cross(x2, d);
+  const ecart = sub(p, os), gros = GALBE_BRAS(v);
+  return add(add(S, mul(d, v)), add(mul(x2, dot(ecart, x1) * gros), mul(z2, dot(ecart, z1) * gros)));
+};
+const GALBE_BRAS = table([[-0.1, 1.12], [0.05, 1.18], [0.18, 1.26], [0.29, 1.12], [0.38, 1.2], [0.5, 1.12], [0.56, 1.08]]);
+/** Le grand pectoral, le dorsal et les ronds s'accrochent à l'humérus : leur bout suit le bras. */
+const suitLeBras = (p: V) => {
+  const ax = SRC.ep[0] + ((SRC.ep[1] - p[1]) / 0.28) * 0.047;
+  return lisse(0.075, 0.012, Math.hypot(p[0] - ax, p[2] - SRC.ep[2])) * lisse(1.12, 1.2, p[1]) * lisse(1.47, 1.42, p[1]);
+};
+const EPAISSEUR: Record<string, number> = { pecs: 0.0085, deltoids: 0.0075, biceps: 0.0075, triceps: 0.0075, quads: 0.0085, hamstrings: 0.007, calves: 0.0075, glutes: 0.007, tendons: 0.003, bones: 0.0035, other: 0.005 };
+const MUSCLE: Record<string, Zone> = { pecs: "pectoraux", biceps: "biceps", triceps: "triceps", quads: "quadriceps", hamstrings: "ischios", calves: "mollets", glutes: "fessiers" };
+const champs: Partial<Record<Groupe, Champ>> = {};
+async function construire(source: string) {
+  const lots: Record<Groupe, Triangle[]> = { tronc: [], bras: [], jambe: [] };
+  for (const c of await lirePieces(source)) {
+    const [cx, cy, cz] = c.centre;
+    if (c.max[0] < -0.03) continue;
+    // Plancher pelvien : inutile sous un short, et il pend entre les jambes.
+    if (c.groupe === "other" && cy < 0.93 && c.max[0] < 0.075 && c.min[1] > 0.7) continue;
+    const bras = c.groupe === "deltoids" || c.groupe === "biceps" || c.groupe === "triceps" || (c.min[0] > 0.12 && (cx > 0.175 || c.max[0] > 0.2) && cy > 0.6 && cy < 1.36);
+    const jambe = !bras && (["quads", "hamstrings", "calves", "glutes"].includes(c.groupe) || cy < 0.78 || (cy < 0.9 && c.min[1] < 0.6));
+    const g: Groupe = bras ? "bras" : jambe ? "jambe" : "tronc";
+    let z: Zone | null = MUSCLE[c.groupe] ?? null;
+    if (c.groupe === "deltoids") z = cz < -0.028 ? "deltoide_posterieur" : "epaules";
+    else if (!z && g === "bras" && cy < 1.1) z = "avant_bras";
+    else if (!z && g === "jambe" && c.groupe === "other") z = cy > 0.52 ? "adducteurs" : cz > -0.005 && cx > 0.085 ? "tibial" : null;
+    for (const t of c.tris) {
+      const my = (t[0][1] + t[1][1] + t[2][1]) / 3;
+      // Le crâne et la mâchoire sont remodelés : orbites et dents ne servent à rien sous une peau.
+      if (g === "tronc" && (my > 1.545 || (my > 1.45 && Math.max(t[0][2], t[1][2], t[2][2]) > 0.018))) continue;
+      // Mains et pieds sont modelés à part ; la source les a trop simplifiés.
+      if ((g === "bras" && my < 0.9) || (g === "jambe" && my < 0.05)) continue;
+      const v = t.map((p) => (g === "bras" ? versBras(p) : g === "jambe" ? versJambe(p) : lerpV(versTronc(p), versBras(p), suitLeBras(p)))) as [V, V, V];
+      lots[g].push({ a: v[0], b: v[1], c: v[2], e: EPAISSEUR[c.groupe]!, z: z ? ZONES.indexOf(z) + 1 : 0 });
+    }
+  }
+  const dans = (c: V, r: V) => (p: V) => ((p[0] - c[0]) / r[0]) ** 2 + ((p[1] - c[1]) / r[1]) ** 2 + ((p[2] - c[2]) / r[2]) ** 2 < 1;
+  const noyaux = [dans([0, 1.28, 0], [0.13, 0.19, 0.085]), dans([0, 1.1, 0], [0.105, 0.16, 0.062]), dans([0, 0.96, -0.005], [0.12, 0.1, 0.07]), dans([0, 1.52, -0.008], [0.042, 0.12, 0.042])];
+  champs.tronc = envelopper(lots.tronc, { pas: 0.004, pont: 0.02, lissage: 2.0, noyau: (p) => noyaux.some((f) => f(p)) });
+  champs.bras = envelopper(lots.bras, { pas: 0.0035, pont: 0.012, lissage: 1.6 });
+  champs.jambe = envelopper(lots.jambe, { pas: 0.004, pont: 0.016, lissage: 1.7 });
+}
 
-// Bras
-E("bras", add(S, [0.012, 0.004, 0]), [0.062, 0.084, 0.064], 0.024, "epaules",
-  selon([0.45, -1, 0], Z));
-E("bras", add(S, [0.004, -0.006, -0.032]), [0.04, 0.062, 0.036], 0.018, "deltoide_posterieur",
-  selon([0.45, -1, 0], Z));
-C("bras", S, L, 0.04, 0.034, 0.02);
-E("bras", sur(S, L, 0.58, 0.02), [0.039, 0.095, 0.036], 0.012, "biceps", selon(d, Z));
-E("bras", sur(S, L, 0.5, -0.02, 0.006), [0.044, 0.108, 0.038], 0.012, "triceps", selon(d, Z));
-C("bras", L, W, 0.034, 0.023, 0.02, "avant_bras");
-E("bras", sur(L, W, 0.27, 0.01, 0.008), [0.041, 0.09, 0.039], 0.018, "avant_bras", selon(d, Z));
-// Main
-E("bras", sur(W, add(W, d), 0.05), [0.017, 0.056, 0.04], 0.014, undefined, selon(d, Z));
-for (const [z, l, r] of [[0.029, 0.17, 0.0094], [0.01, 0.18, 0.0098], [-0.009, 0.173, 0.0094], [-0.027, 0.152, 0.0084]] as const)
-  C("bras", sur(W, add(W, d), 0.075, z * 0.92), sur(W, add(W, d), l, z), r + 0.0015, r - 0.001, 0.004);
-C("bras", sur(W, add(W, d), 0.025, 0.026), sur(W, add(W, d), 0.066, 0.056, -0.008), 0.0155, 0.012, 0.01);
-C("bras", sur(W, add(W, d), 0.066, 0.056, -0.008), sur(W, add(W, d), 0.1, 0.062, -0.014), 0.012, 0.0095, 0.004);
+// --- Modelé ----------------------------------------------------------------------
+/** Profondeur de la peau du tronc devant (ou derrière) un point. */
+const peauZ = (x: number, y: number, sens = 1) => {
+  let z = 0.3 * sens;
+  for (let k = 0; k < 400 && groupe([x, y, z], "tronc", 0.3) > 0.0004; k++) z -= sens * Math.max(0.0004, groupe([x, y, z], "tronc", 0.3) * 0.6);
+  return z;
+};
+/** Pose un relief sur la peau existante : `sort` = part du rayon qui dépasse. */
+const relief = (x: number, y: number, r: V, k: number, sort: number, z?: Zone, axes?: [V, V, V], sens = 1) =>
+  E("tronc", [x, y, peauZ(x, y, sens) - sens * r[2] * (1 - sort)], r, k, z, axes);
+function modeler() {
+  // Masse sous les reliefs : cage, dorsaux, trapèzes.
+  E("tronc", [0, 1.29, 0.004], [0.15, 0.17, 0.103], 0.03);
+  E("tronc", [0.118, 1.285, -0.032], [0.052, 0.14, 0.07], 0.035, "dorsaux", selon([0.24, 1, 0], Z));
+  C("tronc", [0.03, 1.54, -0.026], [0.168, 1.462, -0.016], 0.034, 0.03, 0.04, "haut_dos");
+  E("tronc", [0.095, 1.14, 0.01], [0.042, 0.1, 0.07], 0.035, "core");
+  // Pectoraux : le haut se fond sous la clavicule, seul le bord inférieur marque.
+  E("tronc", [0.068, 1.408, 0.04], [0.088, 0.046, 0.046], 0.045, "pectoraux", selon([-0.2, 1, 0], Z));
+  relief(0.082, 1.35, [0.088, 0.07, 0.026], 0.045, 0.02, "pectoraux", selon([-0.22, 1, 0], Z));
+  relief(0.076, 1.314, [0.068, 0.026, 0.02], 0.022, 0.08, "pectoraux", selon([-0.14, 1, 0], Z));
+  E("tronc", [0.145, 1.388, 0.04], [0.066, 0.046, 0.034], 0.04, "pectoraux", selon([-0.35, 1, 0], Z));
+  C("tronc", [0, 1.47, -0.018], [0, 1.62, 0.002], 0.054, 0.049, 0.03, "cou");
+  // Creux au-dessus de la clavicule, comblé ; la clavicule affleure.
+  E("tronc", [0.1, 1.452, 0.012], [0.075, 0.026, 0.034], 0.03);
+  C("tronc", [0.02, 1.449, 0.047], [0.088, 1.457, 0.044], 0.006, 0.006, 0.016);
+  C("tronc", [0.088, 1.457, 0.044], [0.168, 1.468, 0.006], 0.006, 0.009, 0.018);
+  // Grands droits, par paires, de plus en plus longs vers le bas.
+  for (const [y, h] of [[1.224, 0.028], [1.168, 0.029], [1.11, 0.03], [1.045, 0.038]] as const) relief(0.031, y, [0.031, h, 0.02], 0.014, 0.3, "core");
+  // Obliques : les côtes de la source suffisent à suggérer les dentelés.
+  relief(0.094, 1.1, [0.03, 0.065, 0.03], 0.03, 0.14, "core", selon([0.25, 1, 0], Z));
+  E("tronc", [0.11, 1.225, 0.045], [0.04, 0.07, 0.045], 0.03, "core");
+  // Érecteurs et omoplate.
+  relief(0.032, 1.1, [0.024, 0.13, 0.026], 0.02, 0.26, "lombaires", undefined, -1);
+  relief(0.084, 1.372, [0.052, 0.058, 0.03], 0.03, 0.2, "haut_dos", undefined, -1);
+  // Tête de mannequin : lisse, sans yeux ni bouche, mais avec des plans justes.
+  E("tronc", [0, 1.71, -0.012], [0.0745, 0.084, 0.092], 0.03);
+  E("tronc", [0, 1.725, 0.028], [0.06, 0.055, 0.058], 0.035);
+  E("tronc", [0, 1.668, 0.026], [0.056, 0.076, 0.058], 0.035);
+  E("tronc", [0, 1.643, 0.055], [0.036, 0.04, 0.042], 0.028);
+  E("tronc", [0, 1.6, 0.062], [0.025, 0.021, 0.029], 0.028);
+  C("tronc", [0.058, 1.652, -0.004], [0.049, 1.622, 0.014], 0.012, 0.012, 0.026);
+  C("tronc", [0.049, 1.622, 0.014], [0.018, 1.597, 0.062], 0.012, 0.013, 0.026);
+  E("tronc", [0.043, 1.672, 0.05], [0.02, 0.016, 0.02], 0.03);
+  C("tronc", [0, 1.706, 0.081], [0, 1.671, 0.1015], 0.0064, 0.0098, 0.012);
+  E("tronc", [0.0095, 1.669, 0.091], [0.0075, 0.007, 0.009], 0.009);
+  creuser([0.03, 1.697, 0.102], [0.021, 0.011, 0.02], 0.018);
+  E("tronc", [0.075, 1.684, -0.012], [0.0075, 0.024, 0.0145], 0.009);
+  // Épaules et bras : volume d'athlète.
+  E("bras", add(S, [0.02, 0.0, 0.004]), [0.05, 0.08, 0.054], 0.03, "epaules", selon([0.6, -1, 0], Z));
+  E("bras", sur(S, L, 0.56, 0.021), [0.033, 0.085, 0.03], 0.02, "biceps", selon(d, Z));
+  E("bras", sur(S, L, 0.47, -0.022, 0.004), [0.036, 0.095, 0.03], 0.02, "triceps", selon(d, Z));
+  E("jambe", [0.082, 0.915, -0.036], [0.075, 0.085, 0.06], 0.035, "fessiers");
+}
+// Main : paume, éminences, quatre doigts à trois segments, pouce.
+E("bras", sur(W, add(W, d), 0.052), [0.0145, 0.05, 0.038], 0.014, undefined, selon(d, Z));
+E("bras", sur(W, add(W, d), 0.04, 0.022, -0.009), [0.013, 0.034, 0.016], 0.012, undefined, selon(d, Z));
+E("bras", sur(W, add(W, d), 0.04, -0.022, -0.007), [0.011, 0.036, 0.013], 0.012, undefined, selon(d, Z));
+C("bras", sur(L, W, 0.86), sur(W, add(W, d), 0.03), 0.025, 0.024, 0.02);
+for (const [z, l, r] of [[0.0285, 0.168, 0.0088], [0.0098, 0.178, 0.0092], [-0.0092, 0.17, 0.0088], [-0.0272, 0.15, 0.0078]] as const) {
+  const b = sur(W, add(W, d), 0.082, z * 0.94, 0.002), m = sur(W, add(W, d), lerp(0.082, l, 0.46), z, 0.001), q = sur(W, add(W, d), l, z * 1.02, -0.003);
+  C("bras", b, m, r + 0.0008, r, 0.005);
+  C("bras", m, q, r, r - 0.0018, 0.003);
+  E("bras", b, [0.0098, 0.011, 0.0098], 0.006);
+}
+C("bras", sur(W, add(W, d), 0.022, 0.024, -0.004), sur(W, add(W, d), 0.062, 0.05, -0.01), 0.0135, 0.0112, 0.012);
+C("bras", sur(W, add(W, d), 0.062, 0.05, -0.01), sur(W, add(W, d), 0.098, 0.058, -0.015), 0.0112, 0.0088, 0.004);
+// Basket : tige, languette, avant-pied, semelle.
+const A = REPOS.piedG!;
+C("jambe", add(A, [0, 0.055, -0.012]), add(A, [0, -0.02, -0.018]), 0.036, 0.038, 0.02);
+E("jambe", [0.1, 0.045, -0.034], [0.034, 0.045, 0.036], 0.02);
+C("jambe", [0.1, 0.07, 0.012], [0.105, 0.04, 0.095], 0.034, 0.031, 0.025);
+E("jambe", [0.108, 0.034, 0.125], [0.043, 0.03, 0.062], 0.022);
+prims.push({ g: "jambe", k: 0.008, c: [0.103, 0.014, 0.055], r: 0.16, f: (p) => {
+  // Semelle : contour de pied, épaisse de 26 mm.
+  const v = clamp((p[2] + 0.07) / 0.255, 0, 1), demi = 0.033 + 0.013 * Math.sin(Math.min(1, v * 1.15) * Math.PI) * v + 0.004 * v;
+  const cz = clamp(p[2], -0.07 + demi, 0.185 - demi);
+  const plan = Math.hypot(p[0] - 0.1 - 0.008 * v, p[2] - cz) - demi, haut = Math.abs(p[1] - 0.013) - 0.013;
+  return Math.min(Math.max(plan, haut), 0) + Math.hypot(Math.max(plan, 0), Math.max(haut, 0)) - 0.003;
+} });
 
-// Jambe
-const H = REPOS.cuisseG!, G = REPOS.tibiaG!, A = REPOS.piedG!;
-E("jambe", [0.078, 0.915, -0.058], [0.082, 0.092, 0.07], 0.03, "fessiers");
-E("jambe", [0.128, 0.955, -0.02], [0.038, 0.07, 0.055], 0.03, "fessiers");
-C("jambe", H, G, 0.074, 0.05, 0.03);
-E("jambe", [0.105, 0.735, 0.034], [0.06, 0.17, 0.05], 0.02, "quadriceps");
-E("jambe", [0.148, 0.71, 0.008], [0.04, 0.165, 0.056], 0.02, "quadriceps");
-E("jambe", [0.071, 0.6, 0.026], [0.033, 0.07, 0.036], 0.018, "quadriceps");
-E("jambe", [0.052, 0.8, 0.0], [0.045, 0.13, 0.055], 0.025, "adducteurs");
-E("jambe", [0.122, 0.7, -0.038], [0.036, 0.16, 0.036], 0.016, "ischios");
-E("jambe", [0.078, 0.69, -0.04], [0.034, 0.16, 0.036], 0.016, "ischios");
-E("jambe", [0.1, 0.502, 0.03], [0.034, 0.036, 0.022], 0.02);
-C("jambe", G, add(A, [0, 0.03, 0]), 0.045, 0.031, 0.02);
-E("jambe", [0.078, 0.375, -0.028], [0.04, 0.1, 0.04], 0.014, "mollets");
-E("jambe", [0.122, 0.385, -0.024], [0.037, 0.098, 0.039], 0.014, "mollets");
-E("jambe", [0.1, 0.27, -0.02], [0.034, 0.1, 0.03], 0.02, "mollets");
-E("jambe", [0.112, 0.35, 0.018], [0.028, 0.12, 0.024], 0.018, "tibial");
-// Pied chaussé
-E("jambe", [0.1, 0.045, -0.032], [0.037, 0.05, 0.043], 0.025);
-C("jambe", [0.1, 0.055, 0], [0.105, 0.03, 0.12], 0.042, 0.036, 0.03);
-E("jambe", [0.106, 0.024, 0.15], [0.045, 0.03, 0.058], 0.025);
-
+/** Raccord entre bras, tronc et jambes. */
+const FONDU = 0.022;
 const smin = (a: number, b: number, k: number) => {
   const h = Math.max(k - Math.abs(a - b), 0) / k;
   return Math.min(a, b) - (h * h * k) / 4;
@@ -125,10 +236,11 @@ const smin = (a: number, b: number, k: number) => {
 function groupe(p: V, g: Groupe | null, marge = 0.09) {
   let r = 1;
   const m: V = [Math.abs(p[0]), p[1], p[2]];
+  for (const [n, c] of Object.entries(champs)) if (!g || n === g) r = smin(r, c(m), g ? 0.004 : FONDU);
   for (const q of prims) {
     if (g && q.g !== g) continue;
     if (len(sub(m, q.c)) - q.r > marge) continue;
-    r = smin(r, q.f(m), q.k);
+    r = q.creux ? -smin(-r, q.f(m), q.k) : smin(r, q.f(m), q.k);
   }
   return r;
 }
@@ -141,11 +253,15 @@ function corps(p: V) {
   // Près de l'axe, le miroir crée une arête : la moitié opposée adoucit la jonction.
   if (Math.abs(p[0]) < 0.02) {
     const m = groupe([0.02, p[1], p[2]], null);
-    r = lerp(Math.min(r, m + 0.004), r, Math.abs(p[0]) / 0.02);
+    // Dans le dos et sur la nuque, les vertèbres feraient une crête : on lisse tout à fait.
+    const dos = p[2] < 0 && p[1] > 0.98 ? 0.0015 : 0.004;
+    r = lerp(p[2] < 0 && p[1] > 1.4 ? m : Math.min(r, m + dos), r, lisse(0, 0.02, Math.abs(p[0])));
   }
   if (Math.abs(p[0]) < 0.3) {
     r -= enShort(p) * 0.006 + enChaussure(p) * 0.004;
   }
+  // Entrejambe : les deux cuisses restent séparées sous le bassin.
+  if (p[1] < 0.8) r = Math.max(r, 0.006 * lisse(0.8, 0.74, p[1]) - Math.abs(p[0]));
   return Math.max(r, -p[1]);
 }
 
@@ -294,22 +410,71 @@ function poids(p: V) {
   while (octets.length < 4) octets.push([0, 0]);
   return octets;
 }
-function zones(p: V) {
+/** Muscle le plus proche sous la peau, et zones du tronc que la source ne nomme pas. */
+function zoneBrute(p: V): Zone | null {
   const m: V = [Math.abs(p[0]), p[1], p[2]];
-  const v = new Map<Zone, number>();
-  for (const q of prims)
-    if (q.z) {
-      const w = lisse(0.019, 0.004, q.f(m));
-      if (w > (v.get(q.z) ?? 0)) v.set(q.z, w);
+  const dT = groupe(m, "tronc", 0.3), dB = groupe(m, "bras", 0.3), dJ = groupe(m, "jambe", 0.3);
+  const g: Groupe = dB < dT && dB < dJ ? "bras" : dJ < dT ? "jambe" : "tronc";
+  let z: Zone | null = null, mieux = g === "tronc" ? 0.007 : 0.004;
+  // Un relief modelé prime s'il affleure vraiment.
+  for (const q of prims) if (q.z && q.g === g) {
+    const v = q.f(m);
+    if (v < mieux) {
+      mieux = v;
+      z = q.z;
     }
-  const tri = [...v].filter(([, w]) => w > 0.02).sort((a, b) => b[1] - a[1]).slice(0, 2);
-  while (tri.length < 2) tri.push([ZONES[0]!, 0]);
-  return tri.map(([z, w]) => [ZONES.indexOf(z), Math.round(w * 255)]);
+  }
+  const e = champs[g]!.etiquette(m);
+  if (g !== "tronc") {
+    const n = e ? ZONES[e - 1]! : z;
+    return n === "quadriceps" && m[1] < 0.545 ? null : n;
+  }
+  if (m[1] > 1.56) return null;
+  if (m[2] < -0.02 && m[1] < 1.5) {
+    // Trapèze et rhomboïdes en losange, dorsaux en dessous, érecteurs de part et d'autre du sillon.
+    if (m[1] > 1.18 + m[0] * 1.15) return "haut_dos";
+    if (m[1] > 0.99) return m[0] < 0.05 + (1.18 - m[1]) * 0.12 && m[1] < 1.19 ? "lombaires" : "dorsaux";
+  }
+  if (m[1] > 1.485) return "cou";
+  if (z) return z;
+  if (e && ZONES[e - 1] === "pectoraux" && m[1] > 1.29) return "pectoraux";
+  if (m[1] > 1.43 && m[2] < 0.03) return "haut_dos";
+  return m[1] < 1.28 && m[1] > 0.98 ? "core" : null;
+}
+/** Lisse les zones le long de la peau : une transition nette mais jamais dentelée. */
+function etalerZones(pos: Float32Array, idx: Uint32Array, tours: number) {
+  const n = pos.length / 3, l = ZONES.length;
+  let w = new Float32Array(n * l);
+  for (let i = 0; i < n; i++) {
+    const z = zoneBrute([pos[i * 3]!, pos[i * 3 + 1]!, pos[i * 3 + 2]!]);
+    if (z) w[i * l + ZONES.indexOf(z)] = 1;
+  }
+  const voisins = new Uint8Array(n);
+  for (let k = 0; k < idx.length; k++) voisins[idx[k]!]!++;
+  for (let t = 0; t < tours; t++) {
+    const s = new Float32Array(n * l);
+    for (let k = 0; k < idx.length; k += 3) for (let e = 0; e < 3; e++) {
+      const a = idx[k + e]! * l, b = idx[k + ((e + 1) % 3)]! * l;
+      for (let q = 0; q < l; q++) s[a + q]! += w[b + q]!;
+    }
+    for (let i = 0; i < n; i++) for (let q = 0; q < l; q++) s[i * l + q] = 0.4 * w[i * l + q]! + (0.6 * s[i * l + q]!) / Math.max(1, voisins[i]!);
+    w = s;
+  }
+  return (i: number) => {
+    const tri = ZONES.map((_, q) => [q, lisse(0.22, 0.78, w[i * l + q]!)] as [number, number]).filter(([, v]) => v > 0.02).sort((a, b) => b[1] - a[1]).slice(0, 2);
+    while (tri.length < 2) tri.push([0, 0]);
+    return tri.map(([z, v]) => [z, Math.round(v * 255)]);
+  };
 }
 
 async function main() {
+  const source = process.argv[2];
+  if (!source) throw new Error("Usage : npx tsx src/scripts/sculpter-mannequin.ts <body.glb>");
+  await construire(source);
+  modeler();
   await MeshoptSimplifier.ready;
   const { pos, idx } = mailler(0.0042);
+  const zones = etalerZones(pos, idx, 22);
   const attrs = new Float32Array(pos.length);
   for (let i = 0; i < pos.length; i += 3)
     attrs.set(gradient([pos[i]!, pos[i + 1]!, pos[i + 2]!]), i);
@@ -351,7 +516,7 @@ async function main() {
       buf.writeUInt8(os, b + 12 + a);
       buf.writeUInt8(w, b + 16 + a);
     });
-    zones(p).forEach(([z, w], a) => {
+    zones(o).forEach(([z, w], a) => {
       buf.writeUInt8(z!, b + 20 + a);
       buf.writeUInt8(w!, b + 22 + a);
     });

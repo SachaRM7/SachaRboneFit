@@ -200,6 +200,9 @@
   font-size: 12px;
   line-height: 1.5;
 }
+.note a {
+  text-decoration: underline;
+}
 .lecteur button:disabled {
   opacity: 0.5;
 }

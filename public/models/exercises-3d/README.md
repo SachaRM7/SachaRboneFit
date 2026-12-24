@@ -1,12 +1,14 @@
 # Mannequin et mouvements 3D
 
-Tout est original : aucun maillage, squelette, vidéo ou animation tiers. La liste des
+Les animations, le matériel et le squelette articulé sont originaux. Le corps est une
+peau tendue sur l'anatomie de BodyParts3D (CC BY-SA 2.1 Japon, voir `ATTRIBUTION.txt`) :
+cette licence s'applique au modèle et aux vignettes, pas au code. La liste des
 exercices suit les identifiants de la base ouverte MoveKit (CC BY 4.0, voir
 `src/lib/movekit/ATTRIBUTION.md`), dont seules les métadonnées sont utilisées.
 
 | Fichier | Rôle |
 | --- | --- |
-| `mannequin.bin` | Corps, poids d'articulation, zones musculaires, maillage filaire. Produit par `npx tsx src/scripts/sculpter-mannequin.ts`. |
+| `mannequin.bin` | Corps, poids d'articulation, zones musculaires, maillage filaire. Produit par `src/scripts/sculpter-mannequin.ts` (mode d'emploi en tête du fichier). |
 | `vignettes/*.webp` | Images de la bibliothèque. Produites par `npx tsx src/scripts/vignettes-3d.ts`. |
 
 ## Où est quoi (`src/lib/exercises-3d`)

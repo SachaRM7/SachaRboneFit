@@ -1,0 +1,20 @@
+mannequin.bin
+
+Anatomy adapted from BodyParts3D / Anatomography
+Copyright Database Center for Life Science (DBCLS), Japan.
+License: Creative Commons Attribution-ShareAlike 2.1 Japan.
+https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en
+Original project: https://lifesciencedb.jp/bp3d/
+
+Obtained through BodyExplorer (only meshes identified as BodyParts3D), pinned at
+https://github.com/JohanBellander/BodyExplorer
+revision 7d04bf3c4de2bd9cb234dd51d7e6857c099afafd
+
+Adaptation by SachaRboneFit contributors, 2026: muscles reposed, thickened and
+rescaled, wrapped into a single closed skin; original head, hands, abdominal relief,
+shorts and shoes; original joint weights and muscle zones.
+mannequin.bin is distributed under CC BY-SA 2.1 Japan, above.
+No endorsement by the original authors is implied.
+
+Exercise motions, equipment and thumbnails poses are original works of SachaRboneFit.
+Thumbnails (vignettes/) show the adapted model and follow the same license.

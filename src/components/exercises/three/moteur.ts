@@ -7,7 +7,7 @@ import { calculer } from "@/lib/exercises-3d/mouvement";
 import type { V } from "@/lib/exercises-3d/maths";
 
 export type Rendu = "corps" | "squelette";
-const PEAU = new THREE.Color(0xd9dce3);
+const PEAU = new THREE.Color(0xb4b8c1);
 const TISSU = new THREE.Color(0x15171c);
 const SEMELLE = new THREE.Color(0x24272e);
 const CIBLE = new THREE.Color(0xff4a1c);
@@ -149,9 +149,14 @@ function matiereCorps() {
         float tronc = step(abs(vRepos.x), 0.3);
         float tissu = tronc * step(vRepos.y, 1.037) * step(0.709, vRepos.y);
         float semelle = tronc * step(vRepos.y - vRepos.z * 0.06, 0.097);
-        vec3 base = mix(mix(uPeau, uTissu, tissu), uSemelle, semelle);
-        float voile = mix(0.94, 0.6, tissu) * (1.0 - semelle);
-        base = mix(base, uAide, vColor.g * voile * 0.55 * (1.0 - vColor.r));
+        // Détails d'habillement : ceinture, ourlet, semelle claire.
+        vec3 toile = mix(uTissu, uTissu * 2.6, step(1.008, vRepos.y));
+        toile = mix(toile, uTissu * 0.4, step(1.005, vRepos.y) * step(vRepos.y, 1.008) + step(vRepos.y, 0.7195) * step(0.717, vRepos.y));
+        vec3 basket = mix(uSemelle, vec3(0.78, 0.8, 0.84), step(vRepos.y, 0.026));
+        vec3 base = mix(mix(uPeau, toile, tissu), basket, semelle);
+        float voile = mix(0.92, 0.4, tissu) * (1.0 - semelle);
+        // Sur le tissu, une teinte chair ferait croire à de la peau nue : on rougit à peine.
+        base = mix(base, mix(uAide, uCible, tissu), vColor.g * (1.0 - vColor.r) * (1.0 - semelle) * mix(0.5, 0.13, tissu));
         base = mix(base, uCible, vColor.r * voile);
         diffuseColor.rgb = base * (0.4 + 0.6 * vColor.b);`);
   };
@@ -290,8 +295,8 @@ export class Acteur {
 }
 
 export function eclairer(scene: THREE.Scene, ombres: boolean) {
-  scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x2a2622, 1.15));
-  const cle = new THREE.DirectionalLight(0xfff4ea, 2.5);
+  scene.add(new THREE.HemisphereLight(0xeef1f7, 0x3a3734, 1.05));
+  const cle = new THREE.DirectionalLight(0xfff6ee, 2.7);
   cle.position.set(2.2, 4.2, 3);
   if (ombres) {
     cle.castShadow = true;
@@ -302,10 +307,10 @@ export function eclairer(scene: THREE.Scene, ombres: boolean) {
     c.near = 0.5;
     c.far = 10;
     cle.shadow.bias = -0.0004;
-    cle.shadow.normalBias = 0.02;
+    cle.shadow.normalBias = 0.035;
     cle.shadow.radius = 5;
   }
-  const contre = new THREE.DirectionalLight(0x9cc4ff, 2.2);
+  const contre = new THREE.DirectionalLight(0xdbe4f5, 1.7);
   contre.position.set(-2.5, 2.4, -3);
   const appoint = new THREE.DirectionalLight(0xffffff, 0.6);
   appoint.position.set(-3, 1, 2.5);

@@ -169,4 +169,6 @@ Les données de la bibliothèque MoveKit (`src/lib/movekit/base.json`) provienne
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Leurs vidéos et images n'en
 font pas partie et ne sont pas utilisées : voir `src/lib/movekit/ATTRIBUTION.md`.
 
-Le mannequin 3D et ses animations sont originaux : voir `public/models/exercises-3d/README.md`.
+Les animations 3D sont originales ; le corps est adapté de
+[BodyParts3D](https://lifesciencedb.jp/bp3d/), © DBCLS, sous licence
+[CC BY-SA 2.1 Japon](https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en) : voir `public/models/exercises-3d/README.md`.
