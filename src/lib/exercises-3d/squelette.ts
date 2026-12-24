@@ -30,7 +30,7 @@ const POIGNET = add(COUDE, mul(DB, AVANT));
 const HANCHE: V = [0.095, 0.94, 0];
 
 const CHAINE_BRAS = [
-  "clav", "epaule", "bras", "coude", "avant", "poignet", "main", "doigts", "phal", "pouce",
+  "clav", "epaule", "bras", "coude", "avant", "poignet", "main", "doigts", "phal", "bout", "pouce",
 ] as const;
 const CHAINE_JAMBE = ["fesse", "cuisse", "genou", "tibia", "pied", "orteils"] as const;
 const TRONC = ["bassin", "lombes", "thorax", "cou", "tete"] as const;
@@ -53,8 +53,9 @@ const GAUCHE: Record<string, V> = {
   avant: COUDE,
   poignet: add(COUDE, mul(DB, AVANT * 0.5)),
   main: POIGNET,
-  doigts: add(POIGNET, mul(DB, 0.095)),
-  phal: add(POIGNET, mul(DB, 0.13)),
+  doigts: add(POIGNET, mul(DB, 0.092)),
+  phal: add(POIGNET, mul(DB, 0.131)),
+  bout: add(POIGNET, mul(DB, 0.156)),
   pouce: add(add(POIGNET, mul(DB, 0.03)), [0, 0, 0.03]),
   fesse: HANCHE,
   cuisse: HANCHE,
@@ -319,15 +320,18 @@ export function resoudre(s: Spec): Pose {
       add(poignet, qRot(qMain, sub(REPOS[n + c]!, REPOS["main" + c]!)));
     // Flexion des doigts vers la paume, autour de l'axe du pouce.
     const plie = (deg: number) => qAxe([0, 0, 1], -k * deg * RAD);
-    const qDoigts = qMul(qMain, plie(f * 82));
+    const qDoigts = qMul(qMain, plie(f * 72)), qPhal = qMul(qDoigts, plie(f * 96));
     const pDoigts = relMain("doigts");
     poser("doigts" + c, pDoigts, qDoigts);
-    poser(
-      "phal" + c,
-      add(pDoigts, qRot(qDoigts, sub(REPOS["phal" + c]!, REPOS["doigts" + c]!))),
-      qMul(qDoigts, plie(f * 105)),
-    );
-    poser("pouce" + c, relMain("pouce"), qMul(qMain, qMul(plie(f * 62), qAxe([0, 1, 0], k * f * 25 * RAD))));
+    const pPhal = add(pDoigts, qRot(qDoigts, sub(REPOS["phal" + c]!, REPOS["doigts" + c]!)));
+    poser("phal" + c, pPhal, qPhal);
+    poser("bout" + c, add(pPhal, qRot(qPhal, sub(REPOS["bout" + c]!, REPOS["phal" + c]!))), qMul(qPhal, plie(f * 58)));
+    // Le pouce s'oppose : il passe sous la barre et vient se poser sur les doigts repliés.
+    const versMain = (long: number, paume: number, z: number): V =>
+      norm([k * R2 * (long - paume), -R2 * (long + paume), z]);
+    const ouvert = versMain(0.92, 0.15, 0.38), ferme = versMain(0.52, 0.76, -0.4);
+    const opposition = qAxe(norm(cross(ouvert, ferme)), f * Math.acos(clamp(dot(ouvert, ferme), -1, 1)));
+    poser("pouce" + c, relMain("pouce"), qMul(qMain, opposition));
     const paumeMonde = qRot(qMain, mul([R2, R2, 0].map((v, i) => (i ? v : v * k)) as V, -1));
     const dirMain = qRot(qMain, REPERE_BRAS[c].d);
     pts["epaule" + c] = epaule;

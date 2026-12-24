@@ -13,6 +13,8 @@ export interface Triangle {
   e: number;
   /** Étiquette du muscle, 0 si aucune. */
   z: number;
+  /** Pièce anatomique, 0 si elle est trop petite pour marquer la peau. */
+  n: number;
 }
 export interface Composante {
   groupe: string;
@@ -161,6 +163,7 @@ function flouter(f: Float32Array, n: V, sigma: number) {
 export interface Champ {
   (p: V): number;
   etiquette(p: V): number;
+  piece(p: V): number;
 }
 /**
  * Enveloppe des triangles : les creux de moins de `pont` sont comblés, l'intérieur est
@@ -176,7 +179,7 @@ export function envelopper(tris: Triangle[], o: { pas: number; pont: number; lis
   const m0 = min.map((v, i) => (i === 0 ? Math.max(v - marge, -0.07) : v - marge)) as V;
   const n = max.map((v, i) => Math.ceil((v + marge - m0[i]!) / o.pas) + 1) as V;
   const [nx, ny, nz] = n, N = nx * ny * nz;
-  const plein = new Uint8Array(N), proche = new Float32Array(N).fill(1e9), etq = new Uint8Array(N);
+  const plein = new Uint8Array(N), proche = new Float32Array(N).fill(1e9), etq = new Uint8Array(N), num = new Uint16Array(N);
   const bande = 0.014;
   for (const t of tris) {
     const lo: number[] = [], hi: number[] = [];
@@ -190,6 +193,7 @@ export function envelopper(tris: Triangle[], o: { pas: number; pont: number; lis
       if (d < proche[i]!) {
         proche[i] = d;
         etq[i] = t.z;
+        num[i] = t.n;
         if (d < 0) plein[i] = 1;
       }
     }
@@ -249,7 +253,7 @@ export function envelopper(tris: Triangle[], o: { pas: number; pont: number; lis
     const x = (b: number, c: number) => lerp(at(0, b, c), at(1, b, c), t[0]!);
     return lerp(lerp(x(0, 0), x(1, 0), t[1]!), lerp(x(0, 1), x(1, 1), t[1]!), t[2]!) + reste * o.pas;
   }) as Champ;
-  f.etiquette = (p) => {
+  const chercher = (p: V, dans: Uint8Array | Uint16Array) => {
     const u = indice(p).map((v, k) => clamp(Math.round(v), 0, n[k]! - 1));
     // Au-dessus d'un creux comblé, le muscle le plus proche est à quelques voxels.
     let mieux = 0, d = 1e9;
@@ -259,10 +263,12 @@ export function envelopper(tris: Triangle[], o: { pas: number; pont: number; lis
       const i = x + nx * (y + ny * z), q = proche[i]! + Math.hypot(a, b, c) * o.pas;
       if (q < d) {
         d = q;
-        mieux = etq[i]!;
+        mieux = dans[i]!;
       }
     }
     return mieux;
   };
+  f.etiquette = (p) => chercher(p, etq);
+  f.piece = (p) => chercher(p, num);
   return f;
 }

@@ -19,26 +19,24 @@ const PARALLELE = 3;
 
 const page3d = `
 import * as THREE from "three";
-import { Acteur, cadrer, eclairer, lireMannequin, sol } from "@/components/exercises/three/moteur";
+import { Acteur, cadrer, eclairer, FOND, lireMannequin, regler, sol, suivreCamera } from "@/components/exercises/three/moteur";
 import { creerMouvement } from "@/lib/exercises-3d";
 let modele, rendu;
 window.preparer = (b64) => {
   modele = lireMannequin(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer);
   rendu = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   rendu.setSize(320, 240);
-  rendu.shadowMap.enabled = true;
-  rendu.toneMapping = THREE.ACESFilmicToneMapping;
-  rendu.toneMappingExposure = 1.15;
+  regler(rendu);
 };
 window.vignette = (id, cibles, aides) => {
   const m = creerMouvement(id), scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x15181f);
+  scene.background = new THREE.Color(FOND);
   eclairer(scene, true);
   scene.add(sol());
   const a = new Acteur(modele, m, cibles, aides, m.charge?.defaut ?? 0);
   scene.add(a.groupe);
   const camera = new THREE.PerspectiveCamera(30, 320 / 240, 0.05, 40);
-  cadrer(camera, m);
+  suivreCamera(scene, camera, cadrer(camera, m).cible);
   a.aller(m.cycle ? 0.3 : 0.85);
   rendu.render(scene, camera);
   a.liberer();

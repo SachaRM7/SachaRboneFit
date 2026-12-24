@@ -41,6 +41,8 @@ export interface Mouvement {
   vue?: number;
   haut?: number;
   zoom?: number;
+  /** Points du décor à garder dans le cadre. */
+  voir?: V[];
   erreurs?: readonly Erreur[];
 }
 export interface Image3D {

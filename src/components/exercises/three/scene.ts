@@ -6,7 +6,7 @@ import { calculer, ERREURS, type Erreur } from "@/lib/exercises-3d/mouvement";
 import type { V } from "@/lib/exercises-3d/maths";
 import type { Zone } from "@/lib/exercises-3d/zones";
 import type { Tempo } from "@/lib/engine/execution";
-import { Acteur, cadrer, eclairer, lireMannequin, sol, type Mannequin, type Rendu } from "./moteur";
+import { Acteur, cadrer, eclairer, lireMannequin, regler, sol, suivreCamera, type Mannequin, type Rendu } from "./moteur";
 
 export type Vue = "defaut" | "face" | "profil" | "dos";
 export interface Lecteur {
@@ -67,9 +67,7 @@ export async function creerLecteur(
   o.signal.throwIfAborted();
   const rendu = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
   rendu.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  rendu.toneMapping = THREE.ACESFilmicToneMapping;
-  rendu.toneMappingExposure = 1.15;
-  rendu.shadowMap.enabled = true;
+  regler(rendu);
   const scene = new THREE.Scene();
   eclairer(scene, true);
   scene.add(sol());
@@ -158,6 +156,7 @@ export async function creerLecteur(
     if (!joue && !sale) return;
     if (joue) phase = (phase + (dt * vitesse) / duree) % 1;
     acteur.aller(temps ? temps.avancement(phase) : phase, erreur);
+    suivreCamera(scene, camera, controles.target);
     rendu.render(scene, camera);
     annoter();
     sale = false;

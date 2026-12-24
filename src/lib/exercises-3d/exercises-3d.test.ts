@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { creerMouvement, detailCharge, mouvement3dPour, vignette3d, zonesDe } from ".";
@@ -9,6 +9,7 @@ import { dist, type V } from "./maths";
 import { calculer, ERREURS } from "./mouvement";
 import { PROPRES, REPERTOIRE } from "./repertoire";
 import { suiviCorrection } from "./suivi-camera";
+import { ZONES } from "./zones";
 import { BASE_MOVEKIT } from "../movekit";
 import { CATALOGUE } from "../referentiels/catalogue";
 import { parSlug } from "../street/fit";
@@ -25,6 +26,16 @@ describe("couverture", () => {
     expect(Object.keys(REPERTOIRE).filter((id) => !connus.has(id))).toEqual([]);
     expect(new Set(TOUS).size).toBe(TOUS.length);
     expect(Object.keys(REPERTOIRE)).toHaveLength(577);
+  });
+  it("chaque muscle se colore vraiment sur le mannequin, des deux côtés", () => {
+    const d = readFileSync(path.join(process.cwd(), "public/models/exercises-3d/mannequin.bin"));
+    const cotes = ZONES.map(() => [0, 0]);
+    for (let i = 0; i < d.readUInt32LE(0); i++) {
+      const b = 12 + i * 24;
+      // Au-delà de 0,54 (voir `matiereCorps`), le pixel est plein.
+      for (const j of [0, 1]) if (d[b + 22 + j]! > 140) cotes[d[b + 20 + j]!]![d.readInt16LE(b) > 0 ? 0 : 1]!++;
+    }
+    expect(ZONES.filter((_, z) => Math.min(...cotes[z]!) < 60)).toEqual([]);
   });
   it("chaque mouvement a sa vignette, sans orpheline", () => {
     const dossier = path.join(process.cwd(), "public/models/exercises-3d/vignettes");

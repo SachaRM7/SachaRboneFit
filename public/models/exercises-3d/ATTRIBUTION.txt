@@ -12,7 +12,7 @@ revision 7d04bf3c4de2bd9cb234dd51d7e6857c099afafd
 
 Adaptation by SachaRboneFit contributors, 2026: muscles reposed, thickened and
 rescaled, wrapped into a single closed skin; original head, hands, abdominal relief,
-shorts and shoes; original joint weights and muscle zones.
+shorts and bare feet; original joint weights and muscle zones.
 mannequin.bin is distributed under CC BY-SA 2.1 Japan, above.
 No endorsement by the original authors is implied.
 

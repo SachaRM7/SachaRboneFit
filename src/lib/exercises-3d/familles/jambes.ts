@@ -1,4 +1,4 @@
-import {
+import { colonne,
   banc, barre, barreHexa, boite, caisson, coussin, disque, haltere, kettlebell, montants, poignee, pose, smith as rails, tube, type Piece,
 } from "../accessoires";
 import { add, euler, lerp, lerpV, mul, norm, qAxe, qRot, RAD, type V } from "../maths";
@@ -31,7 +31,7 @@ export const squat = (port: NomPort, o: OSquat = {}): Mouvement => {
         : pieds(o.ecart ?? 0.16, 0, o.cap ?? 20, 0, cale ? { pointe: 14, a: [o.ecart ?? 0.16, CHEVILLE + cale, 0] } : {})),
     });
     return equilibrer(s, p.point, lerp(p.point[2] * 0.6, 0.05, u) + (o.z ?? 0) * u);
-  }, { erreurs: E_SQUAT, vue: 42, ...(o.saut ? { cycle: true, duree: 1.9 } : {}) });
+  }, { erreurs: E_SQUAT, vue: port === "barreFront" ? 4 : -72, haut: 8, ...(o.saut ? { cycle: true, duree: 1.9 } : {}) });
   const fixe: Piece[] = [];
   if (o.boite) fixe.push(...caisson([0, o.boite, -0.36], [0.5, o.boite, 0.4]));
   if (cale) fixe.push(boite([0, cale / 2, -0.03], [0.62, cale, 0.09], "bois"));
@@ -103,7 +103,7 @@ export const presse = (o: { mollets?: boolean; horizontale?: boolean; une?: bool
   };
   const nPlaque = qRot(euler([pied, 0, 0]), Y);
   return assembler(spec, {
-    premier: o.mollets ? "concentrique" : "excentrique", vue: h ? 48 : 30, charge: h ? CHARGES.pile : { ...CHARGES.disques, defaut: 120, max: 500, pas: 10 }, erreurs: o.mollets ? ["amplitude"] : ["genoux", "amplitude"],
+    premier: o.mollets ? "concentrique" : "excentrique", vue: h ? -48 : -58, charge: h ? CHARGES.pile : { ...CHARGES.disques, defaut: 120, max: 500, pas: 10 }, erreurs: o.mollets ? ["amplitude"] : ["genoux", "amplitude"],
     fixe: [
       boite(add(bassin, qRot(euler([incl, 0, 0]), [0, 0.28, -0.16])), [0.44, 0.78, 0.08], "coussin", euler([incl, 0, 0])),
       boite(add(bassin, [0, -0.145, 0.06]), [0.44, 0.07, 0.36], "coussin"),
@@ -117,10 +117,11 @@ export const presse = (o: { mollets?: boolean; horizontale?: boolean; une?: bool
     ],
     mobile: {
       plateau: (kg) => [
-        boite([0, -0.02, 0.06], [0.62, 0.035, 0.46], "cadre"),
+        boite([0, -0.025, 0.06], [0.7, 0.05, 0.56], "coussin"),
+        ...(h ? [] : [-1, 1].map((s) => tube([s * 0.24, -0.05, 0.1], [s * 0.24, -0.05, 0.42], 0.024))),
         ...(h ? [] : [-1, 1].flatMap((s) => [
-          tube([s * 0.3, -0.05, 0.05], [s * 0.62, -0.05, 0.05], 0.022, "acier" as const),
-          ...Array.from({ length: Math.min(7, Math.ceil(kg / 40)) }, (_, i) => disque([s * (0.42 + i * 0.042), -0.05, 0.05], X, 0.215, 0.036)),
+          tube([s * 0.24, -0.05, 0.41], [s * 0.66, -0.05, 0.41], 0.022, "acier" as const),
+          ...Array.from({ length: Math.min(7, Math.ceil(kg / 40)) }, (_, i) => disque([s * (0.44 + i * 0.05), -0.05, 0.41], X, 0.215, 0.046)),
         ])),
       ],
     },
@@ -231,7 +232,7 @@ export const souleve = (o: { type?: "barre" | "hexa" | "sumo" | "halteres" | "kb
     return { ...s, ...deux({ a: [main, y, zBarre], pouce, coude: [0.3, 0, -1] }) };
   };
   return assembler(spec, {
-    vue: 56, erreurs: ["dos-rond", "genoux", "cambre"],
+    vue: t === "barre" || t === "sumo" ? 204 : 56, haut: 8, erreurs: ["dos-rond", "genoux", "cambre"],
     ...(t === "hexa" ? { mobile: { barre: barreHexa }, tenu: {}, charge: CHARGES.hexa, suite: (p) => ({ o: { barre: pose(mul(add(p.pts.priseG!, p.pts.priseD!), 0.5)) } }) }
       : t === "halteres" ? { mobile: HALT, tenu: TENU2, charge: CHARGES.halteres }
       : t === "kb" ? { mobile: { kb: kettlebell }, tenu: { kb: "KGD" as const }, charge: CHARGES.kettlebell }
@@ -248,7 +249,7 @@ export const balancier = (): Mouvement => assembler((u) => {
   const m = milieuEpaules(s);
   return { ...s, ...deux({ a: [0.045, m[1] - Math.cos(a) * 0.605, m[2] + Math.sin(a) * 0.605], pouce: neg(X), coude: [1, -0.3, -0.4] }) };
 }, {
-  cycle: true, duree: 1.8, vue: 66, mobile: { kb: kettlebell }, tenu: { kb: "GD" }, charge: { ...CHARGES.kettlebell, defaut: 20 }, erreurs: ["dos-rond", "epaules", "cambre"],
+  cycle: true, duree: 1.8, vue: -82, haut: 5, mobile: { kb: kettlebell }, tenu: { kb: "GD" }, charge: { ...CHARGES.kettlebell, defaut: 20 }, erreurs: ["dos-rond", "epaules", "cambre"],
 });
 export const jefferson = (port: "corps" | "barre" | "halteres" | "kettlebells"): Mouvement => {
   const spec = (u: number): Spec => {
@@ -360,7 +361,7 @@ export const extensionJambes = (): Mouvement => {
     const g: V = [0.12, h + 0.095, gz - 0.02];
     return { ...s, ...jambes({ a: add(g, [0, -Math.cos(a) * 0.41, Math.sin(a) * 0.41]), pointe: lerp(12, -84, u) + 10, cap: 0, genou: [0, 1, 0.6] }) };
   }, {
-    fixe: siegeMachine(h), mobile: { levier: levierMachine }, charge: CHARGES.pile, vue: 62, erreurs: ["elan", "amplitude"],
+    fixe: [...siegeMachine(h), ...colonne([-0.62, 0, 0.18])], mobile: { levier: levierMachine }, charge: CHARGES.pile, vue: 72, haut: 7, erreurs: ["elan", "amplitude"],
     suite: (_p, u) => ({ o: { levier: pose([0, h + 0.09, gz], qAxe(X, -lerp(-2, 97, u) * RAD)) } }),
   });
 };

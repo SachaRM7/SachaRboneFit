@@ -259,7 +259,7 @@ export const pontFessier = (o: { une?: boolean; charge?: "barre" | "haltere" | "
     return { ...s, ...deux({ ep: [lerp(6, -24, u), 20, 0], pli: 6, pro: 80, poing: 0 }) };
   };
   return assembler(spec, {
-    vue: 62, haut: 12, erreurs: ["cambre", "amplitude"],
+    vue: -40, haut: 14, erreurs: ["cambre", "amplitude"],
     fixe: [
       ...(o.banc ? [boite([0, ASSISE - 0.035, -0.56], [1.2, 0.07, 0.32], "coussin") as Piece, ...[-0.45, 0.45].map((x) => tube([x, 0.02, -0.56], [x, 0.38, -0.56], 0.028))] : tapis(-0.15)),
       ...(o.ballon ? [] : hp ? caisson([0, hp, 0.78], [0.6, hp, 0.36]) : []), ...(o.smith ? [-1, 1].flatMap((k) => [tube([k * 0.72, 0.03, -0.0], [k * 0.72, 1.9, 0], 0.016, "acier"), tube([k * 0.72, 0, -0.7], [k * 0.72, 1.95, -0.7], 0.034), tube([k * 0.72, 0.03, -0.7], [k * 0.72, 0.03, 0.4], 0.03)]) : []),
@@ -535,6 +535,16 @@ export const muscleUp = (): Mouvement => assembler((u) => {
   s = caler(s, [0, EP[1], EP[2]], [0, y, z]);
   return { ...s, ...deux({ a: [0.27, H, 0], pouce: neg(X), coude: etapes([[0, [0.8, -1, 0]], [0.45, [0.8, -1, -0.1]], [0.62, [0.5, 0.6, -1]], [1, [0.5, 0.2, -1]]] as [number, number[]][], u) as V }) };
 }, { fixe: portique(2.2, 0.62), enchaine: true, vue: 50, erreurs: ["elan", "amplitude"] });
+/** Bretelles du sac : elles suivent l'épaule et la poitrine du mannequin (repère du thorax). */
+const TRACE_BRETELLE: V[] = [
+  [0.1, 0.15, -0.09], [0.098, 0.23, -0.064], [0.096, 0.282, -0.026], [0.1, 0.24, 0.032], [0.104, 0.19, 0.078], [0.108, 0.15, 0.122],
+  [0.112, 0.09, 0.15], [0.118, 0.01, 0.136], [0.13, -0.07, 0.098], [0.158, -0.12, 0.03], [0.14, -0.13, -0.1],
+];
+const bretelles = [-1, 1].flatMap((k) => TRACE_BRETELLE.slice(1).map((b, i) => {
+  const a = TRACE_BRETELLE[i]!;
+  return tube([k * a[0], a[1], a[2]], [k * b[0], b[1], b[2]], 0.013, "cadre");
+}));
+
 /** Départ accroupi, saut, réception. */
 export const saut = (t: "vertical" | "longueur" | "caisson" | "groupe" | "patineur" | "une-jambe" | "pogo" | "jack" | "corde" | "sprint-genoux" | "chute" | "contrebas" | "lateral"): Mouvement => {
   const cycleCourt = t === "pogo" || t === "jack" || t === "corde" || t === "sprint-genoux";
@@ -547,8 +557,8 @@ export const saut = (t: "vertical" | "longueur" | "caisson" | "groupe" | "patine
     }
     if (t === "jack") {
       const v = allerRetour(u), h = Math.abs(onde(u)) * 0.05;
-      const s = debout({ bassin: [0, 0.945 + h - 0.03 * v, 0], ...jambes(surPointe(lerp(0.08, 0.36, v), 0, 12, 10, h)) });
-      return { ...s, ...leviers(s, norm([Math.sin(lerp(12, 160, v) * RAD), -Math.cos(lerp(12, 160, v) * RAD), 0.1]), [0, 0, 1], 14, Zv, { poing: 0.1 }) };
+      const s = debout({ bassin: [0, 0.945 + h - 0.1 * v, 0], ...jambes(surPointe(lerp(0.08, 0.48, v), 0, 12, lerp(10, 28, v), h)) });
+      return { ...s, ...leviers(s, norm([Math.sin(lerp(12, 128, v) * RAD), -Math.cos(lerp(12, 128, v) * RAD), 0.1]), [0, 1, 0.1 + 0.9 * (1 - v)], lerp(14, 48, v), norm(lerpV(Zv, neg(X), v)), { poing: 0.05 }) };
     }
     if (t === "patineur") {
       const a = onde(u), h = Math.pow(1 - Math.abs(a), 1.5) * 0.12, x = a * 0.5;
@@ -577,7 +587,7 @@ export const saut = (t: "vertical" | "longueur" | "caisson" | "groupe" | "patine
     return { ...s, ...deux({ ep: [b * (t === "caisson" || une ? 0.7 : 1), 10, 0], pli: 22, poing: 0.25 }) };
   };
   return assembler(spec, {
-    cycle: true, duree: cycleCourt ? (t === "jack" ? 1 : 0.55) : t === "patineur" ? 2 : 2.4, vue: t === "patineur" || t === "jack" ? 14 : 58, erreurs: t === "pogo" || t === "corde" || t === "jack" ? [] : ["genoux", "dos-rond"],
+    cycle: true, duree: cycleCourt ? (t === "jack" ? 1 : 0.55) : t === "patineur" ? 2 : 2.4, vue: t === "jack" ? 0 : t === "patineur" ? 14 : 58, erreurs: t === "pogo" || t === "corde" || t === "jack" ? [] : ["genoux", "dos-rond"],
     fixe: t === "caisson" ? caisson([0, 0.5, 0.42], [0.7, 0.5, 0.56]) : [],
     ...(t === "corde" ? { suite: (p, u) => {
       const a = -u * Math.PI * 2 - 1.2;
@@ -631,7 +641,7 @@ export function course(o: OCourse = {}): Mouvement {
     if (p.startsWith("fermier") || p === "hexa") return { ...s, dos: [0, 0, 0], bg: g, bd: d };
     return { ...s, ...(PORTS[p as NomPort] as Port).bras(s, 0) };
   };
-  const m: Partial<Mouvement> = { cycle: true, duree: o.fente ? 3.2 : marche ? 1.25 : o.sprint ? 0.52 : 0.72, vue: o.torsion ? 40 : 66, erreurs: o.fente ? ["genoux", "dos-rond"] : p ? ["epaules", "dos-rond"] : [] };
+  const m: Partial<Mouvement> = { cycle: true, duree: o.fente ? 3.2 : marche ? 1.25 : o.sprint ? 0.52 : 0.72, vue: o.torsion ? 40 : o.fente ? 8 : 66, erreurs: o.fente ? ["genoux", "dos-rond"] : p ? ["epaules", "dos-rond"] : [] };
   if (o.tapis) {
     const q = euler([-Math.atan(pente) / RAD, 0, 0]);
     m.fixe = [boite([0, h0 - 0.045, 0], [0.62, 0.07, 1.6], "coussin", q), ...[-1, 1].flatMap((k) => [boite([k * 0.35, h0 - 0.03, 0], [0.08, 0.11, 1.66], "cadre", q) as Piece, tube([k * 0.35, 0.02, 0.7], [k * 0.33, 1.25 + h0, 0.82], 0.026), tube([k * 0.33, 1.02 + h0, 0.8], [k * 0.33, 0.98 + h0, 0.35], 0.02)]), boite([0, 1.28 + h0, 0.84], [0.66, 0.26, 0.06], "cadre", euler([-24, 0, 0])), boite([0, 1.29 + h0, 0.8], [0.4, 0.15, 0.02], "bleu", euler([-24, 0, 0]))];
@@ -643,7 +653,7 @@ export function course(o: OCourse = {}): Mouvement {
     else if (p.startsWith("fermier")) Object.assign(m, { mobile: kb ? { hg: kettlebell, hd: kettlebell } : HALT, tenu: kb ? { hg: "KG", hd: "KD" } : TENU2, charge: { ...(kb ? CHARGES.kettlebell : CHARGES.halteres), defaut: 24 } });
     else if (p === "hexa") Object.assign(m, { mobile: { barre: (kg: number) => hexa(kg) }, charge: CHARGES.hexa, suite: (q: Pose) => ({ o: { barre: pose(mul(add(q.pts.priseG!, q.pts.priseD!), 0.5)) } }) });
   }
-  if (o.lest) Object.assign(m, { mobile: { sac: [boite([0, 0, -0.18], [0.32, 0.44, 0.16], "tapis"), boite([0, -0.06, -0.27], [0.24, 0.22, 0.05], "bleu"), tube([-0.12, 0.2, -0.12], [-0.12, 0.17, 0.09], 0.016, "coussin"), tube([0.12, 0.2, -0.12], [0.12, 0.17, 0.09], 0.016, "coussin")] }, charge: CHARGES.lest, suite: (_q: Pose, _u: number, s: Spec) => ({ o: { sac: pose(surThorax(s, [0, 1.27, 0]), euler([s.r[0], 0, 0])) } }) });
+  if (o.lest) Object.assign(m, { mobile: { sac: [boite([0, 0, -0.19], [0.32, 0.44, 0.15], "coussin"), boite([0, -0.06, -0.28], [0.24, 0.22, 0.05], "bleu"), ...bretelles] }, charge: CHARGES.lest, suite: (_q: Pose, _u: number, s: Spec) => ({ o: { sac: pose(surThorax(s, [0, 1.27, 0]), euler([s.r[0], 0, 0])) } }) });
   if (o.elastique) m.suite = (q) => ({ c: [{ pts: [q.pts.genouG!, q.pts.genouD!], r: 0.014, m: "accent" }] });
   return assembler((u) => tenir(spec(u)), m);
 }
@@ -756,7 +766,7 @@ export const nage = (t: "crawl" | "dos" | "brasse" | "papillon"): Mouvement => a
   const br = (k: 1 | -1, p: number): Bras => { const c = Math.cos(p), z = Math.sin(p); return levier(s, [0.16 + (t === "papillon" ? 0.55 * Math.max(0, -z) : 0), c, surDos ? z : z], surDos ? [0, 1, 0] : [0, 1, 0.1], z < 0 ? (t === "crawl" ? 62 * -z : 12) : 28 * z + 6, [0, 0.2, 1], { droit: k < 0, poing: 0.05 }); };
   if (t === "brasse") { const v = allerRetour(u); return { ...s, jg: j(1), jd: j(-1), ...leviers(s, norm([lerp(0.08, 0.85, Math.sin(Math.PI * Math.min(1, v * 1.2))), lerp(1, -0.1, v), 0.35 * v + 0.05]), [-1, 0, 0.4], lerp(4, 78, v), [0, 0, 1], { poing: 0.05 }) }; }
   return { ...s, jg: j(1), jd: j(-1), bg: br(1, surDos ? -a : a), bd: br(-1, (surDos ? -a : a) + (t === "papillon" ? 0 : Math.PI)) };
-}, { cycle: true, duree: t === "brasse" ? 2 : 1.8, vue: 68, haut: 22, zoom: 1.05, erreurs: [], fixe: [boite([0, 0.45, 0], [2.4, 0.01, 3.2], "bleu")] });
+}, { cycle: true, duree: t === "brasse" ? 2 : 1.8, vue: 68, haut: 22, zoom: 1.05, erreurs: [], fixe: [boite([0, 0.45, 0], [2.4, 0.01, 3.2], "eau")] });
 
 // --- Mobilité et étirements -------------------------------------------------------------------
 export type Etirement = "ischios" | "quadriceps" | "pecs" | "chien" | "enfant" | "flechisseur" | "9090" | "livre" | "spiderman" | "cheville" | "cercles-bras" | "cercles-hanches" | "passes-baton" | "mur-epaules" | "poignets" | "nuque" | "epaules-roulees" | "bassin-assis" | "adducteurs" | "squat-debout" | "thoracique-rouleau" | "cobra" | "sirene" | "sol-mur" | "chevilles-assis" | "elastique-epaules" | "talons-pointes" | "charniere" | "prying";

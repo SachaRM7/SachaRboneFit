@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { INDICE, OS, REPOS } from "@/lib/exercises-3d/squelette";
 import { ZONES, type Zone } from "@/lib/exercises-3d/zones";
 import type { Matiere, Piece, Placement } from "@/lib/exercises-3d/accessoires";
@@ -7,28 +8,33 @@ import { calculer } from "@/lib/exercises-3d/mouvement";
 import type { V } from "@/lib/exercises-3d/maths";
 
 export type Rendu = "corps" | "squelette";
-const PEAU = new THREE.Color(0xb4b8c1);
-const TISSU = new THREE.Color(0x15171c);
-const SEMELLE = new THREE.Color(0x24272e);
-const CIBLE = new THREE.Color(0xff4a1c);
-const AIDE = new THREE.Color(0xf2a27c);
+const PEAU = new THREE.Color(0xb0b0b3);
+const TISSU = new THREE.Color(0x333334);
+const CIBLE = new THREE.Color(0xe35426);
+const AIDE = new THREE.Color(0xe08a66);
+const LISERE = new THREE.Color(0x9389ea);
+/** Fond du lecteur et des vignettes. */
+export const FOND = 0x030409;
 
 const MATIERES: Record<Matiere, [number, number, number]> = {
   // couleur, rugosité, métal
-  acier: [0xaab0ba, 0.32, 0.85],
-  cadre: [0x4b5059, 0.5, 0.55],
-  coussin: [0x1d2026, 0.75, 0],
-  fonte: [0x30343b, 0.6, 0.4],
-  accent: [0xff6a35, 0.5, 0.1],
-  cable: [0x8d939e, 0.5, 0.4],
-  bois: [0x8a6f52, 0.8, 0],
-  tapis: [0x2b3a4a, 0.95, 0],
-  mur: [0x343841, 0.95, 0],
-  rouge: [0xd8413a, 0.55, 0],
-  bleu: [0x3f7fd9, 0.55, 0],
-  jaune: [0xe3b23c, 0.55, 0],
-  vert: [0x48a868, 0.55, 0],
-  blanc: [0xd8dbe0, 0.55, 0],
+  acier: [0xc2c2c2, 0.34, 0.55],
+  cadre: [0x747474, 0.55, 0.3],
+  coussin: [0x333333, 0.8, 0],
+  fonte: [0x3c3c3c, 0.58, 0.05],
+  accent: [0xa8a8a8, 0.6, 0.1],
+  cable: [0x9a9ca1, 0.5, 0.3],
+  bois: [0x404040, 0.85, 0],
+  tapis: [0x1c1c1c, 0.95, 0],
+  eau: [0x17354a, 0.35, 0],
+  colonne: [0x6a6a6a, 0.75, 0],
+  mur: [0x181818, 0.95, 0],
+  // Disques sobres : le muscle reste la seule couleur vive de l'image.
+  rouge: [0x4c4d51, 0.7, 0],
+  bleu: [0x4c4d51, 0.7, 0],
+  jaune: [0x7c7d81, 0.7, 0],
+  vert: [0x4c4d51, 0.7, 0],
+  blanc: [0x77787c, 0.7, 0],
 };
 
 export interface Mannequin {
@@ -48,8 +54,13 @@ export function lireMannequin(donnees: ArrayBuffer): Mannequin {
     const b = 12 + i * 24;
     for (let a = 0; a < 3; a++) {
       pos[i * 3 + a] = vue.getInt16(b + a * 2, true) / 16000;
-      nor[i * 3 + a] = vue.getInt8(b + 6 + a) / 127;
     }
+    // Normale dépliée depuis l'octaèdre (voir `replier` dans le script de sculpture).
+    let x = vue.getInt16(b + 6, true) / 32767, y = vue.getInt16(b + 8, true) / 32767;
+    const z = 1 - Math.abs(x) - Math.abs(y);
+    if (z < 0) [x, y] = [(1 - Math.abs(y)) * (x < 0 ? -1 : 1), (1 - Math.abs(x)) * (y < 0 ? -1 : 1)];
+    const l = Math.hypot(x, y, z) || 1;
+    nor.set([x / l, y / l, z / l], i * 3);
     creux[i] = octets[b + 10]!;
     os.set(octets.subarray(b + 12, b + 16), i * 4);
     poids.set(octets.subarray(b + 16, b + 20), i * 4);
@@ -64,7 +75,10 @@ export function lireMannequin(donnees: ArrayBuffer): Mannequin {
   geometrie.setAttribute("skinWeight", new THREE.BufferAttribute(poids, 4, true));
   geometrie.setIndex(new THREE.BufferAttribute(indices.slice(0, t), 1));
   const filaire = geometrie.clone();
-  filaire.setIndex(new THREE.BufferAttribute(indices.slice(t), 1));
+  // Le fichier donne des arêtes ; un triangle plat (a, b, b) n'en dessine qu'une.
+  const fil = new Uint16Array((f / 2) * 3);
+  for (let i = 0; i < f / 2; i++) fil.set([indices[t + i * 2]!, indices[t + i * 2 + 1]!, indices[t + i * 2 + 1]!], i * 3);
+  filaire.setIndex(new THREE.BufferAttribute(fil, 1));
   return { geometrie, filaire, zones, creux };
 }
 
@@ -74,7 +88,12 @@ const cylindre = new THREE.CylinderGeometry(1, 1, 1, 24);
 const cube = new THREE.BoxGeometry(1, 1, 1);
 const sphere = new THREE.SphereGeometry(1, 24, 16);
 /** Formes partagées entre tous les acteurs : jamais libérées avec l'un d'eux. */
-const PARTAGEES = new Set<THREE.BufferGeometry>([cylindre, cube, sphere]);
+/** Disque de fonte de rayon 1 et d'épaisseur 1 : moyeu, creux, jante bombée. */
+const galette = (() => {
+  const demi: [number, number][] = [[0, 0.5], [0.17, 0.5], [0.2, 0.34], [0.7, 0.34], [0.76, 0.46], [0.8, 0.5], [0.94, 0.5], [0.985, 0.42], [1, 0.26]];
+  return new THREE.LatheGeometry([...demi, ...demi.map(([r, h]) => [r, -h] as const).reverse()].reverse().map(([r, h]) => new THREE.Vector2(r, h)), 48);
+})();
+const PARTAGEES = new Set<THREE.BufferGeometry>([cylindre, cube, sphere, galette]);
 const materiaux = new Map<Matiere, THREE.MeshStandardMaterial>();
 const materiau = (m: Matiere) => {
   let r = materiaux.get(m);
@@ -97,12 +116,16 @@ function fabriquer(pieces: Piece[]) {
   for (const p of pieces) {
     let o: THREE.Mesh;
     if (p.t === "tube") {
-      o = new THREE.Mesh(cylindre, materiau(p.m));
-      placerTube(o, vec(p.a), vec(p.b), p.r);
+      const l = vec(p.a).distanceTo(vec(p.b));
+      // Les bâtis sont en tube carré ; un cylindre de fonte plat est un disque.
+      const carre = p.m === "cadre" && p.r >= 0.018 && l > p.r * 2;
+      o = new THREE.Mesh(carre ? cube : p.m === "fonte" && l < p.r * 1.3 ? galette : cylindre, materiau(p.m));
+      placerTube(o, vec(p.a), vec(p.b), carre ? p.r * 1.8 : p.r);
     } else if (p.t === "boite") {
-      o = new THREE.Mesh(cube, materiau(p.m));
+      const arrondi = p.m === "coussin" && Math.min(...p.s) > 0.03;
+      o = new THREE.Mesh(arrondi ? new RoundedBoxGeometry(...p.s, 4, Math.min(...p.s) * 0.4) : cube, materiau(p.m));
       o.position.set(...p.c);
-      o.scale.set(...p.s);
+      if (!arrondi) o.scale.set(...p.s);
       if (p.q) o.quaternion.set(...p.q);
     } else if (p.t === "boule") {
       o = new THREE.Mesh(sphere, materiau(p.m));
@@ -135,30 +158,37 @@ export const OS_VISIBLES: [string, string][] = (["G", "D"] as const)
   .concat([["bassin", "thorax"], ["thorax", "cou"], ["cou", "tete"]]);
 const POINTS_VISIBLES = [...new Set(OS_VISIBLES.flat())];
 
-/** Peau, short et chaussures sont peints au pixel, d'après la position au repos. */
+/**
+ * Peau et short sont peints au pixel, d'après la position au repos. Couleur de sommet :
+ * muscle ciblé, muscle en soutien, creux, fessiers (positif : ciblés, négatif : soutien),
+ * seuls visibles à travers le short.
+ */
 function matiereCorps() {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.02 });
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.46, metalness: 0 });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, {
-      uPeau: { value: PEAU }, uTissu: { value: TISSU }, uSemelle: { value: SEMELLE }, uCible: { value: CIBLE }, uAide: { value: AIDE },
+      uPeau: { value: PEAU }, uTissu: { value: TISSU }, uCible: { value: CIBLE }, uAide: { value: AIDE }, uLisere: { value: LISERE },
     });
     s.vertexShader = s.vertexShader.replace("void main() {", "varying vec3 vRepos;\nvoid main() {\n vRepos = position;");
     s.fragmentShader = s.fragmentShader
-      .replace("void main() {", "varying vec3 vRepos;\nuniform vec3 uPeau, uTissu, uSemelle, uCible, uAide;\nvoid main() {")
+      .replace("void main() {", "varying vec3 vRepos;\nuniform vec3 uPeau, uTissu, uCible, uAide, uLisere;\nvoid main() {")
       .replace("#include <color_fragment>", `
-        float tronc = step(abs(vRepos.x), 0.3);
-        float tissu = tronc * step(vRepos.y, 1.037) * step(0.709, vRepos.y);
-        float semelle = tronc * step(vRepos.y - vRepos.z * 0.06, 0.097);
-        // Détails d'habillement : ceinture, ourlet, semelle claire.
-        vec3 toile = mix(uTissu, uTissu * 2.6, step(1.008, vRepos.y));
-        toile = mix(toile, uTissu * 0.4, step(1.005, vRepos.y) * step(vRepos.y, 1.008) + step(vRepos.y, 0.7195) * step(0.717, vRepos.y));
-        vec3 basket = mix(uSemelle, vec3(0.78, 0.8, 0.84), step(vRepos.y, 0.026));
-        vec3 base = mix(mix(uPeau, toile, tissu), basket, semelle);
-        float voile = mix(0.92, 0.4, tissu) * (1.0 - semelle);
-        // Sur le tissu, une teinte chair ferait croire à de la peau nue : on rougit à peine.
-        base = mix(base, mix(uAide, uCible, tissu), vColor.g * (1.0 - vColor.r) * (1.0 - semelle) * mix(0.5, 0.13, tissu));
-        base = mix(base, uCible, vColor.r * voile);
-        diffuseColor.rgb = base * (0.4 + 0.6 * vColor.b);`);
+        float tissu = step(abs(vRepos.x), 0.3) * step(vRepos.y, 1.034) * step(0.712, vRepos.y);
+        // Ceinture et ourlet : une couture sombre, une bande à peine plus claire.
+        vec3 toile = uTissu * mix(1.0, 1.45, step(1.004, vRepos.y));
+        toile *= 1.0 - 0.6 * (step(1.001, vRepos.y) * step(vRepos.y, 1.004) + step(0.7215, vRepos.y) * step(vRepos.y, 0.7235));
+        float k = mix(vColor.r, max(vColor.a, 0.0), tissu);
+        float a = mix(vColor.g, max(-vColor.a, 0.0), tissu);
+        float plein = smoothstep(0.36, 0.62, k);
+        float soutien = smoothstep(0.34, 0.62, a) * (1.0 - plein);
+        float bord = smoothstep(0.0, 0.34, max(k, a * 0.8)) * (1.0 - plein) * (1.0 - soutien) * (1.0 - tissu);
+        vec3 base = mix(uPeau, toile, tissu);
+        base = mix(base, uAide, soutien * mix(0.72, 0.38, tissu));
+        base = mix(base, uCible, plein * mix(0.96, 0.62, tissu));
+        base = mix(base, uLisere, bord * 0.8);
+        diffuseColor.rgb = base * mix(0.12, 1.0, smoothstep(0.1, 1.0, vColor.b));`)
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.95, tissu);")
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance += uLisere * bord * 0.16 + uCible * plein * 0.06 * (1.0 - tissu);");
   };
   return m;
 }
@@ -184,7 +214,7 @@ export class Acteur {
     const g = new THREE.BufferGeometry();
     for (const [n, a] of Object.entries(modele.geometrie.attributes)) g.setAttribute(n, a);
     g.setIndex(modele.geometrie.index);
-    this.couleurs = new THREE.BufferAttribute(new Float32Array(modele.creux.length * 3), 3);
+    this.couleurs = new THREE.BufferAttribute(new Float32Array(modele.creux.length * 4), 4);
     g.setAttribute("color", this.couleurs);
     this.corps = new THREE.SkinnedMesh(g, matiereCorps());
     this.fil = new THREE.SkinnedMesh(modele.filaire, new THREE.MeshBasicMaterial({ color: 0x6fb7ef, wireframe: true, transparent: true, opacity: 0.55 }));
@@ -220,13 +250,14 @@ export class Acteur {
   colorer(cibles: readonly Zone[], aides: readonly Zone[]) {
     const { zones, creux } = this.modele;
     for (let i = 0; i < creux.length; i++) {
-      let k = 0, a = 0;
+      let k = 0, a = 0, f = 0;
       for (const j of [0, 1]) {
         const z = ZONES[zones[i * 4 + j]!]!, w = zones[i * 4 + 2 + j]! / 255;
         if (cibles.includes(z)) k = Math.max(k, w);
         else if (aides.includes(z)) a = Math.max(a, w);
+        if (z === "fessiers") f = cibles.includes(z) ? w : aides.includes(z) ? -w : 0;
       }
-      this.couleurs.setXYZ(i, k, a, creux[i]! / 255);
+      this.couleurs.setXYZW(i, k, a, creux[i]! / 255, f);
     }
     this.couleurs.needsUpdate = true;
   }
@@ -294,13 +325,20 @@ export class Acteur {
   }
 }
 
+/** Réglages d'image communs au lecteur, aux vignettes et aux outils. */
+export function regler(rendu: THREE.WebGLRenderer) {
+  rendu.toneMapping = THREE.NeutralToneMapping;
+  rendu.toneMappingExposure = 1;
+  rendu.shadowMap.enabled = true;
+}
 export function eclairer(scene: THREE.Scene, ombres: boolean) {
-  scene.add(new THREE.HemisphereLight(0xeef1f7, 0x3a3734, 1.05));
-  const cle = new THREE.DirectionalLight(0xfff6ee, 2.7);
-  cle.position.set(2.2, 4.2, 3);
+  // Studio sombre : une grande source haute, un contour froid derrière, peu d'ambiance.
+  scene.add(new THREE.HemisphereLight(0xf6f6f8, 0x1c1c1e, 1.05));
+  const cle = new THREE.DirectionalLight(0xffffff, 3.1);
+  cle.position.set(-1.5, 4.6, 2.6);
   if (ombres) {
     cle.castShadow = true;
-    cle.shadow.mapSize.set(1024, 1024);
+    cle.shadow.mapSize.set(2048, 2048);
     const c = cle.shadow.camera;
     c.left = c.bottom = -2;
     c.right = c.top = 2;
@@ -308,13 +346,22 @@ export function eclairer(scene: THREE.Scene, ombres: boolean) {
     c.far = 10;
     cle.shadow.bias = -0.0004;
     cle.shadow.normalBias = 0.035;
-    cle.shadow.radius = 5;
+    cle.shadow.radius = 2.5;
+    cle.shadow.intensity = 0.7;
   }
-  const contre = new THREE.DirectionalLight(0xdbe4f5, 1.7);
-  contre.position.set(-2.5, 2.4, -3);
-  const appoint = new THREE.DirectionalLight(0xffffff, 0.6);
-  appoint.position.set(-3, 1, 2.5);
-  scene.add(cle, cle.target, contre, appoint);
+  const contre = new THREE.DirectionalLight(0xf0f0f4, 1.7);
+  contre.position.set(2.4, 2.6, -3);
+  const appoint = new THREE.DirectionalLight(0xffffff, 0.45);
+  appoint.position.set(3, 1.2, 2.5);
+  const studio = new THREE.Group();
+  studio.name = "studio";
+  studio.add(cle, cle.target, contre, appoint);
+  scene.add(studio);
+}
+/** Le studio tourne avec la caméra : le corps est toujours éclairé du même côté. */
+export function suivreCamera(scene: THREE.Scene, camera: THREE.Camera, cible: THREE.Vector3) {
+  const d = camera.position.clone().sub(cible);
+  scene.getObjectByName("studio")?.rotation.set(0, Math.atan2(d.x, d.z), 0);
 }
 export function sol(): THREE.Mesh {
   const m = new THREE.Mesh(new THREE.CircleGeometry(6, 64), new THREE.ShadowMaterial({ opacity: 0.45 }));
@@ -330,6 +377,7 @@ export function cadrer(camera: THREE.PerspectiveCamera, m: Mouvement, azimut = m
     for (const [n, p] of Object.entries(pose.pts)) if (!n.includes("Dir")) boite.expandByPoint(vec(p));
     for (const [n, o] of Object.entries(objets)) if (!n.startsWith("pile")) boite.expandByPoint(vec(o.p));
   }
+  for (const p of m.voir ?? []) boite.expandByPoint(vec(p));
   boite.expandByScalar(0.12);
   boite.min.y = Math.min(boite.min.y, 0);
   const s = boite.getBoundingSphere(new THREE.Sphere());

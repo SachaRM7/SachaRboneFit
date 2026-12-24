@@ -8,7 +8,7 @@
 .scene {
   position: relative;
   height: clamp(320px, 96vw, 460px);
-  background: radial-gradient(circle at 50% 42%, #2a2f3a 0%, #15181f 62%, #0e1015 100%);
+  background: radial-gradient(circle at 50% 42%, #0b0d14 0%, #030409 70%);
 }
 .toile,
 .affiche {
