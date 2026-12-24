@@ -170,5 +170,4 @@ Les données de la bibliothèque MoveKit (`src/lib/movekit/base.json`) provienne
 font pas partie et ne sont pas utilisées : voir `src/lib/movekit/ATTRIBUTION.md`.
 
 Les animations 3D sont originales ; le corps est adapté de
-[BodyParts3D](https://lifesciencedb.jp/bp3d/), © DBCLS, sous licence
-[CC BY-SA 2.1 Japon](https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en) : voir `public/models/exercises-3d/README.md`.
+[MHR](https://github.com/facebookresearch/MHR), © Meta, licence Apache 2.0 : voir `public/models/exercises-3d/README.md`.

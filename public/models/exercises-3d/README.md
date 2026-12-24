@@ -1,15 +1,20 @@
 # Mannequin et mouvements 3D
 
-Les animations, le matériel et le squelette articulé sont originaux. Le corps est une
-peau tendue sur l'anatomie de BodyParts3D (CC BY-SA 2.1 Japon, voir `ATTRIBUTION.txt`) :
-cette licence s'applique au modèle et aux vignettes, pas au code. La liste des
+Les animations, le matériel, le squelette articulé et la carte des muscles sont originaux.
+Le corps est adapté de MHR, le modèle humain de Meta (Apache 2.0, voir `ATTRIBUTION.txt`).
+La liste des
 exercices suit les identifiants de la base ouverte MoveKit (CC BY 4.0, voir
 `src/lib/movekit/ATTRIBUTION.md`), dont seules les métadonnées sont utilisées.
 
 | Fichier | Rôle |
 | --- | --- |
-| `mannequin.bin` | Corps, poids d'articulation, zones musculaires, maillage filaire. Produit par `src/scripts/sculpter-mannequin.ts` (mode d'emploi en tête du fichier). |
+| `mannequin.bin` | Corps, poids d'articulation, grille filaire. |
+| `relief.webp`, `ombre.webp` | Détails de la version sculptée (310 000 points), cuits pour un corps de 17 000 points. |
+| `muscles.png` | Rouge : numéro de zone × 14. Vert : distance au bord, pour un contour net. |
 | `vignettes/*.webp` | Images de la bibliothèque. Produites par `npx tsx src/scripts/vignettes-3d.ts`. |
+
+Les quatre premiers fichiers sortent de `src/scripts/mannequin/construire.sh` (mode d'emploi
+en tête). Pour modifier un muscle : `src/scripts/mannequin/muscles.py`.
 
 ## Où est quoi (`src/lib/exercises-3d`)
 

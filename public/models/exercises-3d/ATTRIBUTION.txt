@@ -1,20 +1,12 @@
-mannequin.bin
+mannequin.bin, relief.webp, ombre.webp, muscles.png and vignettes/
 
-Anatomy adapted from BodyParts3D / Anatomography
-Copyright Database Center for Life Science (DBCLS), Japan.
-License: Creative Commons Attribution-ShareAlike 2.1 Japan.
-https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en
-Original project: https://lifesciencedb.jp/bp3d/
+The body is derived from MHR (Momentum Human Rig)
+Copyright (c) Meta Platforms, Inc. and affiliates.
+Licensed under the Apache License, Version 2.0 (see LICENSE-MHR.txt).
+https://github.com/facebookresearch/MHR
 
-Obtained through BodyExplorer (only meshes identified as BodyParts3D), pinned at
-https://github.com/JohanBellander/BodyExplorer
-revision 7d04bf3c4de2bd9cb234dd51d7e6857c099afafd
+Modified by SachaRboneFit contributors, 2026: athletic body shape, reposed and rescaled
+to the app's own skeleton, face replaced by a smooth head, muscle relief, toes and shorts
+sculpted on top, joint weights remapped, details baked into textures with Blender.
 
-Adaptation by SachaRboneFit contributors, 2026: muscles reposed, thickened and
-rescaled, wrapped into a single closed skin; original head, hands, abdominal relief,
-shorts and bare feet; original joint weights and muscle zones.
-mannequin.bin is distributed under CC BY-SA 2.1 Japan, above.
-No endorsement by the original authors is implied.
-
-Exercise motions, equipment and thumbnails poses are original works of SachaRboneFit.
-Thumbnails (vignettes/) show the adapted model and follow the same license.
+Exercise motions, equipment and muscle map are original works of SachaRboneFit.

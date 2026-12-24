@@ -45,6 +45,17 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+.toile :global(.lecteur3d-angles) b {
+  color: #ff6a35;
+}
+.toile :global(.lecteur3d-angles) i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 1.5px;
+  background: #ff6a35;
+  transform-origin: 0 50%;
+}
 .message {
   position: absolute;
   inset: auto 16px 16px;

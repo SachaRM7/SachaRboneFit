@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { inflateSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { creerMouvement, detailCharge, mouvement3dPour, vignette3d, zonesDe } from ".";
 import { disquesParCote } from "./accessoires";
@@ -8,6 +9,7 @@ import { CHARGES } from "./gestes";
 import { dist, type V } from "./maths";
 import { calculer, ERREURS } from "./mouvement";
 import { PROPRES, REPERTOIRE } from "./repertoire";
+import { OS } from "./squelette";
 import { suiviCorrection } from "./suivi-camera";
 import { ZONES } from "./zones";
 import { BASE_MOVEKIT } from "../movekit";
@@ -15,6 +17,23 @@ import { CATALOGUE } from "../referentiels/catalogue";
 import { parSlug } from "../street/fit";
 
 const TOUS = [...Object.keys(REPERTOIRE), ...Object.keys(PROPRES)];
+
+/** PNG 8 bits RVB, sans entrelacement : le seul format qu'écrit `zones.py`. */
+function lirePng(f: Buffer) {
+  const large = f.readUInt32BE(16), blocs: Buffer[] = [];
+  expect([...f.subarray(24, 29)]).toEqual([8, 2, 0, 0, 0]);
+  for (let o = 8; o < f.length; o += 12 + f.readUInt32BE(o))
+    if (f.toString("latin1", o + 4, o + 8) === "IDAT") blocs.push(f.subarray(o + 8, o + 8 + f.readUInt32BE(o)));
+  const brut = inflateSync(Buffer.concat(blocs)), l = large * 3, r = Buffer.alloc((brut.length / (l + 1)) * l);
+  for (let y = 0; y * (l + 1) < brut.length; y++)
+    for (let x = 0; x < l; x++) {
+      const a = x > 2 ? r[y * l + x - 3]! : 0, b = y ? r[(y - 1) * l + x]! : 0, c = x > 2 && y ? r[(y - 1) * l + x - 3]! : 0;
+      const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c);
+      const p = [0, a, b, (a + b) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? b : c][brut[y * (l + 1)]!]!;
+      r[y * l + x] = brut[y * (l + 1) + 1 + x]! + p;
+    }
+  return r;
+}
 
 describe("couverture", () => {
   it("chaque exercice de l'app a son mouvement 3D", () => {
@@ -27,15 +46,21 @@ describe("couverture", () => {
     expect(new Set(TOUS).size).toBe(TOUS.length);
     expect(Object.keys(REPERTOIRE)).toHaveLength(577);
   });
-  it("chaque muscle se colore vraiment sur le mannequin, des deux côtés", () => {
-    const d = readFileSync(path.join(process.cwd(), "public/models/exercises-3d/mannequin.bin"));
-    const cotes = ZONES.map(() => [0, 0]);
-    for (let i = 0; i < d.readUInt32LE(0); i++) {
-      const b = 12 + i * 24;
-      // Au-delà de 0,54 (voir `matiereCorps`), le pixel est plein.
-      for (const j of [0, 1]) if (d[b + 22 + j]! > 140) cotes[d[b + 20 + j]!]![d.readInt16LE(b) > 0 ? 0 : 1]!++;
+  it("chaque muscle a sa place sur la carte, et chaque os existe", () => {
+    const dossier = path.join(process.cwd(), "public/models/exercises-3d");
+    const data = lirePng(readFileSync(path.join(dossier, "muscles.png")));
+    const pixels = ZONES.map(() => 0);
+    // Même lecture que `matiereCorps` : numéro × 14 dans le rouge, plein au-delà de 0,55 dans le vert.
+    for (let i = 0; i < data.length; i += 3) if (data[i + 1]! > 140 && data[i]!) pixels[Math.round(data[i]! / 14) - 1]!++;
+    expect(ZONES.filter((_, z) => pixels[z]! < 1000)).toEqual([]);
+    const d = readFileSync(path.join(dossier, "mannequin.bin"));
+    expect(d.readUInt32LE(12)).toBe(OS.length);
+    let somme = 0;
+    for (let i = 0; i < d.readUInt32LE(0); i++) for (let k = 0; k < 4; k++) {
+      somme += d[16 + i * 24 + 18 + k]!;
+      expect(d[16 + i * 24 + 14 + k]).toBeLessThan(OS.length);
     }
-    expect(ZONES.filter((_, z) => Math.min(...cotes[z]!) < 60)).toEqual([]);
+    expect(somme).toBe(255 * d.readUInt32LE(0));
   });
   it("chaque mouvement a sa vignette, sans orpheline", () => {
     const dossier = path.join(process.cwd(), "public/models/exercises-3d/vignettes");

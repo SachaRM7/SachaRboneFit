@@ -40,37 +40,58 @@ const MATIERES: Record<Matiere, [number, number, number]> = {
 export interface Mannequin {
   geometrie: THREE.BufferGeometry;
   filaire: THREE.BufferGeometry;
-  zones: Uint8Array;
-  creux: Uint8Array;
+  /** Détails cuits depuis la version sculptée : relief, ombres de contact, carte des muscles. */
+  relief: THREE.Texture;
+  ombre: THREE.Texture;
+  muscles: THREE.Texture;
 }
-export function lireMannequin(donnees: ArrayBuffer): Mannequin {
+export const FICHIERS_MANNEQUIN = ["mannequin.bin", "relief.webp", "ombre.webp", "muscles.png"] as const;
+/** Charge le corps et ses textures. `adresse` donne l'URL de chaque fichier. */
+export async function chargerMannequin(adresse: (nom: (typeof FICHIERS_MANNEQUIN)[number]) => string): Promise<Mannequin> {
+  const images = new THREE.TextureLoader();
+  const [donnees, relief, ombre, muscles] = await Promise.all([
+    fetch(adresse("mannequin.bin")).then((r) => {
+      if (!r.ok) throw new Error("Mannequin indisponible");
+      return r.arrayBuffer();
+    }),
+    images.loadAsync(adresse("relief.webp")),
+    images.loadAsync(adresse("ombre.webp")),
+    images.loadAsync(adresse("muscles.png")),
+  ]);
+  relief.anisotropy = 4;
+  // La carte des muscles porte des numéros : ni mipmap, ni conversion de couleur.
+  muscles.generateMipmaps = false;
+  muscles.minFilter = THREE.LinearFilter;
+  return { ...lireCorps(donnees), relief, ombre, muscles };
+}
+/** Format écrit par `src/scripts/mannequin/exporter.py` : 24 octets par sommet. */
+function lireCorps(donnees: ArrayBuffer) {
   const vue = new DataView(donnees);
-  const n = vue.getUint32(0, true), t = vue.getUint32(4, true), f = vue.getUint32(8, true);
-  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3);
-  const os = new Uint8Array(n * 4), poids = new Uint8Array(n * 4), zones = new Uint8Array(n * 4);
-  const creux = new Uint8Array(n);
+  const [n, t, f] = [0, 4, 8].map((o) => vue.getUint32(o, true)) as [number, number, number];
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), repos = new Float32Array(n);
+  const os = new Uint8Array(n * 4), poids = new Uint8Array(n * 4);
   const octets = new Uint8Array(donnees);
   for (let i = 0; i < n; i++) {
-    const b = 12 + i * 24;
-    for (let a = 0; a < 3; a++) {
-      pos[i * 3 + a] = vue.getInt16(b + a * 2, true) / 16000;
-    }
-    // Normale dépliée depuis l'octaèdre (voir `replier` dans le script de sculpture).
+    const b = 16 + i * 24;
+    for (let a = 0; a < 3; a++) pos[i * 3 + a] = vue.getInt16(b + a * 2, true) / 16000;
+    // Normale dépliée depuis un octaèdre.
     let x = vue.getInt16(b + 6, true) / 32767, y = vue.getInt16(b + 8, true) / 32767;
     const z = 1 - Math.abs(x) - Math.abs(y);
     if (z < 0) [x, y] = [(1 - Math.abs(y)) * (x < 0 ? -1 : 1), (1 - Math.abs(x)) * (y < 0 ? -1 : 1)];
     const l = Math.hypot(x, y, z) || 1;
     nor.set([x / l, y / l, z / l], i * 3);
-    creux[i] = octets[b + 10]!;
-    os.set(octets.subarray(b + 12, b + 16), i * 4);
-    poids.set(octets.subarray(b + 16, b + 20), i * 4);
-    zones.set(octets.subarray(b + 20, b + 24), i * 4);
+    uv.set([vue.getUint16(b + 10, true) / 65535, vue.getUint16(b + 12, true) / 65535], i * 2);
+    os.set(octets.subarray(b + 14, b + 18), i * 4);
+    poids.set(octets.subarray(b + 18, b + 22), i * 4);
+    repos[i] = vue.getInt16(b + 22, true) / 16000;
   }
-  const debut = 12 + n * 24;
+  const debut = 16 + n * 24;
   const indices = new Uint16Array(donnees.slice(debut, debut + (t + f) * 2));
   const geometrie = new THREE.BufferGeometry();
   geometrie.setAttribute("position", new THREE.BufferAttribute(pos, 3));
   geometrie.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
+  geometrie.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  geometrie.setAttribute("hauteur", new THREE.BufferAttribute(repos, 1));
   geometrie.setAttribute("skinIndex", new THREE.BufferAttribute(os, 4));
   geometrie.setAttribute("skinWeight", new THREE.BufferAttribute(poids, 4, true));
   geometrie.setIndex(new THREE.BufferAttribute(indices.slice(0, t), 1));
@@ -79,7 +100,7 @@ export function lireMannequin(donnees: ArrayBuffer): Mannequin {
   const fil = new Uint16Array((f / 2) * 3);
   for (let i = 0; i < f / 2; i++) fil.set([indices[t + i * 2]!, indices[t + i * 2 + 1]!, indices[t + i * 2 + 1]!], i * 3);
   filaire.setIndex(new THREE.BufferAttribute(fil, 1));
-  return { geometrie, filaire, zones, creux };
+  return { geometrie, filaire };
 }
 
 const vec = (v: V) => new THREE.Vector3(...v);
@@ -159,36 +180,39 @@ export const OS_VISIBLES: [string, string][] = (["G", "D"] as const)
 const POINTS_VISIBLES = [...new Set(OS_VISIBLES.flat())];
 
 /**
- * Peau et short sont peints au pixel, d'après la position au repos. Couleur de sommet :
- * muscle ciblé, muscle en soutien, creux, fessiers (positif : ciblés, négatif : soutien),
- * seuls visibles à travers le short.
+ * Peau, short et muscles sont peints au pixel. `muscles` donne le numéro de zone (rouge)
+ * et la distance à son bord (vert) ; `etats` dit pour chaque zone : 0 rien, 1 soutien, 2 ciblée.
  */
-function matiereCorps() {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.46, metalness: 0 });
+function matiereCorps(modele: Mannequin, etats: number[]) {
+  const m = new THREE.MeshStandardMaterial({ normalMap: modele.relief, roughness: 0.5, metalness: 0 });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, {
       uPeau: { value: PEAU }, uTissu: { value: TISSU }, uCible: { value: CIBLE }, uAide: { value: AIDE }, uLisere: { value: LISERE },
+      uMuscles: { value: modele.muscles }, uOmbre: { value: modele.ombre }, uEtats: { value: etats },
     });
-    s.vertexShader = s.vertexShader.replace("void main() {", "varying vec3 vRepos;\nvoid main() {\n vRepos = position;");
+    s.vertexShader = s.vertexShader.replace("void main() {", "attribute float hauteur;\nvarying vec3 vRepos;\nvarying vec2 vDetail;\nvoid main() {\n vRepos = vec3(position.x, hauteur, position.z);\n vDetail = uv;");
     s.fragmentShader = s.fragmentShader
-      .replace("void main() {", "varying vec3 vRepos;\nuniform vec3 uPeau, uTissu, uCible, uAide, uLisere;\nvoid main() {")
+      .replace("void main() {", `varying vec3 vRepos;\nvarying vec2 vDetail;\nuniform vec3 uPeau, uTissu, uCible, uAide, uLisere;\nuniform sampler2D uMuscles, uOmbre;\nuniform float uEtats[${ZONES.length + 1}];\nvoid main() {`)
       .replace("#include <color_fragment>", `
-        float tissu = step(abs(vRepos.x), 0.3) * step(vRepos.y, 1.034) * step(0.712, vRepos.y);
-        // Ceinture et ourlet : une couture sombre, une bande à peine plus claire.
-        vec3 toile = uTissu * mix(1.0, 1.45, step(1.004, vRepos.y));
-        toile *= 1.0 - 0.6 * (step(1.001, vRepos.y) * step(vRepos.y, 1.004) + step(0.7215, vRepos.y) * step(vRepos.y, 0.7235));
-        float k = mix(vColor.r, max(vColor.a, 0.0), tissu);
-        float a = mix(vColor.g, max(-vColor.a, 0.0), tissu);
-        float plein = smoothstep(0.36, 0.62, k);
-        float soutien = smoothstep(0.34, 0.62, a) * (1.0 - plein);
-        float bord = smoothstep(0.0, 0.34, max(k, a * 0.8)) * (1.0 - plein) * (1.0 - soutien) * (1.0 - tissu);
+        float flou = fwidth(vRepos.y) * 0.7 + 1e-5;
+        float tissu = step(abs(vRepos.x), 0.3) * smoothstep(flou, -flou, vRepos.y - 1.034) * smoothstep(-flou, flou, vRepos.y - 0.712);
+        vec3 toile = uTissu * mix(1.0, 1.3, step(1.001, vRepos.y));
+        ivec2 texel = ivec2(vDetail * vec2(textureSize(uMuscles, 0)));
+        int zone = int(texelFetch(uMuscles, texel, 0).r * 255.0 / 14.0 + 0.5);
+        float etat = uEtats[zone];
+        // Sous le short, seuls les fessiers se devinent.
+        etat *= mix(1.0, zone == ${ZONES.indexOf("fessiers") + 1} ? 1.0 : 0.0, tissu);
+        float bord = texture2D(uMuscles, vDetail).g;
+        float actif = step(0.5, etat), cible = step(1.5, etat);
+        float plein = actif * smoothstep(0.2, 0.55, bord);
+        float lisere = actif * smoothstep(0.0, 0.16, bord) * (1.0 - plein) * (1.0 - tissu);
         vec3 base = mix(uPeau, toile, tissu);
-        base = mix(base, uAide, soutien * mix(0.72, 0.38, tissu));
-        base = mix(base, uCible, plein * mix(0.96, 0.62, tissu));
-        base = mix(base, uLisere, bord * 0.8);
-        diffuseColor.rgb = base * mix(0.12, 1.0, smoothstep(0.1, 1.0, vColor.b));`)
+        base = mix(base, uLisere, lisere * 0.72);
+        base = mix(base, mix(uAide, uCible, cible), plein * mix(mix(0.74, 0.96, cible), mix(0.34, 0.6, cible), tissu));
+        float creux = texture2D(uOmbre, vDetail).r;
+        diffuseColor.rgb = base * mix(0.28, 1.0, smoothstep(0.15, 0.95, creux));`)
       .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.95, tissu);")
-      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance += uLisere * bord * 0.16 + uCible * plein * 0.06 * (1.0 - tissu);");
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance += uLisere * lisere * 0.12 + uCible * plein * cible * 0.05 * (1.0 - tissu);");
   };
   return m;
 }
@@ -204,20 +228,22 @@ export class Acteur {
   });
   private corps: THREE.SkinnedMesh;
   private fil: THREE.SkinnedMesh;
+  private peau: THREE.Material;
+  /** Vue filaire : le corps ne s'affiche pas, mais cache les lignes qui passent derrière lui. */
+  private cache = new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 });
+  private fixe: THREE.Group;
   private squelette = new THREE.Group();
   private materiel = new THREE.Group();
   private mobiles = new Map<string, THREE.Group>();
   private cables = new THREE.Group();
-  private couleurs: THREE.BufferAttribute;
+  /** Une case par zone, plus la case 0 pour la peau nue. */
+  private etats: number[] = new Array(ZONES.length + 1).fill(0);
 
   constructor(private modele: Mannequin, readonly mouvement: Mouvement, cibles: readonly Zone[], aides: readonly Zone[], private kg: number) {
-    const g = new THREE.BufferGeometry();
-    for (const [n, a] of Object.entries(modele.geometrie.attributes)) g.setAttribute(n, a);
-    g.setIndex(modele.geometrie.index);
-    this.couleurs = new THREE.BufferAttribute(new Float32Array(modele.creux.length * 4), 4);
-    g.setAttribute("color", this.couleurs);
-    this.corps = new THREE.SkinnedMesh(g, matiereCorps());
-    this.fil = new THREE.SkinnedMesh(modele.filaire, new THREE.MeshBasicMaterial({ color: 0x6fb7ef, wireframe: true, transparent: true, opacity: 0.55 }));
+    this.peau = matiereCorps(modele, this.etats);
+    this.corps = new THREE.SkinnedMesh(modele.geometrie, this.peau);
+    this.fixe = fabriquer(mouvement.fixe ?? []);
+    this.fil = new THREE.SkinnedMesh(modele.filaire, new THREE.MeshBasicMaterial({ color: 0x6fb7ef, wireframe: true, transparent: true, opacity: 0.8 }));
     const inverses = OS.map((n) => new THREE.Matrix4().makeTranslation(...(REPOS[n]!.map((v) => -v) as V)));
     const sq = new THREE.Skeleton(this.os, inverses);
     for (const m of [this.corps, this.fil]) {
@@ -228,38 +254,32 @@ export class Acteur {
     this.corps.castShadow = this.corps.receiveShadow = true;
     const orange = new THREE.MeshBasicMaterial({ color: 0xff6a35, depthTest: false, transparent: true });
     const blanc = new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false, transparent: true });
+    const voile = new THREE.MeshBasicMaterial({ color: 0xff6a35, depthTest: false, transparent: true, opacity: 0.35 });
     OS_VISIBLES.forEach(() => this.squelette.add(new THREE.Mesh(cylindre, blanc)));
     POINTS_VISIBLES.forEach(() => {
       const halo = new THREE.Mesh(sphere, blanc);
       halo.scale.setScalar(0.022);
       const p = new THREE.Mesh(sphere, orange);
       p.scale.setScalar(0.017);
+      const lueur = new THREE.Mesh(sphere, voile);
+      lueur.scale.setScalar(0.034);
+      lueur.renderOrder = 9;
       const n = new THREE.Group();
-      n.add(halo, p);
+      n.add(lueur, halo, p);
       p.renderOrder = 12;
       halo.renderOrder = 11;
       this.squelette.add(n);
     });
     this.squelette.children.slice(0, OS_VISIBLES.length).forEach((o) => (o.renderOrder = 10));
-    this.groupe.add(this.corps, this.fil, this.squelette, this.materiel, fabriquer(mouvement.fixe ?? []), this.cables, ...this.os);
+    this.groupe.add(this.corps, this.fil, this.squelette, this.materiel, this.fixe, this.cables, ...this.os);
     this.colorer(cibles, aides);
     this.charger(kg);
     this.rendu("corps");
     this.aller(0);
   }
   colorer(cibles: readonly Zone[], aides: readonly Zone[]) {
-    const { zones, creux } = this.modele;
-    for (let i = 0; i < creux.length; i++) {
-      let k = 0, a = 0, f = 0;
-      for (const j of [0, 1]) {
-        const z = ZONES[zones[i * 4 + j]!]!, w = zones[i * 4 + 2 + j]! / 255;
-        if (cibles.includes(z)) k = Math.max(k, w);
-        else if (aides.includes(z)) a = Math.max(a, w);
-        if (z === "fessiers") f = cibles.includes(z) ? w : aides.includes(z) ? -w : 0;
-      }
-      this.couleurs.setXYZW(i, k, a, creux[i]! / 255, f);
-    }
-    this.couleurs.needsUpdate = true;
+    // Les abdos gainent presque partout : on ne les montre que lorsqu'ils sont la cible.
+    ZONES.forEach((z, i) => (this.etats[i + 1] = cibles.includes(z) ? 2 : aides.includes(z) && z !== "core" ? 1 : 0));
   }
   charger(kg: number) {
     this.kg = kg;
@@ -275,7 +295,8 @@ export class Acteur {
   }
   rendu(r: Rendu) {
     const s = r === "squelette";
-    this.corps.visible = !s;
+    this.corps.material = s ? this.cache : this.peau;
+    this.materiel.visible = this.fixe.visible = this.cables.visible = !s;
     this.fil.visible = this.squelette.visible = s;
   }
   aller(u: number, erreur?: string | null) {
@@ -314,8 +335,8 @@ export class Acteur {
     POINTS_VISIBLES.forEach((n, i) => enfants[OS_VISIBLES.length + i]!.position.set(...pose.pts[n]!));
   }
   liberer() {
-    this.corps.geometry.dispose();
-    (this.corps.material as THREE.Material).dispose();
+    this.peau.dispose();
+    this.cache.dispose();
     (this.fil.material as THREE.Material).dispose();
     this.corps.skeleton.dispose();
     this.groupe.traverse((o) => {

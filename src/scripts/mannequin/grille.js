@@ -1,0 +1,15 @@
+const { root } = params;
+for (const o of [...D.objects]) D.objects.remove(o);
+bpy.ops.wm.obj_import({ filepath: `${root}/lo.obj`, forward_axis: "Y", up_axis: "Z" });
+const o = D.objects[0];
+C.view_layer.objects.active = o;
+const m = o.modifiers.new("Grille", "REMESH");
+m.mode = "VOXEL";
+m.voxel_size = 0.019;
+m.adaptivity = 0;
+bpy.ops.object.modifier_apply({ modifier: m.name });
+const v = [], a = [];
+for (const x of o.data.vertices) v.push(+x.co[0].toFixed(5), +x.co[1].toFixed(5), +x.co[2].toFixed(5));
+for (const e of o.data.edges) a.push(e.vertices[0], e.vertices[1]);
+fs.write("grille.json", JSON.stringify({ v, a }));
+({ v: v.length / 3, a: a.length / 2 });

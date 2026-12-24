@@ -6,7 +6,7 @@ import { calculer, ERREURS, type Erreur } from "@/lib/exercises-3d/mouvement";
 import type { V } from "@/lib/exercises-3d/maths";
 import type { Zone } from "@/lib/exercises-3d/zones";
 import type { Tempo } from "@/lib/engine/execution";
-import { Acteur, cadrer, eclairer, lireMannequin, regler, sol, suivreCamera, type Mannequin, type Rendu } from "./moteur";
+import { Acteur, cadrer, eclairer, chargerMannequin, regler, sol, suivreCamera, type Mannequin, type Rendu } from "./moteur";
 
 export type Vue = "defaut" | "face" | "profil" | "dos";
 export interface Lecteur {
@@ -21,12 +21,7 @@ export interface Lecteur {
 }
 let modele: Promise<Mannequin> | null = null;
 function chargerModele() {
-  modele ??= fetch("/models/exercises-3d/mannequin.bin")
-    .then((r) => {
-      if (!r.ok) throw new Error("Mannequin indisponible");
-      return r.arrayBuffer();
-    })
-    .then(lireMannequin)
+  modele ??= chargerMannequin((nom) => `/models/exercises-3d/${nom}`)
     .catch((e) => {
       // Un échec réseau ne doit pas condamner les essais suivants.
       modele = null;
@@ -93,8 +88,10 @@ export async function creerLecteur(
   calque.hidden = true;
   const etiquettes = suivies.map((j: Articulation) => {
     const e = document.createElement("span");
-    calque.append(e);
-    return { j, e };
+    const valeur = document.createElement("b"), trait = document.createElement("i");
+    e.append(`${nomArticulation(j)} `, valeur);
+    calque.append(trait, e);
+    return { j, e, valeur, trait };
   });
   hote.append(rendu.domElement, calque);
   rendu.domElement.setAttribute("aria-hidden", "true");
@@ -120,16 +117,21 @@ export async function creerLecteur(
     const a = anglesPose(pts);
     const l = hote.clientWidth, h = hote.clientHeight;
     let precedent = -Infinity;
-    etiquettes.forEach(({ j, e }) => {
+    etiquettes.forEach(({ j, e, valeur, trait }) => {
       const p = pts[(j === "coude" ? "coude" : j === "epaule" ? "epaule" : j === "genou" ? "genou" : "hanche") + "G"] as V;
       point.set(...p).project(camera);
-      const x = (point.x * 0.5 + 0.5) * l;
-      let y = Math.min(h - 40, Math.max(64, (0.5 - point.y * 0.5) * h - 34));
+      const x = (point.x * 0.5 + 0.5) * l, y0 = (0.5 - point.y * 0.5) * h;
+      let y = Math.min(h - 40, Math.max(64, y0 - 46));
       if (Math.abs(y - precedent) < 34) y = precedent + 36;
       precedent = y;
-      const droite = x < l / 2;
-      e.textContent = `${nomArticulation(j)} ${Math.round(a[j][0]!)}°`;
-      e.style.transform = `translate(${Math.min(l - 108, Math.max(8, x + (droite ? 34 : -138)))}px, ${y}px)`;
+      const droite = x < l * 0.6;
+      valeur.textContent = `${Math.round(a[j][0]!)}°`;
+      const large = e.offsetWidth, gauche = Math.min(l - large - 8, Math.max(8, x + (droite ? 48 : -48 - large)));
+      e.style.transform = `translate(${gauche}px, ${y}px)`;
+      // Trait de rappel, de l'articulation au bord de l'étiquette.
+      const dx = gauche + (droite ? 0 : large) - x, dy = y + 14 - y0;
+      trait.style.width = `${Math.hypot(dx, dy)}px`;
+      trait.style.transform = `translate(${x}px, ${y0}px) rotate(${Math.atan2(dy, dx)}rad)`;
     });
   }
   function redimensionner() {

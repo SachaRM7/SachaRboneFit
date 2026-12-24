@@ -29,8 +29,20 @@ const COUDE = add(EPAULE, mul(DB, BRAS));
 const POIGNET = add(COUDE, mul(DB, AVANT));
 const HANCHE: V = [0.095, 0.94, 0];
 
+/** Articulations des doigts depuis le poignet : [le long de la main, vers le dos, vers le pouce]. */
+const DOIGTS: Record<string, [V, V, V]> = {
+  index: [[0.0866, -0.0077, 0.0219], [0.1259, -0.0089, 0.0191], [0.151, -0.0098, 0.017]],
+  majeur: [[0.0854, 0, 0], [0.1296, -0.0019, -0.0059], [0.1579, -0.0029, -0.01]],
+  annulaire: [[0.0778, -0.002, -0.0202], [0.1169, -0.0034, -0.0311], [0.1434, -0.0046, -0.0387]],
+  auriculaire: [[0.0665, -0.0077, -0.039], [0.0972, -0.0098, -0.0477], [0.1169, -0.0109, -0.0553]],
+  pouce: [[0.0249, -0.0236, 0.0262], [0.0502, -0.0401, 0.0412], [0.0761, -0.0514, 0.0622]],
+};
+/** Direction de chaque phalange du pouce, poing fermé, dans le même repère. */
+const POUCE_FERME: [V, V, V] = [[0.78, -0.6, -0.12], [0.62, -0.42, -0.66], [0.3, -0.02, -0.95]];
+const depuisPoignet = ([l, d, z]: V): V => [R2 * (l + d), R2 * (d - l), z];
+
 const CHAINE_BRAS = [
-  "clav", "epaule", "bras", "coude", "avant", "poignet", "main", "doigts", "phal", "bout", "pouce",
+  "clav", "epaule", "bras", "coude", "avant", "poignet", "main",
 ] as const;
 const CHAINE_JAMBE = ["fesse", "cuisse", "genou", "tibia", "pied", "orteils"] as const;
 const TRONC = ["bassin", "lombes", "thorax", "cou", "tete"] as const;
@@ -39,6 +51,7 @@ export const OS: string[] = [
   ...TRONC,
   ...(["G", "D"] as const).flatMap((c) => [
     ...CHAINE_BRAS.map((n) => n + c),
+    ...Object.keys(DOIGTS).flatMap((n) => [1, 2, 3].map((i) => n + i + c)),
     ...CHAINE_JAMBE.map((n) => n + c),
   ]),
 ];
@@ -53,10 +66,7 @@ const GAUCHE: Record<string, V> = {
   avant: COUDE,
   poignet: add(COUDE, mul(DB, AVANT * 0.5)),
   main: POIGNET,
-  doigts: add(POIGNET, mul(DB, 0.092)),
-  phal: add(POIGNET, mul(DB, 0.131)),
-  bout: add(POIGNET, mul(DB, 0.156)),
-  pouce: add(add(POIGNET, mul(DB, 0.03)), [0, 0, 0.03]),
+  ...Object.fromEntries(Object.entries(DOIGTS).flatMap(([n, a]) => a.map((p, i) => [`${n}${i + 1}`, add(POIGNET, depuisPoignet(p))]))),
   fesse: HANCHE,
   cuisse: HANCHE,
   genou: [0.1, 0.5, 0.005],
@@ -303,7 +313,8 @@ export function resoudre(s: Spec): Pose {
       const suivant = Math.acos(clamp(dot(db, bas), -1, 1)) / RAD;
       leve = i ? lerp(leve, suivant, 0.6) : suivant;
     }
-    const demi = slerp(qClav, qBras, 0.5);
+    // Le galbe de l'épaule suit l'élévation du bras, pas sa rotation sur lui-même.
+    const demi = qMul(qInv(vrille(qMul(qBras, qInv(qClav)), norm(sub(coude, epaule)))), qBras);
     const rel = qMul(qMain, qInv(qAvant));
     const axeAvant = norm(sub(poignet, coude));
     const tour = vrille(rel, axeAvant);
@@ -318,20 +329,21 @@ export function resoudre(s: Spec): Pose {
     const f = b.poing ?? (b.a && !b.paume ? 1 : 0.18);
     const relMain = (n: string) =>
       add(poignet, qRot(qMain, sub(REPOS[n + c]!, REPOS["main" + c]!)));
-    // Flexion des doigts vers la paume, autour de l'axe du pouce.
-    const plie = (deg: number) => qAxe([0, 0, 1], -k * deg * RAD);
-    const qDoigts = qMul(qMain, plie(f * 72)), qPhal = qMul(qDoigts, plie(f * 96));
-    const pDoigts = relMain("doigts");
-    poser("doigts" + c, pDoigts, qDoigts);
-    const pPhal = add(pDoigts, qRot(qDoigts, sub(REPOS["phal" + c]!, REPOS["doigts" + c]!)));
-    poser("phal" + c, pPhal, qPhal);
-    poser("bout" + c, add(pPhal, qRot(qPhal, sub(REPOS["bout" + c]!, REPOS["phal" + c]!))), qMul(qPhal, plie(f * 58)));
-    // Le pouce s'oppose : il passe sous la barre et vient se poser sur les doigts repliés.
-    const versMain = (long: number, paume: number, z: number): V =>
-      norm([k * R2 * (long - paume), -R2 * (long + paume), z]);
-    const ouvert = versMain(0.92, 0.15, 0.38), ferme = versMain(0.52, 0.76, -0.4);
-    const opposition = qAxe(norm(cross(ouvert, ferme)), f * Math.acos(clamp(dot(ouvert, ferme), -1, 1)));
-    poser("pouce" + c, relMain("pouce"), qMul(qMain, opposition));
+    // Chaque phalange plie autour de l'axe perpendiculaire à son doigt, vers la paume.
+    const monde = (v: V): V => { const w = depuisPoignet(v); return [w[0] * k, w[1], w[2]]; };
+    for (const [n, a] of Object.entries(DOIGTS)) {
+      const charn = ortho([0, 0, 1], norm(monde(sub(a[1], a[0]))), [1, 0, 0]);
+      let pos = relMain(n + "1"), rot = qMain;
+      for (const i of [0, 1, 2] as const) {
+        if (i) pos = add(pos, qRot(rot, monde(sub(a[i], a[i - 1]!))));
+        if (n === "pouce") {
+          // Le pouce s'oppose : il passe sous la barre et se pose sur les doigts repliés.
+          const repos = norm(monde(i < 2 ? sub(a[i + 1]!, a[i]) : [0.0161, -0.0109, 0.018])), ferme = norm(monde(POUCE_FERME[i]));
+          rot = qMul(qMain, qAxe(norm(cross(repos, ferme)), f * Math.acos(clamp(dot(repos, ferme), -1, 1))));
+        } else rot = qMul(rot, qAxe(charn, -k * f * [66, 92, 52][i]! * RAD));
+        poser(`${n}${i + 1}${c}`, pos, rot);
+      }
+    }
     const paumeMonde = qRot(qMain, mul([R2, R2, 0].map((v, i) => (i ? v : v * k)) as V, -1));
     const dirMain = qRot(qMain, REPERE_BRAS[c].d);
     pts["epaule" + c] = epaule;

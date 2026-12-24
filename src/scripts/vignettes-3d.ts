@@ -19,11 +19,11 @@ const PARALLELE = 3;
 
 const page3d = `
 import * as THREE from "three";
-import { Acteur, cadrer, eclairer, FOND, lireMannequin, regler, sol, suivreCamera } from "@/components/exercises/three/moteur";
+import { Acteur, cadrer, eclairer, chargerMannequin, FOND, regler, sol, suivreCamera } from "@/components/exercises/three/moteur";
 import { creerMouvement } from "@/lib/exercises-3d";
 let modele, rendu;
-window.preparer = (b64) => {
-  modele = lireMannequin(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer);
+window.preparer = async (fichiers) => {
+  modele = await chargerMannequin((nom) => fichiers[nom]);
   rendu = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   rendu.setSize(320, 240);
   regler(rendu);
@@ -55,7 +55,8 @@ async function main() {
   const { outputFiles } = await build({
     stdin: { contents: page3d, resolveDir: racine, loader: "ts" }, bundle: true, write: false, alias: { "@": path.join(racine, "src") }, logLevel: "error",
   });
-  const mannequin = (await fs.readFile("public/models/exercises-3d/mannequin.bin")).toString("base64");
+  const mannequin = Object.fromEntries(await Promise.all(["mannequin.bin", "relief.webp", "ombre.webp", "muscles.png"].map(async (nom) =>
+    [nom, `data:${nom.endsWith("bin") ? "application/octet-stream" : `image/${nom.split(".")[1]}`};base64,${(await fs.readFile(`public/models/exercises-3d/${nom}`)).toString("base64")}`])));
   await fs.mkdir(sortie, { recursive: true });
   const navigateur = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   let octets = 0;
@@ -63,7 +64,7 @@ async function main() {
     const p = await navigateur.newPage();
     await p.setContent("<body></body>");
     await p.addScriptTag({ content: outputFiles[0]!.text });
-    await p.evaluate((b) => (window as unknown as { preparer(b: string): void }).preparer(b), mannequin);
+    await p.evaluate((b) => (window as unknown as { preparer(b: Record<string, string>): Promise<void> }).preparer(b), mannequin);
     for (let i = k; i < taches.length; i += PARALLELE) {
       const b64 = await p.evaluate((t) => (window as unknown as { vignette(...a: typeof t): string }).vignette(...t), taches[i]!);
       const image = Buffer.from(b64, "base64");

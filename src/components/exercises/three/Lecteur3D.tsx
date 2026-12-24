@@ -156,7 +156,7 @@ export function Lecteur3D({ id, nom, cibles, aides = [], chargeInitiale = null, 
             </button>
           )
         )}
-        {!compact && <p className={styles.note}>Démonstration simplifiée, non validée par un professionnel. La couleur indique les muscles ciblés. Corps adapté de <a href="/models/exercises-3d/ATTRIBUTION.txt" target="_blank" rel="noreferrer">BodyParts3D, © DBCLS, CC BY-SA 2.1 JP</a>.</p>}
+        {!compact && <p className={styles.note}>Démonstration simplifiée, non validée par un professionnel. La couleur indique les muscles ciblés. Corps adapté de <a href="/models/exercises-3d/ATTRIBUTION.txt" target="_blank" rel="noreferrer">MHR, © Meta, Apache 2.0</a>.</p>}
       </div>
     </section>
   );
