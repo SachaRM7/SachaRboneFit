@@ -15,7 +15,7 @@ _,D,_=relief(p,n,g); Z=np.full((len(ZONES),len(p)),-1.)
 for i,(ca,z,_,_) in enumerate(M):
     if z: Z[ZONES.index(z)]=np.maximum(Z[ZONES.index(z)],D[i]+dict(core=.007,quadriceps=.009,avant_bras=.007,mollets=.007,ischios=.006,haut_dos=.006,epaules=.006,triceps=.006).get(z,.0045))
 ax=np.abs(p[:,0]); y=p[:,1]
-r=(((ax-.062)/.078)**4+((y-.918)/.07)**4)**.25; Z[ZONES.index("fessiers")]=np.where((p[:,2]<-.015)&(g[:,1]<.3),(1-r)*.07,-1)
+r=(((ax-.07)/.11)**4+((y-.918)/.07)**4)**.25; Z[ZONES.index("fessiers")]=np.where((p[:,2]<.012)&(g[:,1]<.3),(1-r)*.07,-1)
 co=np.where((y>1.45)&(ax<.075)&(g[:,1]<.05),np.minimum(y-1.468,1.57-y),-1); Z[ZONES.index("cou")]=np.maximum(Z[ZONES.index("cou")]*(y>1.45),co*(Z[ZONES.index("haut_dos")]<=0))
 b=Z.argmax(0); d=Z.max(0); im=np.zeros((T,T,2)); im[l,c,0]=np.where(d>0,b+1,0); im[l,c,1]=np.clip(d/.012,0,1)*255
 for _ in range(8):
