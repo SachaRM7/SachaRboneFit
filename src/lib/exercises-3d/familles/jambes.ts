@@ -99,7 +99,7 @@ const presse45 = (une?: boolean): Mouvement => {
     return { ...s, ...deux({ a: add(bassin, [0.29, -0.09, 0.15]), pouce: Zv, coude: [0.7, 0, -1] }) };
   };
   return assembler(spec, {
-    premier: "excentrique", vue: -117, haut: 10, charge: { ...CHARGES.disques, defaut: 120, max: 500, pas: 10 }, erreurs: ["genoux", "amplitude"],
+    premier: "excentrique", vue: une ? 117 : -117, haut: 10, charge: { ...CHARGES.disques, defaut: 120, max: 500, pas: 10 }, erreurs: ["genoux", "amplitude"],
     fixe: [
       boite(dossier([0, 0.2, -0.17]), [0.46, 0.56, 0.09], "coussin", q), boite(dossier([0, 0.66, -0.18]), [0.46, 0.32, 0.13], "coussin", q),
       boite(add(bassin, [0, -0.155, 0.08]), [0.46, 0.07, 0.5], "coussin", euler([-5, 0, 0])),
@@ -141,7 +141,7 @@ export const presse = (o: { mollets?: boolean; horizontale?: boolean; une?: bool
     return { ...s, ...deux({ a: add(bassin, [0.29, -0.09, 0.15]), pouce: Zv, coude: [0.7, 0, -1] }) };
   };
   return assembler(spec, {
-    premier: o.mollets ? "concentrique" : "excentrique", vue: -108, haut: 9, charge: CHARGES.pile, erreurs: o.mollets ? ["amplitude"] : ["genoux", "amplitude"],
+    premier: o.mollets ? "concentrique" : "excentrique", vue: o.une ? 108 : -108, haut: 9, charge: CHARGES.pile, erreurs: o.mollets ? ["amplitude"] : ["genoux", "amplitude"],
     fixe: [
       boite(add(bassin, qRot(q, [0, 0.33, -0.17])), [0.46, 0.8, 0.09], "coussin", q), boite(add(bassin, [0, -0.155, 0.08]), [0.46, 0.07, 0.5], "coussin"),
       ...[-1, 1].flatMap((k) => [
@@ -150,7 +150,7 @@ export const presse = (o: { mollets?: boolean; horizontale?: boolean; une?: bool
         tube([k * 0.29, bassin[1] - 0.09, -0.31], [k * 0.29, bassin[1] - 0.09, -0.17], 0.016, "acier"), tube([k * 0.29, bassin[1] - 0.09, -0.3], [k * 0.2, bassin[1] - 0.16, -0.3], 0.014, "acier"),
       ]),
       ...[-0.92, -0.5, 0.82].map((z) => tube([-0.3, 0.04, z], [0.3, 0.04, z], 0.026)),
-      ...colonne([0.72, 0, -0.35]),
+      ...colonne([o.une ? -0.72 : 0.72, 0, -0.35]),
     ],
     // Même repère que la presse à 45° : Y vers les pieds, Z vers les orteils.
     mobile: { plateau: [boite([0, -0.02, 0.08], [0.62, 0.04, 0.46], "cadre"), ...[-1, 1].map((k) => tube([k * 0.3, -0.05, 0.05], [k * 0.3, -0.05, sol - bassin[1] - 0.14], 0.026))] },

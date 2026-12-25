@@ -1,6 +1,6 @@
 import type { Matiere, Piece, Placement } from "./accessoires";
 import { add, cross, len, lerpV, mul, norm, ortho, qBase, sub, type V } from "./maths";
-import { resoudre, type Pose, type Spec } from "./squelette";
+import { resoudre, type Cote, type Pose, type Spec } from "./squelette";
 
 export interface Cable {
   pts: V[];
@@ -44,6 +44,8 @@ export interface Mouvement {
   /** Points du décor à garder dans le cadre. */
   voir?: V[];
   erreurs?: readonly Erreur[];
+  /** Exercice à un bras ou une jambe : le côté qui travaille. Absent, les deux côtés travaillent. */
+  seul?: { bras?: Cote; jambe?: Cote };
 }
 export interface Image3D {
   spec: Spec;

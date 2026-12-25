@@ -148,6 +148,28 @@ function filmer(id: string, o: { erreur?: string; reps?: number; duree?: number;
   }
   return c.reps;
 }
+describe("exercices à un seul côté", () => {
+  /** Amplitude d'un membre sur tout le geste, en degrés cumulés. */
+  const bouge = (id: string, joints: readonly ("coude" | "epaule" | "hanche" | "genou")[], cote: 0 | 1) => {
+    const a = Array.from({ length: 13 }, (_, i) => anglesPose(calculer(creerMouvement(id)!, i / 12).pose.pts));
+    return joints.reduce((s, j) => { const v = a.map((x) => x[j][cote]!); return s + Math.max(...v) - Math.min(...v); }, 0);
+  };
+  it("un exercice nommé « une jambe » ou « un bras » précise son côté", () => {
+    const nommes = TOUS.filter((id) => /single-(arm|leg)|pistol|bulgarian/.test(id));
+    expect(nommes.length).toBeGreaterThan(40);
+    expect(nommes.filter((id) => !creerMouvement(id)!.seul)).toEqual([]);
+  });
+  it("le bras coloré est bien celui qui bouge", () => {
+    for (const id of TOUS) {
+      const cote = creerMouvement(id)!.seul?.bras;
+      // Pompe à un bras : la main libre suit le corps, l'appui se juge à la vue.
+      if (!cote || id === "street-40") continue;
+      const g = bouge(id, ["coude", "epaule"], 0), d = bouge(id, ["coude", "epaule"], 1);
+      expect(cote === "G" ? g > d : d > g, id).toBe(true);
+    }
+  });
+});
+
 describe("correcteur", () => {
   const corrigeables = TOUS.filter((id) => reference(creerMouvement(id)!));
   it("couvre l'essentiel du répertoire", () => {

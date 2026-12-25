@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { INDICE, OS, REPOS } from "@/lib/exercises-3d/squelette";
-import { ZONES, type Zone } from "@/lib/exercises-3d/zones";
+import { ZONES, ZONES_MEMBRE, type Zone } from "@/lib/exercises-3d/zones";
 import type { Matiere, Piece, Placement } from "@/lib/exercises-3d/accessoires";
 import type { Image3D, Mouvement } from "@/lib/exercises-3d/mouvement";
 import { calculer } from "@/lib/exercises-3d/mouvement";
@@ -183,7 +183,8 @@ const POINTS_VISIBLES = [...new Set(OS_VISIBLES.flat())];
 
 /**
  * Peau, short et muscles sont peints au pixel. `muscles` donne le numéro de zone (rouge)
- * et la distance à son bord (vert) ; `etats` dit pour chaque zone : 0 rien, 1 soutien, 2 ciblée.
+ * et la distance à son bord (vert) ; `etats` dit pour chaque zone : 0 rien, 1 soutien, 2 ciblée,
+ * plus 10 si seul le côté gauche travaille, plus 20 si c'est le droit.
  */
 function matiereCorps(modele: Mannequin, etats: number[]) {
   const m = new THREE.MeshStandardMaterial({ normalMap: modele.relief, normalScale: new THREE.Vector2(1.2, 1.2), roughness: 0.46, metalness: 0 });
@@ -201,14 +202,18 @@ function matiereCorps(modele: Mannequin, etats: number[]) {
         vec3 toile = uTissu * mix(1.0, 1.35, step(0.983, vRepos.y));
         ivec2 texel = ivec2(vDetail * vec2(textureSize(uMuscles, 0)));
         int zone = int(texelFetch(uMuscles, texel, 0).r * 255.0 / 14.0 + 0.5);
-        float etat = uEtats[zone];
+        float brut = uEtats[zone];
+        float cote = floor(brut / 10.0 + 0.01);
+        float etat = brut - cote * 10.0;
+        // Un seul côté : l'autre reste gris, avec un fondu au milieu du corps.
+        float actifCote = cote < 0.5 ? 1.0 : smoothstep(-0.006, 0.006, cote < 1.5 ? vRepos.x : -vRepos.x);
         // Sous le short, seuls les fessiers se devinent.
         etat *= mix(1.0, zone == ${ZONES.indexOf("fessiers") + 1} ? 1.0 : 0.0, tissu);
         // Distance au bord du muscle : positive dedans (12 mm), négative dehors (30 mm).
         float bord = texture2D(uMuscles, vDetail).g * 2.0 - 1.0;
         float actif = step(0.5, etat), cible = step(1.5, etat);
-        float plein = actif * smoothstep(-0.03, 0.6, bord);
-        halo = actif * (1.0 - plein) * exp(min(bord, 0.0) * 2.4) * smoothstep(-1.0, -0.7, bord) * (1.0 - tissu);
+        float plein = actifCote * actif * smoothstep(-0.03, 0.6, bord);
+        halo = actifCote * actif * (1.0 - plein) * exp(min(bord, 0.0) * 2.4) * smoothstep(-1.0, -0.7, bord) * (1.0 - tissu);
         chaud = plein * cible * (1.0 - tissu);
         vec3 base = mix(uPeau, toile, tissu);
         base = mix(base, uLisere, halo * 0.88);
@@ -283,7 +288,12 @@ export class Acteur {
   }
   colorer(cibles: readonly Zone[], aides: readonly Zone[]) {
     // Les abdos gainent presque partout : on ne les montre que lorsqu'ils sont la cible.
-    ZONES.forEach((z, i) => (this.etats[i + 1] = cibles.includes(z) ? 2 : aides.includes(z) && z !== "core" ? 1 : 0));
+    const { seul } = this.mouvement;
+    ZONES.forEach((z, i) => {
+      const etat = cibles.includes(z) ? 2 : aides.includes(z) && z !== "core" ? 1 : 0;
+      const cote = (["bras", "jambe"] as const).map((m) => (ZONES_MEMBRE[m].includes(z) ? seul?.[m] : undefined)).find(Boolean);
+      this.etats[i + 1] = etat && cote ? etat + (cote === "G" ? 10 : 20) : etat;
+    });
   }
   charger(kg: number) {
     this.kg = kg;
