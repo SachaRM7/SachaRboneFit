@@ -7,7 +7,7 @@ import {
   allerRetour, assembler, avecPort, cables, caler, CHARGES, debout, DEBOUT, deux, equilibrer, etapes, HALT, jambes, EP, hauteur, leviers, milieuEpaules,
   neg, pendre, pieds, PORTS, RELACHE, sangles, surPointe, TENU2, X, Y, Zv, type NomPort, type Port,
 } from "../gestes";
-import { CHEVILLE, CUISSE, INDICE, surThorax, type Bras, type Jambe, type Spec } from "../squelette";
+import { AVANT_PIED, CHEVILLE, CUISSE, INDICE, surThorax, type Bras, type Jambe, type Spec } from "../squelette";
 
 const E_SQUAT: Erreur[] = ["genoux", "dos-rond", "talons", "amplitude"];
 const E_CHARNIERE: Erreur[] = ["dos-rond", "cambre", "amplitude"];
@@ -85,51 +85,77 @@ export const hack = (o: { inverse?: boolean; v?: boolean } = {}): Mouvement => {
     suite: (p, u) => ({ o: { chariot: pose(k > 0 ? p.pts.bassin! : add([0, 0.88, -0.36], mul(dir, -u * (k > 0 ? 0.46 : 0.36))), euler([a - 90, 0, 0])) } }),
   });
 };
-export const presse = (o: { mollets?: boolean; horizontale?: boolean; une?: boolean } = {}): Mouvement => {
-  const h = o.horizontale;
-  // 45° : assis au sol, on pousse un chariot vers le haut. Horizontale : le siège recule.
-  const pousse: V = h ? [0, 0.05, 1] : norm([0, 0.72, 0.69]);
-  const incl = h ? -28 : -40;
-  const pied = h ? -8 : -46;
-  const fin = o.mollets ? 0.835 : 0.83, debut = o.mollets ? 0.835 : 0.47;
-  const bassin: V = h ? [0, 0.52, -0.15] : [0, 0.32, -0.3];
+/** Presse à 45° : siège haut, plateforme presque verticale qui monte le long de deux rails. */
+const presse45 = (une?: boolean): Mouvement => {
+  const bassin: V = [0, 0.54, -0.3];
+  const rail: V = norm([0, 0.94, 1]), incl = -28, pied = -84;
+  const q = euler([incl, 0, 0]), qPied = euler([pied, 0, 0]);
+  const dossier = (v: V) => add(bassin, qRot(q, v));
+  const cheville = (u: number) => add(bassin, add([0, 0.22, 0.49], mul(rail, lerp(0.3, 0, u))));
   const spec = (u: number): Spec => {
-    const l = o.mollets ? lerp(0.79, 0.86, u) : lerp(fin, debut, u);
-    const c = add(bassin, add(mul(pousse, l), [0, 0, 0]));
-    const m = o.mollets ? lerp(-20, 32, u) : 0;
-    const j: Jambe = { a: [0.13, c[1], c[2]], cap: 8, pointe: pied + m, orteils: o.mollets ? m * 0.6 : 0, genou: [0.3, 1, 0.2] };
-    const s = debout({ bassin, r: [incl, 0, 0], dos: [8, 0, 0], cou: [12, 0, 0], ...jambes(j) });
-    if (o.une) s.jd = { a: [-0.2, h ? 0.12 : 0.13, bassin[2] + 0.62], cap: 8, genou: [-0.2, 1, 0.3] };
-    return { ...s, bg: { a: add(bassin, [0.27, -0.02, 0.06]), pouce: Zv, coude: [0.7, 0, -1] }, bd: { a: add(bassin, [-0.27, -0.02, 0.06]), pouce: Zv, coude: [-0.7, 0, -1] } };
+    const c = cheville(u);
+    const s = debout({ bassin, r: [incl, 0, 0], dos: [0, 0, 0], cou: [16, 0, 0], ...jambes({ a: [0.19, c[1], c[2]], cap: 6, pointe: pied, genou: [0.75, 1, 0.2] }) });
+    if (une) s.jd = { a: [-0.17, CHEVILLE, bassin[2] + 0.5], cap: 8, genou: [-0.2, 1, 0.3] };
+    return { ...s, ...deux({ a: add(bassin, [0.29, -0.09, 0.15]), pouce: Zv, coude: [0.7, 0, -1] }) };
   };
-  const nPlaque = qRot(euler([pied, 0, 0]), Y);
   return assembler(spec, {
-    premier: o.mollets ? "concentrique" : "excentrique", vue: h ? -48 : -48, haut: h ? 12 : 16, charge: h ? CHARGES.pile : { ...CHARGES.disques, defaut: 120, max: 500, pas: 10 }, erreurs: o.mollets ? ["amplitude"] : ["genoux", "amplitude"],
+    premier: "excentrique", vue: -117, haut: 10, charge: { ...CHARGES.disques, defaut: 120, max: 500, pas: 10 }, erreurs: ["genoux", "amplitude"],
     fixe: [
-      boite(add(bassin, qRot(euler([incl, 0, 0]), [0, 0.28, -0.16])), [0.44, 0.78, 0.08], "coussin", euler([incl, 0, 0])),
-      boite(add(bassin, [0, -0.145, 0.06]), [0.44, 0.07, 0.36], "coussin"),
-      ...[-1, 1].flatMap((s) => [
-        tube([s * 0.27, bassin[1] - 0.1, bassin[2] - 0.05], [s * 0.27, bassin[1] - 0.02, bassin[2] + 0.13], 0.018, "acier"),
-        tube([s * 0.36, 0.04, -0.75], [s * 0.36, 0.04, 0.95], 0.032),
-        ...(h ? [] : [tube([s * 0.36, 0.1, 0.02], [s * 0.36, 1.35, 0.98], 0.028, "acier" as const), tube([s * 0.36, 1.35, 0.98], [s * 0.36, 0.04, 0.95], 0.03)]),
-        tube([s * 0.2, 0.04, bassin[2] - 0.2], add(bassin, [s * 0.2, -0.16, -0.05]), 0.026),
+      boite(dossier([0, 0.2, -0.17]), [0.46, 0.56, 0.09], "coussin", q), boite(dossier([0, 0.66, -0.18]), [0.46, 0.32, 0.13], "coussin", q),
+      boite(add(bassin, [0, -0.155, 0.08]), [0.46, 0.07, 0.5], "coussin", euler([-5, 0, 0])),
+      ...[-1, 1].flatMap((k) => [
+        tube([k * 0.42, 0.04, -0.92], [k * 0.42, 0.04, 0.8], 0.034), tube([k * 0.42, 0.06, -0.26], [k * 0.42, 1.0, 0.74], 0.03), tube([k * 0.42, 1.0, 0.75], [k * 0.42, 0.04, 0.75], 0.03),
+        tube([k * 0.19, 0.04, -0.9], dossier([k * 0.19, 0.36, -0.22]), 0.034), tube([k * 0.19, 0.04, -0.14], [k * 0.19, bassin[1] - 0.18, -0.06], 0.028), tube([k * 0.19, 0.04, -0.5], [k * 0.19, bassin[1] - 0.18, -0.42], 0.026),
+        tube([k * 0.29, bassin[1] - 0.09, -0.21], [k * 0.29, bassin[1] - 0.09, -0.07], 0.016, "acier"), tube([k * 0.29, bassin[1] - 0.09, -0.2], [k * 0.2, bassin[1] - 0.16, -0.2], 0.014, "acier"),
       ]),
-      tube([-0.36, 0.04, -0.75], [0.36, 0.04, -0.75], 0.03), tube([-0.36, 0.04, 0.95], [0.36, 0.04, 0.95], 0.03),
+      ...[-0.9, -0.5, -0.14].map((z) => tube([-0.42, 0.04, z], [0.42, 0.04, z], 0.024)),
     ],
+    // Repère de la plateforme : Y vers les pieds, Z vers les orteils.
     mobile: {
       plateau: (kg) => [
-        boite([0, -0.025, 0.06], [0.7, 0.05, 0.56], "coussin"),
-        ...(h ? [] : [-1, 1].map((s) => tube([s * 0.24, -0.05, 0.1], [s * 0.24, -0.05, 0.42], 0.024))),
-        ...(h ? [] : [-1, 1].flatMap((s) => [
-          tube([s * 0.24, -0.05, 0.41], [s * 0.66, -0.05, 0.41], 0.022, "acier" as const),
-          ...Array.from({ length: Math.min(7, Math.ceil(kg / 40)) }, (_, i) => disque([s * (0.44 + i * 0.05), -0.05, 0.41], X, 0.215, 0.046)),
-        ])),
+        boite([0, -0.02, 0.1], [0.72, 0.04, 0.44], "cadre"), tube([-0.72, -0.11, 0.2], [0.72, -0.11, 0.2], 0.024, "acier"),
+        ...[-1, 1].flatMap((k) => [
+          tube([k * 0.3, -0.03, 0.2], [k * 0.3, -0.12, 0.2], 0.026), tube([k * 0.42, -0.11, 0.2], [k * 0.42, -0.06, -0.14], 0.024),
+          ...Array.from({ length: Math.min(6, Math.ceil(kg / 40)) }, (_, i) => disque([k * (0.5 + i * 0.045), -0.11, 0.2], X, 0.18, 0.042)),
+        ]),
       ],
     },
-    suite: (_p, u) => {
-      const l = o.mollets ? lerp(0.79, 0.86, u) : lerp(fin, debut, u);
-      return { o: { plateau: pose(add(add(bassin, mul(pousse, l)), mul(nPlaque, -CHEVILLE - (o.mollets ? 0.02 : 0))), euler([pied, 0, 0])) } };
-    },
+    suite: (_p, u) => ({ o: { plateau: pose(add(cheville(u), qRot(qPied, [0, -CHEVILLE, 0])), qPied) } }),
+  });
+};
+/** Presse à 45°, ou horizontale : la plateforme, debout devant les pieds, glisse sur deux rails. */
+export const presse = (o: { mollets?: boolean; horizontale?: boolean; une?: boolean } = {}): Mouvement => {
+  if (!o.horizontale) return presse45(o.une);
+  const incl = -24, pied = -84, sol = 0.2;
+  const q = euler([incl, 0, 0]), qPied = euler([pied, 0, 0]);
+  const bassin: V = [0, 0.5, -0.4];
+  // Hauteur de l'avant du pied au-dessus de la cheville : elle varie quand la cheville tourne.
+  const avant = (a: number) => qRot(euler([a, 0, 0]), AVANT_PIED)[1];
+  const spec = (u: number): Spec => {
+    const m = o.mollets ? lerp(-16, 34, u) : 0;
+    const s = debout({
+      bassin, r: [incl, 0, 0], dos: [0, 0, 0], cou: [14, 0, 0],
+      ...jambes({ a: [0.15, bassin[1] + 0.14 + avant(pied) - avant(pied + m), bassin[2] + (o.mollets ? lerp(0.77, 0.83, u) : lerp(0.82, 0.47, u))], cap: 4, pointe: pied + m, orteils: m * 0.6, genou: [0.4, 1, 0.2] }),
+    });
+    if (o.une) s.jd = { a: [-0.16, CHEVILLE, bassin[2] + 0.46], cap: 8, genou: [-0.2, 1, 0.3] };
+    return { ...s, ...deux({ a: add(bassin, [0.29, -0.09, 0.15]), pouce: Zv, coude: [0.7, 0, -1] }) };
+  };
+  return assembler(spec, {
+    premier: o.mollets ? "concentrique" : "excentrique", vue: -108, haut: 9, charge: CHARGES.pile, erreurs: o.mollets ? ["amplitude"] : ["genoux", "amplitude"],
+    fixe: [
+      boite(add(bassin, qRot(q, [0, 0.33, -0.17])), [0.46, 0.8, 0.09], "coussin", q), boite(add(bassin, [0, -0.155, 0.08]), [0.46, 0.07, 0.5], "coussin"),
+      ...[-1, 1].flatMap((k) => [
+        tube([k * 0.3, 0.04, -0.95], [k * 0.3, 0.04, 0.85], 0.032), tube([k * 0.3, sol, -0.02], [k * 0.3, sol, 0.8], 0.02, "acier"), tube([k * 0.3, sol + 0.03, 0.8], [k * 0.3, 0.04, 0.8], 0.028), tube([k * 0.3, sol + 0.03, -0.02], [k * 0.3, 0.04, -0.02], 0.028),
+        tube([k * 0.19, 0.04, -0.9], add(bassin, qRot(q, [k * 0.19, 0.4, -0.22])), 0.03), tube([k * 0.19, 0.04, -0.5], [k * 0.19, bassin[1] - 0.18, -0.5], 0.028),
+        tube([k * 0.29, bassin[1] - 0.09, -0.31], [k * 0.29, bassin[1] - 0.09, -0.17], 0.016, "acier"), tube([k * 0.29, bassin[1] - 0.09, -0.3], [k * 0.2, bassin[1] - 0.16, -0.3], 0.014, "acier"),
+      ]),
+      ...[-0.92, -0.5, 0.82].map((z) => tube([-0.3, 0.04, z], [0.3, 0.04, z], 0.026)),
+      ...colonne([0.72, 0, -0.35]),
+    ],
+    // Même repère que la presse à 45° : Y vers les pieds, Z vers les orteils.
+    mobile: { plateau: [boite([0, -0.02, 0.08], [0.62, 0.04, 0.46], "cadre"), ...[-1, 1].map((k) => tube([k * 0.3, -0.05, 0.05], [k * 0.3, -0.05, sol - bassin[1] - 0.14], 0.026))] },
+    // L'avant du pied reste posé : c'est lui qui place la plateforme, même quand la cheville tourne.
+    suite: (p) => ({ o: { plateau: pose(add([0, p.pts.avantPiedG![1], p.pts.avantPiedG![2]], qRot(qPied, [0, -0.015, -0.13])), qPied) } }),
   });
 };
 export const ceinture = (): Mouvement => {
