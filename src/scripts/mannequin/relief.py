@@ -67,8 +67,8 @@ def relief(v,N,g,gain=1.0):
         w=max(d.max()*.8,.004); x=np.clip(d/w,0,1)
         # Fibres : de fines stries dans la longueur du muscle, qui ondulent un peu.
         a=(P-P.mean(0))*[Rm if c not in "FB" else 1,1]; w_,V_=np.linalg.eigh(a.T@a); m_=(q[:,:2]-P.mean(0))*[Rm if c not in "FB" else 1,1]; u_,v_=m_@V_[:,0],m_@V_[:,1]
-        fib=.00020*np.sin(2*np.pi*(u_/.0105+.45*np.sin(v_*38+i)+.25*np.sin(v_*91+2*i)))*np.clip(d/.006,0,1)*ok
+        fib=(.00008 if z=="pectoraux" else .00020)*np.sin(2*np.pi*(u_/.0105+.45*np.sin(v_*38+i)+.25*np.sin(v_*91+2*i)))*np.clip(d/.006,0,1)*ok
         stries=np.where(d>dmax,fib,stries); dmax=np.maximum(dmax,d)
-        h=np.maximum(h,ok*H*FORCE[c]*(.55 if z=="core" else 1)*(1-(1-x)**2.3)*(d>0)); D[i]=np.where(ok>.3,np.minimum(d,(ok-.3)*.03),-1)
+        h=np.maximum(h,ok*H*FORCE[c]*{"core":.55,"pectoraux":.9}.get(z,1)*(1-(1-x)**2.3)*(d>0)); D[i]=np.where(ok>.3,np.minimum(d,(ok-.3)*.03),-1)
         creux=np.maximum(creux,ok*np.exp(-(d/.0035)**2))
     return gain*(h+stries-.0010*creux*(h<.003)),D,creux

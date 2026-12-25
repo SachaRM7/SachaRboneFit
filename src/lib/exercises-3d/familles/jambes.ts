@@ -340,16 +340,16 @@ export const montee = (port: NomPort, h: number, o: { genou?: boolean; descente?
 // --- Machines à jambes ----------------------------------------------------------
 const bati = (z = -0.15): Piece[] => [tube([0, 0.03, z - 0.45], [0, 0.03, 0.4], 0.035), tube([-0.3, 0.03, z - 0.45], [0.3, 0.03, z - 0.45], 0.03), tube([-0.28, 0.03, 0.4], [0.28, 0.03, 0.4], 0.03)];
 /** Assis, mains aux poignées de chaque côté du siège. */
-export const assisMachine = (h: number, r = -14): Spec => {
-  const s = debout({ bassin: [0, h + 0.115, 0], r: [r, 0, 0], dos: [4, 0, 0] });
-  return { ...s, ...deux({ a: [0.29, h + 0.02, 0.02], pouce: Zv, coude: [0.5, 0, -1] }) };
+export const assisMachine = (h: number, r = -20): Spec => {
+  const s = debout({ bassin: [0, h + 0.115, 0], r: [r, 0, 0], dos: [0, 0, 0], cou: [6, 0, 0] });
+  return { ...s, ...deux({ a: [0.28, h - 0.07, -0.13], pouce: Zv, coude: [0.5, 0, -1] }) };
 };
-export const siegeMachine = (h: number, r = -14): Piece[] => {
+export const siegeMachine = (h: number, r = -20): Piece[] => {
   const q = euler([r, 0, 0]);
   return [
     boite([0, h - 0.035, 0.1], [0.42, 0.07, 0.46], "coussin"), boite(add([0, h + 0.115, 0], qRot(q, [0, 0.33, -0.165])), [0.38, 0.72, 0.07], "coussin", q),
     tube([0, h - 0.06, 0.05], [0, 0.03, -0.05], 0.045), tube([0, h - 0.06, -0.05], add([0, h + 0.115, 0], qRot(q, [0, 0.3, -0.22])), 0.03),
-    ...[-1, 1].map((k) => tube([k * 0.29, h - 0.05, 0.02], [k * 0.29, h + 0.09, 0.02], 0.016, "acier")), ...bati(),
+    ...[-1, 1].flatMap((k) => [tube([k * 0.28, h - 0.07, -0.2], [k * 0.28, h - 0.07, 0.02], 0.016, "acier"), tube([k * 0.28, h - 0.07, 0.02], [k * 0.15, h - 0.07, 0.02], 0.016, "acier")]), ...bati(),
   ];
 };
 /** Bras de levier : un pivot, un boudin, une charge. */

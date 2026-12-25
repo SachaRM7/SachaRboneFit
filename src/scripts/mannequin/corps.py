@@ -16,8 +16,8 @@ def lisser(x,f,tours,k=None,a=.6):
 N0=normales(v0,f0); h0=lisser(masse(v0,N0,g0),f0,6); p0=v0+N0*h0[:,None]
 # Cou : au-dessus de la pomme d'Adam, mâchoire et visage sont ramenés sur une colonne lisse.
 def colonne(p):
-    q=p.copy(); y=p[:,1]; c=np.array([0,-.012]); r=p[:,[0,2]]-c-np.c_[0*y,.10*np.clip(y-1.49,0,.1)]; c_=1-.10*sm(1.500,1.560,y)-.30*sm(1.560,1.610,y); m=np.hypot(r[:,0]/(.066*c_),r[:,1]/(.070*c_)); t=sm(1.468,1.498,y)
-    e=np.where(m>1,1/np.maximum(m,1e-6),1); e=1+(e-1)*t; q[:,[0,2]]=p[:,[0,2]]-r+r*e[:,None]; return q
+    q=p.copy(); y=p[:,1]; c=np.array([0,-.012]); r=p[:,[0,2]]-c-np.c_[0*y,.10*np.clip(y-1.49,0,.1)]; c_=1-.10*sm(1.500,1.560,y)-.30*sm(1.560,1.610,y); m=np.hypot(r[:,0]/(.0635*c_),r[:,1]/(.080*c_)); t=sm(1.468,1.498,y)
+    e=1+(1/np.maximum(m,.35)-1)*t; q[:,[0,2]]=p[:,[0,2]]-r+r*e[:,None]; return q
 kc=(p0[:,1]>1.462)&(np.hypot(p0[:,0],p0[:,2])<.17)&(np.abs(p0[:,0])<.105)&(g0[:,1]<.05)&(p0[:,1]>1.462+.6*np.maximum(np.abs(p0[:,0])-.062,0))
 p0=np.where((kc&(np.abs(p0[:,0])<.10))[:,None],colonne(p0),p0); p0=lisser(p0,f0,30,kc)
 P0=normales(p0,f0)
@@ -36,7 +36,7 @@ def habiller(p,c,y,br):
 # Tête : un ovale lisse remplace le visage. Le cou est conservé et rentre dedans.
 def oeuf(q):
     e=lambda c,r:(lambda k0,k1:k0*(k0-1)/np.maximum(k1,1e-9))(np.linalg.norm((q-c)/r,axis=1),np.linalg.norm((q-c)/np.array(r)**2,axis=1))
-    a,b=e(np.array([0,1.672,-.002]),[.0735,.085,.081]),e(np.array([0,1.634,.018]),[.0590,.092,.064]); k=.045; h=np.maximum(k-abs(a-b),0)/k
+    a,b=e(np.array([0,1.676,-.012]),[.0662,.074,.082]),e(np.array([0,1.636,.026]),[.0548,.090,.058]); k=.08; h=np.maximum(k-abs(a-b),0)/k
     return np.minimum(a,b)-h*h*k/4
 CT=np.array([0,1.655,.008])
 def ovale(nu,nv):
@@ -48,12 +48,19 @@ def ovale(nu,nv):
     i=np.arange(nu*nv).reshape(nv,nu); i=(np.arange(nv)[:,None]*(nu+1)+np.arange(nu)).ravel(); f=np.concatenate([np.c_[i,i+1,i+nu+1],np.c_[i+1,i+nu+2,i+nu+1]])
     P=p[f]; ok=np.linalg.norm(np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]),axis=1)>1e-9
     return p,f[ok],uv
+def courbe(y,Y,V):
+    """Courbe sans angle : un angle dans la correction se verrait comme un pli sur la peau."""
+    t=np.arange(.6,1.8,.002); v=np.interp(t,Y,V); n=np.arange(-30,31); w=np.exp(-(n/10.)**2); return np.interp(y,t,np.convolve(np.pad(v,30,"edge"),w/w.sum(),"valid"))
 def affiner(p,g):
     """Largeurs mesurées sur la vidéo : buste plus étroit, épaules rapprochées et plus basses. Appliqué à la
     fin : les contours des muscles restent dessinés sur le corps d'avant. Même décalage dans squelette.ts."""
     q=p.copy(); y=p[:,1]; b=np.clip(g[:,1],0,1); s=np.sign(p[:,0]); x=np.abs(p[:,0])
-    k=np.interp(y,[.76,.90,1.05,1.30,1.42,1.50],[0,.045,.045,.070,.091,0])
-    q[:,0]=s*(x-(x*k*(1-b)+np.minimum(x,.018)*b)-(1-b)*sm(.0,.06,x)*np.interp(y,[.30,.50,.66,.80,.93],[0,.006,.014,.011,0])); q[:,1]=y-.014*(b+(1-b)*sm(1.36,1.43,y)*sm(.05,.16,x)); return q
+    k=courbe(y,[.76,.90,1.05,1.30,1.42,1.50],[0,.045,.045,.070,.091,0])
+    q[:,0]=s*(x-(x*k*(1-b)+np.minimum(x,.018)*b)-(1-b)*sm(.0,.06,x)*np.interp(y,[.30,.50,.66,.80,.93],[0,.006,.014,.011,0]))
+    # Profil : creux du dos léger et bas, ventre droit, pectoraux plats.
+    dos=courbe(y,[.86,.95,1.0,1.05,1.075,1.10,1.15,1.20,1.25,1.30,1.35,1.43],[0,.006,.022,.024,.006,-.012,-.030,-.022,-.018,-.012,-.008,0])
+    dev=courbe(y,[.92,1.0,1.05,1.10,1.15,1.20,1.25,1.30,1.38,1.45],[0,.008,.009,.002,-.001,-.002,-.002,.000,-.008,0])
+    q[:,2]=p[:,2]+(1-b)*(dos*sm(.045,-.045,p[:,2]-.02)+dev*sm(-.02,.07,p[:,2])); q[:,1]=y-.014*(b+(1-b)*sm(1.36,1.43,y)*sm(.05,.16,x)); return q
 def decapiter(p,f): return p,~((p[f][:,:,1]>1.60).any(1))
 # 3. version détaillée
 V=np.c_[v0,p0,c0,P0,C0]
