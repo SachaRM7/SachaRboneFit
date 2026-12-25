@@ -344,7 +344,8 @@ export const fenteLaterale = (port: NomPort, o: { cosaque?: boolean; alterne?: b
     const v = o.cosaque ? 1 : etapes([[0, 0], [0.4, 1], [1, 1]], u);
     const f = o.cosaque ? u : etapes([[0, 0], [0.35, 0.1], [1, 1]], u);
     const s = debout({
-      bassin: [lerp(o.cosaque ? 0 : -w * (1 - v) + 0, w * 0.62, f) - (o.cosaque ? 0 : 0), lerp(o.cosaque ? 0.83 : DEBOUT, o.cosaque ? 0.4 : 0.55, f), 0], r: [32 * f, 0, 0], dos: [5 * f, 0, 0], cou: [-14 * f, 0, 0],
+      // Au départ, le bassin est au milieu des deux pieds.
+      bassin: [lerp(o.cosaque ? 0 : (0.11 - w) * (1 - v), w * 0.62, f), lerp(o.cosaque ? 0.83 : DEBOUT, o.cosaque ? 0.4 : 0.55, f), 0], r: [32 * f, 0, 0], dos: [5 * f, 0, 0], cou: [-14 * f, 0, 0],
       jg: { a: [lerp(-w + 0.22, w, v), CHEVILLE + (o.cosaque ? 0 : Math.sin(Math.PI * Math.min(1, u / 0.4)) * 0.07 * (u < 0.4 ? 1 : 0)), 0], cap: 16 },
       jd: { a: [-w, CHEVILLE + (o.cosaque ? 0.0 : 0), 0], cap: 8, ...(o.cosaque ? { pointe: -40 * f } : {}) },
     });

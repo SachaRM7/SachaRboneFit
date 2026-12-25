@@ -526,7 +526,7 @@ export const curl = (o: OCurl = {}): Mouvement => {
     const dir: V = [o.large ? (o.large - EP[0]) * 1.4 : lie ? -0.02 : 0.05, -Math.cos(av * RAD), Math.sin(av * RAD)];
     const plan: V = [o.croise ? -0.8 : 0, 0.05, 1];
     const b = leviers(s, dir, plan, o.drag ? lerp(10, 112, u) : lerp(7, 132, u), o.croise ? [0.1, 1, 0.5] : pouceDe(u), { monde: true });
-    return o.une || o.croise ? unBras({ ...s, ...b }, o.croise ? levier(s, dir, plan, 7, Zv, { monde: true, droit: true }) : RELACHE) : { ...s, ...b };
+    return o.une || o.croise || o.alterne ? unBras({ ...s, ...b }, o.croise || o.alterne ? levier(s, dir, plan, 7, Zv, { monde: true, droit: true }) : RELACHE) : { ...s, ...b };
   };
   const er: Partial<Mouvement> = { vue: -26, haut: 8, erreurs: o.pupitre || o.machine || o.concentration ? ["amplitude", "epaules"] : ["elan", "epaules", "amplitude"] };
   if (o.cable) return assembler(spec, cables([{ p: [o.cable === "arriere" ? 0.22 : 0, 0.13, o.cable === "arriere" ? -0.75 : 0.62], dir: o.cable === "arriere" ? neg(Zv) : Zv, main: o.cable === "arriere" ? "G" : "GD" }], o.cable === "arriere" ? "poignee" : o.cable, { largeur: 0.3, charge: { defaut: 25 } }), { ...er, vue: o.cable === "arriere" ? 40 : 62 });

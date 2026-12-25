@@ -2,6 +2,7 @@ import type { Mouvement } from "./mouvement";
 import * as C from "./familles/corps";
 import * as H from "./familles/haut";
 import * as J from "./familles/jambes";
+import { alterner } from "./gestes";
 import type { Cote } from "./squelette";
 
 /** Un seul côté travaille (le gauche, sauf mention) : ses muscles seuls sont colorés. */
@@ -93,16 +94,16 @@ export const REPERTOIRE: Record<string, () => Mouvement> = {
   "dumbbell-goblet-split-squat": () => J.fente("goblet"),
   "split-squat-isometric-hold": () => J.fente("hanches"),
   "forward-lunge": () => J.fente("hanches", { type: "avant" }),
-  "dumbbell-alternating-forward-lunge": () => J.fente("halteres", { type: "avant" }),
+  "dumbbell-alternating-forward-lunge": () => alterner(J.fente("halteres", { type: "avant" })),
   "dumbbell-goblet-forward-lunge": () => J.fente("goblet", { type: "avant" }),
   "plate-forward-lunge": () => J.fente("disque", { type: "avant" }),
   "bodyweight-reverse-lunge": () => J.fente("hanches", { type: "arriere" }),
-  "bodyweight-alternating-reverse-lunges": () => J.fente("hanches", { type: "arriere" }),
+  "bodyweight-alternating-reverse-lunges": () => alterner(J.fente("hanches", { type: "arriere" })),
   "dumbbell-reverse-lunge": () => J.fente("halteres", { type: "arriere" }),
   "dumbbell-goblet-reverse-lunge": () => J.fente("goblet", { type: "arriere" }),
-  "dumbbell-goblet-alternating-curtsy-lunge": () => J.fente("goblet", { type: "croisee" }),
-  "kettlebell-alternating-curtsy-lunge": () => J.fente("gobletKB", { type: "croisee" }),
-  "bodyweight-alternating-lateral-lunge": () => J.fenteLaterale("corps"),
+  "dumbbell-goblet-alternating-curtsy-lunge": () => alterner(J.fente("goblet", { type: "croisee" })),
+  "kettlebell-alternating-curtsy-lunge": () => alterner(J.fente("gobletKB", { type: "croisee" })),
+  "bodyweight-alternating-lateral-lunge": () => alterner(J.fenteLaterale("corps")),
   "dumbbell-lateral-lunge": () => J.fenteLaterale("goblet"),
   "cossack-squat": () => J.fenteLaterale("corps", { cosaque: true }),
   "dumbbell-cossack-squat": () => J.fenteLaterale("goblet", { cosaque: true }),
@@ -320,7 +321,7 @@ export const REPERTOIRE: Record<string, () => Mouvement> = {
   "reverse-grip-barbell-curl": () => H.curl({ outil: "barre", prise: "pronation" }),
   "barbell-drag-curl": () => H.curl({ outil: "barre", drag: true }),
   "dumbbell-hammer-curl": () => H.curl({ prise: "neutre" }),
-  "alternating-hammer-curl": () => H.curl({ prise: "neutre", une: true }),
+  "alternating-hammer-curl": () => alterner(H.curl({ prise: "neutre", alterne: true })),
   "cross-body-hammer-curl": () => unBras(H.curl({ prise: "neutre", croise: true })),
   "dumbbell-standing-single-arm-curl": () => unBras(H.curl({ une: true })),
   "dumbbell-standing-single-arm-hammer-curl": () => unBras(H.curl({ une: true, prise: "neutre" })),

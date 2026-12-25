@@ -82,6 +82,24 @@ export function etapes<T extends number | number[]>(liste: [number, T][], u: num
 export const onde = (u: number, phase = 0) => Math.sin((u + phase) * Math.PI * 2);
 export const allerRetour = (u: number) => (1 - Math.cos(u * Math.PI * 2)) / 2;
 
+/** La même pose, gauche et droite échangées, de part et d'autre du plan x = `axe`. */
+export const poseMiroir = (s: Spec, axe = 0): Spec => {
+  const place = <T extends Bras | Jambe>(m: T): T => (m.a ? { ...m, a: add(m.a, [axe * 2, 0, 0]) } : m);
+  return {
+    ...s, bassin: add(miroir(s.bassin), [axe * 2, 0, 0]), r: [s.r[0], -s.r[1], -s.r[2]], dos: [s.dos[0], -s.dos[1], -s.dos[2]],
+    ...(s.cou ? { cou: [s.cou[0], -s.cou[1], -s.cou[2]] as V } : {}),
+    bg: place(enMiroir(s.bd)), bd: place(enMiroir(s.bg)), jg: place(jambeMiroir(s.jd)), jd: place(jambeMiroir(s.jg)),
+  };
+};
+/** Exercice alterné : une répétition à gauche, puis la même à droite, depuis la même position de départ. */
+export const alterner = (m: Mouvement): Mouvement => {
+  const axe = m.spec(0).bassin[0];
+  return {
+    ...m, cycle: true, duree: 5.2, erreurs: m.erreurs?.filter((e) => e !== "amplitude"),
+    spec: (u) => (u < 0.5 ? m.spec(allerRetour(u * 2)) : poseMiroir(m.spec(allerRetour(u * 2 - 1)), axe)),
+  };
+};
+
 /** Main libre posée sur la hanche. */
 export const surHanche = (s: Spec, k: 1 | -1 = -1): Bras => ({
   a: surBassin(s, [k * 0.185, 1.045, 0.03]), pouce: qRot(euler(s.r), [k * -0.35, 0.25, -0.9]), coude: qRot(euler(s.r), [k, 0.05, -0.55]), poing: 0.35,
