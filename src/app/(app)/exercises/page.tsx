@@ -58,13 +58,13 @@ export default async function ExercisesPage() {
       >
         <span>
           <span className="block text-xs uppercase tracking-widest opacity-70">
-            Nouveau · prototype
+            577 mouvements
           </span>
           <strong className="mt-1 block text-lg">
-            Explore le mouvement en 3D
+            Exercices en 3D
           </strong>
           <span className="mt-1 block text-xs opacity-80">
-            Trois exercices, tous les angles, à ton rythme.
+            Tous les angles, ta charge, et les erreurs à éviter.
           </span>
         </span>
         <span aria-hidden className="text-2xl">

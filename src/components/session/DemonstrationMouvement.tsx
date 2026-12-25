@@ -1,9 +1,15 @@
 "use client";
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { X } from "@/components/ui/icons";
 import { IllustrationExercice } from "@/components/exercises/IllustrationExercice";
 import { urlIllustration } from "@/lib/referentiels/catalogue";
 import { MascotteCoach } from "@/components/coach/MascotteCoach";
+import { mouvement3dPour, zonesDe } from "@/lib/exercises-3d";
+import { CATALOGUE_PAR_SLUG } from "@/lib/referentiels/catalogue";
+
+// La 3D n'est téléchargée qu'à l'ouverture de la démonstration.
+const Lecteur3D = dynamic(() => import("@/components/exercises/three/Lecteur3D").then((m) => m.Lecteur3D), { ssr: false });
 
 interface Props {
   slug: string;
@@ -41,6 +47,10 @@ interface Props {
  */
 export function DemonstrationMouvement({ slug, nom, onFermer }: Props) {
   const [phase, setPhase] = useState<number | null>(null);
+  const mouvement3d = mouvement3dPour(slug);
+  const fiche = CATALOGUE_PAR_SLUG.get(slug);
+  // Le dessin reste à un geste : il se lit sans réseau et sans batterie.
+  const [dessin, setDessin] = useState(!mouvement3d);
 
   // Échap ferme, comme n'importe quelle modale — et le geste au clavier existe
   // aussi sur les tablettes avec housse.
@@ -77,6 +87,35 @@ export function DemonstrationMouvement({ slug, nom, onFermer }: Props) {
         </button>
       </header>
 
+      {mouvement3d && fiche && (
+        <div className="shrink-0 flex gap-2 px-4 pt-3" role="group" aria-label="Type de démonstration">
+          {([["3D", false], ["Dessin", true]] as const).map(([libelle, v]) => (
+            <button
+              key={libelle}
+              type="button"
+              aria-pressed={dessin === v}
+              onClick={() => setDessin(v)}
+              className={`flex-1 h-11 rounded-xl border text-sm font-medium ${
+                dessin === v ? "border-encre bg-encre text-papier" : "border-filet bg-carte text-encre-2"
+              }`}
+            >
+              {libelle}
+            </button>
+          ))}
+        </div>
+      )}
+      {mouvement3d && !dessin ? (
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 pb-8">
+          <Lecteur3D
+            id={mouvement3d}
+            nom={nom}
+            cibles={zonesDe(fiche?.musclesPrincipaux ?? [])}
+            aides={zonesDe(fiche?.musclesSecondaires ?? [])}
+            compact
+          />
+        </div>
+      ) : (
+        <>
       <div className="flex-1 flex items-center justify-center p-6 min-h-0">
         {phase === null ? (
           <IllustrationExercice
@@ -136,6 +175,8 @@ export function DemonstrationMouvement({ slug, nom, onFermer }: Props) {
           ))}
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 }

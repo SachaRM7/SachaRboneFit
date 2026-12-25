@@ -1,18 +1,18 @@
 import { redirect, notFound } from "next/navigation";
-import { Exercise3DPreview } from "@/components/exercises/three/ExerciseViewer";
-import { renderingForExercise } from "@/lib/exercises-3d/catalogue";
+import { Lecteur3D } from "@/components/exercises/three/Lecteur3D";
+import { mouvement3dPour, zonesDe } from "@/lib/exercises-3d";
 import { getAuthenticatedUserId } from "@/lib/supabase/auth-helper";
 import { db } from "@/db/client";
-import { exercises, exerciseInstances } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { exercises, exerciseInstances, sessionLogs, setLogs } from "@/db/schema";
+import { and, desc, eq, isNotNull, isNull } from "drizzle-orm";
 import { PilierBadge } from "@/components/exercises/PilierBadge";
 import { DemonstrationExercice } from "@/components/exercises/DemonstrationExercice";
 import { TechniqueExercice } from "@/components/exercises/TechniqueExercice";
 import Link from "next/link";
 import { ArrowLeft } from "@/components/ui/icons";
 import { EquiperDansSalle } from "@/components/exercises/EquiperDansSalle";
-import { FICHES_TECHNIQUES } from "@/lib/referentiels/fiches-techniques";
-import { ficheRenseignee } from "@/lib/engine/execution";
+import { FICHES_TECHNIQUES, TEMPOS_PAR_DEFAUT } from "@/lib/referentiels/fiches-techniques";
+import { ficheRenseignee, lireTempo } from "@/lib/engine/execution";
 import { CATALOGUE_PAR_SLUG } from "@/lib/referentiels/catalogue";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -71,8 +71,27 @@ export default async function ExerciseDetailPage({
       : null;
 
   const principaux = versMuscles(exercise.musclesPrincipaux);
-  const movement3d = renderingForExercise(exercise.slug);
+  const mouvement3d = mouvement3dPour(exercise.slug);
   const secondaires = versMuscles(exercise.musclesSecondaires);
+
+  // Le modèle s'ouvre sur la dernière charge réellement soulevée, pas sur un défaut.
+  const [derniere] = mouvement3d
+    ? await db
+        .select({ charge: setLogs.charge })
+        .from(setLogs)
+        .innerJoin(sessionLogs, eq(setLogs.sessionLogId, sessionLogs.id))
+        .innerJoin(exerciseInstances, eq(setLogs.exerciseInstanceId, exerciseInstances.id))
+        .where(
+          and(
+            eq(sessionLogs.userId, userId),
+            isNull(sessionLogs.archiveLe),
+            eq(exerciseInstances.exerciseId, id),
+            isNotNull(setLogs.charge),
+          ),
+        )
+        .orderBy(desc(sessionLogs.date), desc(setLogs.createdAt))
+        .limit(1)
+    : [];
 
   return (
     <div className="movement-page p-4 space-y-6">
@@ -93,7 +112,16 @@ export default async function ExerciseDetailPage({
         <h1 className="text-xl font-bold text-encre">{exercise.nom}</h1>
       </div>
 
-      {movement3d && <Exercise3DPreview movement={movement3d} />}
+      {mouvement3d && (
+        <Lecteur3D
+          id={mouvement3d}
+          nom={exercise.nom}
+          cibles={zonesDe(principaux)}
+          aides={zonesDe(secondaires)}
+          chargeInitiale={derniere?.charge || null}
+          tempo={lireTempo(exercise.slug ? TEMPOS_PAR_DEFAUT[exercise.slug] : null)}
+        />
+      )}
       {fiche && exercise.slug && (
         <DemonstrationExercice
           slug={exercise.slug}
