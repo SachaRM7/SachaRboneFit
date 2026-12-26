@@ -10,7 +10,6 @@ import { SelecteurVue } from "./SelecteurVue";
 interface Props {
   nom: string;
   vue: VueLive;
-  courant: number;
   etats: AvancementExercice[];
   etatMascotte: ComponentProps<typeof MascotteCoach>["etat"];
   demarreeA?: number;
@@ -25,7 +24,7 @@ interface Props {
 }
 
 export function EnteteLive({
-  nom, vue, courant, etats, etatMascotte, demarreeA, onPause,
+  nom, vue, etats, etatMascotte, demarreeA, onPause,
   dureeCibleMinutes, dureeMaxMinutes, onRetour, onAides, onDuree, onTerminer, onVue,
 }: Props) {
   const termines = etats.filter((etat) => etat.statut === "termine").length;
@@ -37,21 +36,12 @@ export function EnteteLive({
         </button>
         <div className="live-focus-title">
           <h1>Séance du jour</h1>
-          <p>{nom}{etats.length > 0 && (vue === "focus"
-            ? ` · Exercice ${courant + 1} sur ${etats.length}`
-            : ` · ${etats.length} exercice${etats.length > 1 ? "s" : ""}`)}</p>
+          {/* En Focus, le rang est dans la carte, entre ses flèches : une seule fois. */}
+          <p>{nom}{vue === "liste" && etats.length > 0 && ` · ${termines}/${etats.length} terminé${termines > 1 ? "s" : ""}`}</p>
         </div>
         {etatMascotte !== "repos" && <button type="button" className="live-coach-state" onClick={onAides} aria-label="Coach et ajustements de la séance">
-          <MascotteCoach etat={etatMascotte} taille="compact" presence="discrete" anime={etatMascotte === "encouragement"} />
+          <MascotteCoach etat={etatMascotte} taille="normal" presence="normale" anime={etatMascotte === "encouragement"} />
         </button>}
-        <div className="live-focus-progress" aria-label={`${termines} exercices terminés sur ${etats.length}`}>
-          <div className="live-progress-segments" aria-hidden="true">
-            {etats.map((etat, index) => (
-              <span key={etat.id} className={etat.statut === "termine" ? "is-complete" : index === courant ? "is-current" : undefined} />
-            ))}
-          </div>
-          <span className="live-progress-count chiffres">{termines}/{etats.length}</span>
-        </div>
         <SelecteurVue vue={vue} onChanger={onVue} />
       </div>
       <div className="live-focus-summary">

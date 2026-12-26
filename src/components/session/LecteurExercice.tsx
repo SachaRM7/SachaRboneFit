@@ -4,7 +4,7 @@ import { familleDirecte } from "@/lib/video/direct";
 import { imagesAffichables } from "@/lib/referentiels/illustrations";
 import { ChampsMesure, resumeMesure } from "./ChampsMesure";
 import dynamic from "next/dynamic";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useCoachFacultatif } from "@/components/coach/ContexteCoach";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
@@ -236,7 +236,6 @@ export function LecteurExercice({
           </div>
         )}
         </div>
-        {remplacement}
       </header>
 
       <section className="focus-exercise-info" aria-label="Consignes de l'exercice">
@@ -281,10 +280,14 @@ export function LecteurExercice({
             <ChevronRight className="w-4 h-4" aria-hidden />
           </button>
         )}
-        <button type="button" className="focus-technique-link" onClick={() => setFiche(true)}>
+        {/* Les deux gestes sur l'exercice, côte à côte. Remplacer flottait en haut à
+            droite de la carte, et couvrait les titres longs. */}
+        <div className="focus-exercise-gestes">
+          <button type="button" className="focus-technique-link" onClick={() => setFiche(true)}>
             <span><SlidersHorizontal aria-hidden />Technique & réglages</span>
-            <ChevronRight className="w-4 h-4" aria-hidden />
           </button>
+          {remplacement}
+        </div>
       </section>
       </section>
 
@@ -547,11 +550,15 @@ function SerieEnCours({
     if (motif) { toast.error(LIBELLES_MOTIF_INVALIDE[motif]); return; }
     setRessenti(true);
   };
+  const champCharge = useRef<HTMLInputElement>(null);
   const crans = cransDeCharge(exercice, valeurs.charge, (v) => ecrire("charge", v));
   const reps = Number.parseInt(valeurs.reps, 10) || 0;
   const reserve = rpeVersReserve(effortSaisi(valeurs.rpe));
   const rpe = Number.parseFloat(valeurs.rpe.replace(",", "."));
   const reserveCible = rpeVersReserve(effortPropose(exercice.rpeCible, rpeReduction));
+  // La prescription est déjà dans la carte du dessus. On ne la redit ici que si
+  // elle a changé aujourd'hui, ou si cette carte ne la montre pas.
+  const allegee = reserveCible !== (exercice.rpeCible != null ? rpeVersReserve(exercice.rpeCible) : null);
   const consigne = consigneDeSaisie(
     exercice.conventionCharge,
     exercice.natureCharge,
@@ -571,10 +578,10 @@ function SerieEnCours({
             <>Série <span className="chiffres">{numero}</span> sur <span className="chiffres">{total}</span></>
           )}
         </p>
-        {!ressenti && reserveCible !== null && (
+        {!ressenti && reserveCible !== null && (allegee || exercice.cibleStreet) && (
           <span className="serie-effort-badge">
             <Target aria-hidden />
-            {reserveCible} reps en réserve
+            {allegee && "Aujourd’hui · "}{reserveCible} reps en réserve
           </span>
         )}
         {/* Discrète, jamais rouge en permanence : c'est un geste rare, pas une
@@ -604,16 +611,17 @@ function SerieEnCours({
               l'écran, pas son centre. Ils disparaissent quand l'appareil n'a pas
               de grille connue — un pas par défaut décrirait une machine que
               personne n'a mesurée. */}
-          <button
+          {crans.disponible && <button
               type="button"
               onClick={crans.descendre}
               aria-label="Charge : un cran en dessous"
               disabled={!afficherCrans}
             >
               <Minus className="w-5 h-5" aria-hidden />
-            </button>
+            </button>}
           <label className="mesure-valeur-composee">
             <input
+              ref={champCharge}
               type="text"
               inputMode="decimal"
               value={valeurs.charge}
@@ -625,14 +633,18 @@ function SerieEnCours({
             />
             <span>kg</span>
           </label>
-          <button
+          {/* Sans grille connue, deux boutons morts ne disaient rien. Celui-ci
+              ouvre le clavier : c'est la seule façon de changer cette charge. */}
+          {crans.disponible ? <button
               type="button"
               onClick={crans.monter}
               aria-label="Charge : un cran au-dessus"
               disabled={!afficherCrans}
             >
               <Plus className="w-5 h-5" aria-hidden />
-            </button>
+            </button> : <button type="button" className="mesure-modifier" onClick={() => { champCharge.current?.focus(); champCharge.current?.select(); }}>
+              <Pencil size={15} aria-hidden />Modifier
+            </button>}
         </div>
       </div>
 

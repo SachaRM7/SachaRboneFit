@@ -55,7 +55,7 @@ interface Props {
   onRemplace: (remplacant: SubstituteResult) => void;
   onReporter?: () => void;
   onMachineOccupee?: () => void;
-  affichage?: "texte" | "icone";
+  affichage?: "texte" | "bouton";
 }
 
 export function RemplacerExercice({
@@ -134,11 +134,11 @@ export function RemplacerExercice({
       <button
         type="button"
         onClick={() => setOuvert(true)}
-        className={affichage === "icone" ? "live-replace-trigger" : "inline-flex items-center gap-1.5 text-encre-2 text-xs border border-filet rounded-md px-2.5 py-1.5 bg-papier-2"}
-        aria-label={affichage === "icone" ? `Remplacer ${exerciceNom}` : undefined}
+        className={affichage === "bouton" ? "live-replace-trigger" : "inline-flex items-center gap-1.5 text-encre-2 text-xs border border-filet rounded-md px-2.5 py-1.5 bg-papier-2"}
+        aria-label={affichage === "bouton" ? `Remplacer ${exerciceNom}` : undefined}
       >
-        {affichage === "icone" ? (
-          <RefreshCw className="w-5 h-5" aria-hidden />
+        {affichage === "bouton" ? (
+          <><RefreshCw aria-hidden />Remplacer</>
         ) : (
           <>
             <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden />

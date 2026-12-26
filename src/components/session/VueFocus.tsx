@@ -1,6 +1,6 @@
 "use client";
 import { useState, type ReactNode } from "react";
-import { ChevronDown, ChevronLeft, ChevronRight, X } from "@/components/ui/icons";
+import { ChevronLeft, ChevronRight, X } from "@/components/ui/icons";
 import { LecteurExercice } from "./LecteurExercice";
 import { ListeCompacte } from "./ListeCompacte";
 import type { ExercicePrescrit } from "./types";
@@ -122,11 +122,13 @@ export function VueFocus({
           aria-haspopup="dialog"
           className="focus-nav-rang"
         >
-          <span className="eyebrow">Exercice</span>
-          <span className="chiffres">
-            {courant + 1} sur {exercices.length}
+          <span><span className="sr-only">Exercice </span><span className="chiffres">{courant + 1} sur {exercices.length}</span></span>
+          {/* Le même avancement, d'un coup d'œil : fait, en cours, à venir. */}
+          <span className="live-progress-segments" aria-hidden>
+            {etats.map((etat, i) => (
+              <span key={etat.id} className={etat.statut === "termine" ? "is-complete" : i === courant ? "is-current" : undefined} />
+            ))}
           </span>
-          <ChevronDown className="w-4 h-4" aria-hidden />
         </button>
 
         <button

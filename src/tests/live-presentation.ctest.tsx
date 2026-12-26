@@ -75,7 +75,7 @@ it("un ancien plan reste lisible sans date ni RIR inventés", () => {
 
 it("les actions de l'en-tête et le switch gardent leurs destinations", async () => {
   const actions = { onRetour: vi.fn(), onAides: vi.fn(), onDuree: vi.fn(), onTerminer: vi.fn(), onVue: vi.fn() };
-  render(<EnteteLive nom="Push" vue="focus" courant={0} etats={[]} etatMascotte="training" {...actions} />);
+  render(<EnteteLive nom="Push" vue="focus" etats={[]} etatMascotte="training" {...actions} />);
   const user = userEvent.setup();
   await user.click(screen.getByLabelText("Coach et ajustements de la séance"));
   expect(actions.onAides).toHaveBeenCalledOnce();
@@ -142,4 +142,25 @@ it("une série lestée Street hors calibration se valide en un geste", async () 
   await userEvent.click(screen.getByRole("button", { name: "Valider la série" }));
   expect(valider).toHaveBeenCalledOnce();
   expect(useSessionStore.getState().active?.sets[0]).toMatchObject({ charge: 60, repsEffectuees: 8, rpeEffectif: null });
+});
+
+it("ne répète pas l'effort cible, sauf s'il a changé aujourd'hui", () => {
+  const { rerender } = render(<LecteurExercice exercice={exercice} rpeReduction={0} modeReserve onSerieValidee={() => {}} onSuivant={null} />);
+  expect(screen.queryByText(/reps en réserve/)).not.toBeInTheDocument();
+  rerender(<LecteurExercice key="allege" exercice={exercice} rpeReduction={1} modeReserve onSerieValidee={() => {}} onSuivant={null} />);
+  expect(screen.getByText(/Aujourd’hui · 4 reps en réserve/)).toBeVisible();
+});
+
+it("sans grille connue, le poids se modifie d'un geste au lieu de deux boutons morts", async () => {
+  render(<LecteurExercice exercice={{ ...exercice, incrementsPossibles: [] }} rpeReduction={0} modeReserve onSerieValidee={() => {}} onSuivant={null} />);
+  expect(screen.queryByRole("button", { name: /Charge : un cran/ })).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Modifier" }));
+  expect(screen.getByLabelText("Charge série 1")).toHaveFocus();
+});
+
+it("remplacer l'exercice se range sous la fiche, jamais sur le titre", () => {
+  render(<LecteurExercice exercice={exercice} rpeReduction={0} modeReserve onSerieValidee={() => {}} onSuivant={null} remplacement={<button>Remplacer</button>} />);
+  const bouton = screen.getByRole("button", { name: "Remplacer" });
+  expect(bouton.closest("header")).toBeNull();
+  expect(bouton.parentElement).toContainElement(screen.getByRole("button", { name: "Technique & réglages" }));
 });

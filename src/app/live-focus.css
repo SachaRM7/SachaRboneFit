@@ -12,14 +12,13 @@
 .live-focus-title { flex: 1; min-width: 0; }
 .live-focus-title h1 { margin: 0; font-size: 17px; font-weight: 700; line-height: 21px; letter-spacing: -.022em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .live-focus-title p { color: var(--encre-2); font-size: 12px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.live-coach-state { display: grid; place-items: center; width: 32px; height: 44px; flex: none; }
-.live-coach-state .mascotte { width: 32px; height: 42px; object-fit: contain; }
-.live-focus-progress { display: flex; align-items: center; gap: 6px; width: 78px; flex: none; }
-.live-progress-segments { display: flex; gap: 3px; flex: 1; min-width: 0; }
+/* Debout sur la barre du dessous : il dépasse vers le haut au lieu de pousser l'écran. */
+.live-coach-state { position: relative; align-self: stretch; width: 66px; flex: none; }
+.live-coach-state .mascotte { position: absolute; left: 50%; bottom: -10px; width: 74px !important; height: 74px !important; margin-left: -37px; }
+.live-progress-segments { display: flex; gap: 4px; width: 100%; max-width: 128px; }
 .live-progress-segments span { flex: 1; min-width: 2px; height: 5px; border-radius: 4px; background: var(--filet); }
 .live-progress-segments .is-current { background: var(--electric); box-shadow: 0 0 7px color-mix(in srgb, var(--lueur) 55%, transparent); }
 .live-progress-segments .is-complete { background: var(--gain); }
-.live-progress-count { font-size: 12px; color: var(--encre-2); }
 .live-view-switch { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border: 1px solid var(--filet); border-radius: 50%; background: var(--pastille); color: var(--encre-2); }
 .live-view-switch svg { width: 21px; height: 21px; }
 .live-focus-summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 10px; margin-top: 7px; }
@@ -42,10 +41,8 @@
 .focus-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -4px 0 6px; }
 .focus-nav > button { display: grid; place-items: center; width: 46px; min-height: 46px; margin: -6px; border: 6px solid transparent; border-radius: 50%; background: var(--papier-2); background-clip: padding-box; color: var(--encre); padding: 0; }
 .focus-nav > button:disabled { color: var(--encre-3); opacity: .45; }
-.focus-nav > .focus-nav-rang { display: flex; justify-content: center; gap: 4px; width: auto; flex: 1; min-height: 44px; margin: -7px 0; border: 0; border-radius: 0; background: transparent; color: var(--encre-3); font-size: 13px; font-weight: 400; }
-.focus-nav-rang .eyebrow { font: inherit; text-transform: none; letter-spacing: 0; color: inherit; }
+.focus-nav > .focus-nav-rang { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; width: auto; flex: 1; min-height: 44px; margin: -7px 0; border: 0; border-radius: 0; background: transparent; color: var(--encre-3); font-size: 13px; font-weight: 400; }
 .focus-nav-rang .chiffres { font: inherit; }
-.focus-nav-rang > svg { display: none; }
 .lecteur-hero { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; gap: 14px; position: relative; padding: 0; min-height: 80px; }
 .lecteur-illustration { display: grid; place-items: center; width: 76px; height: 80px; padding: 8px; border: 1px solid var(--filet); border-radius: 10px; background: var(--papier-2); color: var(--encre-2); }
 /* La 3D a besoin de place pour que le geste se lise : tuile plus grande, sans marge. */
@@ -55,8 +52,6 @@
 .lecteur-titre { min-width: 0; }
 .lecteur-titre h2 { margin: 0; padding-right: 0; font-size: 18.5px; font-weight: 700; line-height: 1.16; letter-spacing: -.024em; color: var(--encre); text-wrap: initial; overflow-wrap: normal; }
 .lecteur-titre p { margin: 3px 0 0; font-size: 13px; line-height: 1.3; color: var(--encre-2); }
-.live-replace-trigger { position: absolute; right: 0; top: 5px; width: 33px; height: 33px; display: grid; place-items: center; border-radius: 10px; background: var(--papier-2); }
-.live-replace-trigger svg { width: 20px; height: 20px; }
 .focus-exercise-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 9px 0 0; }
 .focus-exercise-tags > span { display: inline-flex; align-items: center; min-height: 23px; padding: 0 8px; border-radius: 5px; font-size: 11.8px; line-height: 1.2; color: var(--encre-2); background: var(--papier-2); }
 .focus-exercise-tags > span:first-child { color: var(--coach); background: color-mix(in srgb, var(--coach) 14%, transparent); font-weight: 550; }
@@ -69,6 +64,10 @@
 .focus-tempo-help { width: 20px; height: 22px; display: grid; place-items: center; }
 .focus-tempo-help svg { width: 14px; height: 14px; }
 .focus-technique-link { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 44px; margin-top: 5px; padding: 0 12px; border: 1px solid var(--filet); border-radius: 8px; background: var(--champ); font-size: 13.5px; font-weight: 500; }
+.focus-exercise-gestes { display: flex; gap: 8px; margin-top: 5px; }
+.focus-exercise-gestes > .focus-technique-link { flex: 1; width: auto; min-width: 0; margin-top: 0; white-space: nowrap; }
+.live-replace-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex: none; min-height: 44px; padding: 0 12px; border: 1px solid var(--filet); border-radius: 8px; background: var(--champ); font-size: 13.5px; font-weight: 500; }
+.live-replace-trigger svg { width: 17px; height: 17px; }
 .focus-technique-link > span { display: flex; align-items: center; gap: 10px; }
 .focus-technique-link > span > svg { width: 19px; height: 19px; }
 
@@ -96,6 +95,7 @@
 .mesure-ligne > button { display: grid; place-items: center; min-height: 44px; padding: 0; position: relative; isolation: isolate; border-radius: 9px; color: var(--hero-ink); }
 .mesure-ligne > button::before { content: ""; position: absolute; z-index: -1; inset: 2px 0; border: 1px solid var(--filet); border-radius: 9px; background: var(--champ); }
 .mesure-ligne > button:disabled { opacity: .35; }
+.mesures-paire .mesure-ligne > .mesure-modifier { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 13.5px; font-weight: 500; }
 .mesure-ligne > button:active::before { background: var(--filet); }
 .serie-en-cours .serie-valider { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; margin: 6px 0 0; padding: 8px 10px; position: relative; border: 0; border-radius: 10px; background: var(--electric); color: var(--sur-electric); font-size: 15px; font-weight: 600; }
 .serie-valider::before { content: ""; position: absolute; left: 0; right: 0; top: -7px; border-top: 1px solid var(--filet); }
@@ -174,11 +174,13 @@
   .live-focus-topline { gap: 7px; }
   .live-focus-title h1 { font-size: 15.5px; }
   .live-focus-title p { font-size: 11px; }
-  .live-focus-progress { width: 58px; }
   .live-focus-summary { gap: 7px; }
   .live-focus-summary-item { grid-template-columns: 18px minmax(0, 1fr); gap: 1px 4px; padding: 0 7px; }
   .live-focus-summary-item > svg { width: 18px; height: 18px; }
   .live-finish-button { padding-inline: 9px; font-size: 11.5px; }
+  .focus-exercise-gestes { gap: 6px; }
+  .focus-exercise-gestes > *, .focus-exercise-gestes > .focus-technique-link { padding-inline: 8px; font-size: 12px; }
+  .focus-technique-link > span { gap: 6px; }
   .lecteur-hero { grid-template-columns: 60px minmax(0, 1fr); gap: 10px; }
   .lecteur-illustration { width: 60px; height: 74px; }
   .lecteur-hero:has(> .lecteur-illustration[data-3d]) { grid-template-columns: 88px minmax(0, 1fr); }
@@ -253,3 +255,7 @@
 .focus-street-metrics { grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr); }
 .focus-street-metrics strong { height: calc(100% - 24px); padding: 6px; white-space: normal; overflow-wrap: anywhere; font-size: 15px; font-weight: 650; }
 .focus-street-metrics > div > span { font-size: 11px; }
+
+/* Le repos : le Coach s'assoit dans l'anneau, sous le temps qui reste. */
+.rest-v2 .repos-coach { width: 118px !important; height: 118px !important; margin: -14px 0 -8px; }
+.rest-v2 .text-center + .repos-coach { margin-top: 2px; width: 106px !important; height: 106px !important; }

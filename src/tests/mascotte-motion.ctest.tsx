@@ -21,17 +21,17 @@ beforeEach(() => {
 });
 
 describe("animation de la mascotte dans les surfaces réelles", () => {
-  it("le vrai minuteur de repos démarre le mouvement en format compact", () => {
+  it("le vrai minuteur de repos montre le Coach en grand, dans l'anneau", () => {
     const { container } = render(<RestTimer durationSeconds={90} onComplete={vi.fn()} onSkip={vi.fn()} onExtend={vi.fn()} />);
     const img = container.querySelector('img[data-etat="repos"]')!;
-    expect(img).toHaveStyle({ width: "40px" });
+    expect(img).toHaveStyle({ width: "120px" });
     expect(moteur.animer).toHaveBeenCalledExactlyOnceWith(img, img, "repos");
   });
 
-  it("le vrai en-tête Live joue l'encouragement compact", () => {
-    const { container } = render(<EnteteLive nom="Séance A" vue="focus" courant={0} etats={[]} etatMascotte="encouragement" onRetour={vi.fn()} onAides={vi.fn()} onDuree={vi.fn()} onTerminer={vi.fn()} onVue={vi.fn()} />);
+  it("le vrai en-tête Live joue l'encouragement", () => {
+    const { container } = render(<EnteteLive nom="Séance A" vue="focus" etats={[]} etatMascotte="encouragement" onRetour={vi.fn()} onAides={vi.fn()} onDuree={vi.fn()} onTerminer={vi.fn()} onVue={vi.fn()} />);
     const svg = container.querySelector('svg[data-etat="encouragement"]')!;
-    expect(svg).toHaveStyle({ width: "40px", height: "40px" });
+    expect(svg).toHaveStyle({ width: "72px", height: "72px" });
     expect(geste.animer).toHaveBeenCalledExactlyOnceWith(svg, expect.stringContaining("encouragement"), expect.any(Function));
     expect(moteur.animer).not.toHaveBeenCalled();
   });

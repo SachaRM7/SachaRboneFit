@@ -958,7 +958,7 @@ function ContenuSeanceLive() {
         onRemplace={(r) => remplacer(exercice.id, r)}
         onReporter={() => reporterExercice(exercice.id, exercice.nom, false)}
         onMachineOccupee={() => ouvrirIncidentExercice(exercice.id, "machine")}
-        affichage="icone"
+        affichage="bouton"
       />
     ) : null
   );
@@ -1024,7 +1024,6 @@ function ContenuSeanceLive() {
       <EnteteLive
         nom={seance.nom}
         vue={vue}
-        courant={index}
         etats={etats}
         etatMascotte={etatMascotte}
         demarreeA={active ? active.startedAt + (active.pausesMs ?? 0) : undefined}
