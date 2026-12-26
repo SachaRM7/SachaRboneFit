@@ -255,6 +255,19 @@ export function resoudreMascotteCoach(
   }
 }
 
+/**
+ * Pendant l'échange lui-même : il réfléchit tant que la réponse se prépare, puis
+ * reste dans le sujet. Sans sujet précis, il attend la suite, prêt.
+ */
+export function resoudreMascotteEchange(ctx: {
+  reflechit: boolean;
+  sujet: SujetCoach | null | undefined;
+}): EtatVisuelMascotte {
+  if (ctx.reflechit) return "analyse";
+  const etat = resoudreMascotteCoach(ctx.sujet);
+  return etat === "analyse" ? "ready" : etat;
+}
+
 // ---------------------------------------------------------------------------
 // LA PROGRESSION ET LE PROGRAMME
 // ---------------------------------------------------------------------------
@@ -290,6 +303,28 @@ export function resoudreMascotteProgression(
  */
 export function resoudreMascotteProgramme(): EtatVisuelMascotte {
   return "planification";
+}
+
+// ---------------------------------------------------------------------------
+// LA BARRE DU BAS
+// ---------------------------------------------------------------------------
+
+/** Ce que l'écran donne à faire, là où la page n'a pas sa propre mascotte. */
+const ACCOMPAGNEMENT: readonly [prefixe: string, etat: EtatVisuelMascotte][] = [
+  ["/exercises", "technique"],
+  ["/progression", "analyse"],
+  ["/historique", "analyse"],
+  ["/bodyweight", "analyse"],
+  ["/programme", "planification"],
+  ["/gyms", "planification"],
+  ["/contraintes", "planification"],
+  ["/sessions/new", "planification"],
+  ["/sessions/compose", "planification"],
+  ["/sessions/", "debrief"],
+];
+
+export function resoudreMascotteEcran(chemin: string): EtatVisuelMascotte {
+  return ACCOMPAGNEMENT.find(([p]) => chemin.startsWith(p))?.[1] ?? "ready";
 }
 
 // ---------------------------------------------------------------------------

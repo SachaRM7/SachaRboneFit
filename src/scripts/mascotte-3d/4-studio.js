@@ -1,0 +1,6 @@
+// Phase 3 — la lumière des planches : une grande boîte en haut à gauche, un contre-jour de chaque côté, peu d'ambiance.
+const sc = C.scene; for (const o of [...D.objects]) if (o.type === "LIGHT") D.objects.remove(o);
+const L = (n, lieu, e, t, c = [1, 1, 1], vers = [0, 0, 0.7]) => { const a = D.lights.new(n, "AREA"); a.energy = e; a.shape = "RECTANGLE"; a.size = t[0]; a.size_y = t[1]; a.color = c; const o = D.objects.new(n, a); o.location = lieu; sc.collection.objects.link(o); o.rotation_euler = Vector(vers).sub(o.location).to_track_quat("-Z", "Y").to_euler(); };
+L("cle", [-1.9, -2.7, 3.1], 190, [1.7, 1.2]); L("douce", [2.5, -2.4, 1.9], 40, [1.2, 1.8]); L("contreD", [2.6, 1.9, 1.9], 95, [0.8, 2.4], [0.93, 0.96, 1]); L("contreG", [-2.6, 1.8, 1.5], 70, [0.8, 2.4]); L("haut", [0, 0.4, 4], 40, [2.2, 1.6]);
+sc.world ??= D.worlds.new("Monde"); sc.world.use_nodes = true; const bg = [...sc.world.node_tree.nodes].find((n) => n.type === "BACKGROUND"); bg.inputs.get("Color").default_value = [0.42, 0.43, 0.46, 1]; bg.inputs.get("Strength").default_value = 0.16;
+sc.render.film_transparent = true; sc.view_settings.view_transform = "Standard"; sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = 16; sc.cycles.use_denoising = true; 1;

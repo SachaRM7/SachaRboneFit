@@ -45,7 +45,13 @@ const DERIVES = path.join(process.cwd(), "public/coach-mascot/w");
 /** Les largeurs produites, en pixels réels du fichier. */
 const TAILLES = { compact: 144, normal: 288, hero: 512 } as const;
 
-const masters = readdirSync(MASTERS).filter((f) => f.endsWith(".png"));
+/**
+ * Le seul état encore servi d'après le dessin : à 40 px sans 3D, le pouce animé
+ * d'« encouragement » découpe l'image d'origine. Les douze autres viennent de
+ * `src/scripts/mascotte-3d/affiches.mjs`.
+ */
+const DESSINES = ["coach-encouragement.png"];
+const masters = readdirSync(MASTERS).filter((f) => DESSINES.includes(f));
 if (masters.length === 0) throw new Error(`aucun master dans ${MASTERS}`);
 
 mkdirSync(DERIVES, { recursive: true });
@@ -77,5 +83,5 @@ for (const fichier of masters.sort()) {
 const mo = (o: number) => (o / 1024 / 1024).toFixed(1);
 console.log(
   `\nmasters ${mo(poidsMaster)} Mo (hors de public/, jamais servis)` +
-    `\ndérivés  ${mo(poidsDerives)} Mo pour 13 états × 3 tailles`,
+    `\ndérivés  ${mo(poidsDerives)} Mo pour ${masters.length} états × 3 tailles`,
 );

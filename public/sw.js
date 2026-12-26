@@ -14,7 +14,7 @@
  *   doit échouer visiblement plutôt que d'être silencieusement perdue.
  */
 
-const VERSION = "v4";
+const VERSION = "v5";
 const CACHE_ASSETS = `assets-${VERSION}`;
 const CACHE_API = `api-${VERSION}`;
 
@@ -79,8 +79,8 @@ self.addEventListener("fetch", (evenement) => {
   // qu'une erreur visible.
   if (requete.method !== "GET") return;
 
-  // Illustrations d'exercices : immuables, cache d'abord.
-  if (url.pathname.startsWith("/exercices/") || url.pathname.startsWith("/icons/")) {
+  // Illustrations d'exercices et mascotte : immuables, cache d'abord.
+  if (url.pathname.startsWith("/exercices/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/coach-mascot/")) {
     evenement.respondWith(cacheDAbord(requete, CACHE_ASSETS));
     return;
   }
