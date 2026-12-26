@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { IllustrationExercice } from "@/components/exercises/IllustrationExercice";
+import { Miniature } from "@/components/exercises/Miniature";
 import {
   CHOIX_CIBLE_EFFORT,
   NON_PRESCRIT,
@@ -536,7 +536,7 @@ export function GestionProgramme({ bloc, programmes, seances, machines }: Props)
 
   if (!bloc) {
     return (
-      <div className="bg-carte border border-filet rounded-lg p-4">
+      <div className="surface p-4">
         <p className="text-encre-2 text-sm">
           Aucun bloc actif. Crée un bloc pour commencer à programmer tes séances.
         </p>
@@ -546,7 +546,7 @@ export function GestionProgramme({ bloc, programmes, seances, machines }: Props)
 
   return (
     <div className="space-y-5">
-      <div className="bg-carte border border-filet rounded-lg p-4">
+      <div className="surface p-4">
         <p className="text-encre font-medium">{bloc.nom}</p>
         {/* Ni `type_cycle` brut, ni `semaine_actuelle` : cette colonne est
             écrite à 1 et jamais incrémentée. La semaine réelle se déduit de la
@@ -572,8 +572,8 @@ export function GestionProgramme({ bloc, programmes, seances, machines }: Props)
                 role="tab"
                 aria-selected={actif}
                 onClick={() => setIndexSeance(i)}
-                className={`shrink-0 px-3 py-1.5 rounded-full text-sm border transition-colors ${
-                  actif ? "bg-encre text-papier border-encre" : "bg-carte text-encre-2 border-filet"
+                className={`grid h-11 min-w-11 shrink-0 place-items-center rounded-xl px-3 text-sm font-semibold border transition-colors ${
+                  actif ? "bg-accentue-fond text-accentue border-accentue-bord" : "bg-carte text-encre-2 border-filet"
                 }`}
               >
                 {s.lettre}
@@ -697,16 +697,10 @@ export function GestionProgramme({ bloc, programmes, seances, machines }: Props)
           ) : (
             <div className="space-y-2">
               {courante.exercices.map((e, index) => (
-                <div key={e.ligneId} className="bg-carte border border-filet rounded-lg p-3">
+                <div key={e.ligneId} className="surface p-3">
                   <div className="flex items-start gap-3">
-                    <span className="text-encre-3 text-xs font-mono mt-1 w-4 shrink-0">{e.ordre}</span>
-                    {e.exerciceSlug && (
-                      <IllustrationExercice
-                        slug={e.exerciceSlug}
-                        nom={e.exerciceNom}
-                        className="w-9 h-9 shrink-0 text-encre-2"
-                      />
-                    )}
+                    <span className="rang mt-3">{e.ordre}</span>
+                    <Miniature slug={e.exerciceSlug} nom={e.exerciceNom} />
                     <div className="flex-1 min-w-0">
                       <p className="text-encre text-sm font-medium">{e.exerciceNom}</p>
                       <p className="text-encre-3 text-xs">{e.machineNom}</p>
@@ -837,10 +831,7 @@ export function GestionProgramme({ bloc, programmes, seances, machines }: Props)
                     {machinesFiltrees.slice(0, 40).map((m) => (
                       <button key={m.id} type="button" onClick={() => setInstanceId(m.id)}
                         className="w-full flex items-center gap-3 p-2 rounded-md hover:bg-papier-2 text-left">
-                        {m.exerciceSlug && (
-                          <IllustrationExercice slug={m.exerciceSlug} nom={m.exerciceNom}
-                            className="w-8 h-8 shrink-0 text-encre-3" />
-                        )}
+                        <Miniature slug={m.exerciceSlug} nom={m.exerciceNom} petite />
                         <span className="flex-1 min-w-0">
                           <span className="block text-encre text-sm truncate">{m.exerciceNom}</span>
                           <span className="block text-encre-3 text-xs truncate">{m.machineNom} · {m.salleNom}</span>

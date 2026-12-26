@@ -96,7 +96,7 @@ export function DemonstrationMouvement({ slug, nom, onFermer }: Props) {
               aria-pressed={dessin === v}
               onClick={() => setDessin(v)}
               className={`flex-1 h-11 rounded-xl border text-sm font-medium ${
-                dessin === v ? "border-encre bg-encre text-papier" : "border-filet bg-carte text-encre-2"
+                dessin === v ? "border-accentue-bord bg-accentue-fond text-accentue" : "border-filet bg-carte text-encre-2"
               }`}
             >
               {libelle}
@@ -152,7 +152,7 @@ export function DemonstrationMouvement({ slug, nom, onFermer }: Props) {
             aria-pressed={phase === null}
             className={`flex-1 h-12 rounded-xl border text-sm font-medium ${
               phase === null
-                ? "border-encre bg-encre text-papier"
+                ? "border-accentue-bord bg-accentue-fond text-accentue"
                 : "border-filet bg-carte text-encre-2"
             }`}
           >
@@ -166,7 +166,7 @@ export function DemonstrationMouvement({ slug, nom, onFermer }: Props) {
               aria-pressed={phase === n}
               className={`flex-1 h-12 rounded-xl border text-sm font-medium ${
                 phase === n
-                  ? "border-encre bg-encre text-papier"
+                  ? "border-accentue-bord bg-accentue-fond text-accentue"
                   : "border-filet bg-carte text-encre-2"
               }`}
             >

@@ -148,7 +148,7 @@ export function RemplacerExercice({
       </button>
 
       {ouvert && (
-        <div className="fixed inset-0 z-50 bg-encre/80 flex items-end justify-center" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-end justify-center" role="dialog" aria-modal="true">
           <div
             ref={glisse}
             className="bg-carte rounded-t-2xl w-full max-w-md p-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-4 max-h-[85dvh] overflow-y-auto"
@@ -209,7 +209,7 @@ export function RemplacerExercice({
                           className={`rounded-xl border p-3 ${index === 0 ? "border-primary bg-primary/5" : "border-filet bg-papier-2"}`}
                         >
                           {index === 0 && (
-                            <span className="text-[10px] uppercase tracking-wider font-semibold text-primary">Recommandé</span>
+                            <span className="text-[10px] uppercase tracking-wider font-semibold text-accentue">Recommandé</span>
                           )}
                           <div className="flex items-start gap-3 mt-1">
                             <span className="min-w-0 flex-1">
@@ -234,7 +234,7 @@ export function RemplacerExercice({
                               type="button"
                               disabled={envoi !== null}
                               onClick={() => void appliquer(a)}
-                              className="h-11 rounded-lg bg-encre text-papier text-sm font-medium disabled:opacity-60"
+                              className="h-11 rounded-lg bg-primary text-primary-foreground text-sm font-medium disabled:opacity-60"
                             >
                               {envoi === a.exerciseInstanceId ? <Loader2 className="w-4 h-4 animate-spin mx-auto" aria-hidden /> : <>Choisir <Check className="inline w-4 h-4" aria-hidden /></>}
                             </button>
@@ -328,7 +328,7 @@ function ApercuAlternative({
 
   if (!contexte) {
     return (
-      <div className="fixed inset-0 z-[60] bg-encre/80 flex items-end justify-center">
+      <div className="fixed inset-0 z-[60] bg-black/60 flex items-end justify-center">
         <div
           className="bg-carte rounded-t-2xl w-full max-w-md p-5 pb-[max(1rem,env(safe-area-inset-bottom))]"
           style={{ paddingBottom: "calc(1rem + var(--marge-bas))" }}

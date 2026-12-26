@@ -70,7 +70,7 @@ export function SOSTempsDepasse({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-encre/80 flex items-end justify-center" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-50 bg-black/60 flex items-end justify-center" role="dialog" aria-modal="true">
       <div
         ref={glisse}
         className="bg-carte rounded-t-2xl w-full max-w-md p-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-4 max-h-[85dvh] overflow-y-auto"
@@ -95,7 +95,7 @@ export function SOSTempsDepasse({
               type="button"
               onClick={() => setMinutes(n)}
               aria-pressed={minutes === n}
-              className={`h-14 rounded-xl border text-base font-semibold ${minutes === n ? "border-encre bg-encre text-papier" : "border-filet bg-papier-2 text-encre"}`}
+              className={`h-14 rounded-xl border text-base font-semibold ${minutes === n ? "border-accentue-bord bg-accentue-fond text-accentue" : "border-filet bg-papier-2 text-encre"}`}
             >
               {n} min
             </button>
@@ -104,7 +104,7 @@ export function SOSTempsDepasse({
             type="button"
             onClick={() => setMinutes(-1)}
             aria-pressed={minutes === -1}
-            className={`h-14 rounded-xl border text-base font-semibold ${minutes === -1 ? "border-encre bg-encre text-papier" : "border-filet bg-papier-2 text-encre"}`}
+            className={`h-14 rounded-xl border text-base font-semibold ${minutes === -1 ? "border-accentue-bord bg-accentue-fond text-accentue" : "border-filet bg-papier-2 text-encre"}`}
           >
             Autre
           </button>
@@ -146,7 +146,7 @@ export function SOSTempsDepasse({
 
         <div className="flex gap-2">
           <Button variant="outline" className="flex-1 border-filet text-encre" onClick={onClose}>Annuler</Button>
-          <Button className="flex-1 bg-encre text-papier" disabled={!bilan} onClick={appliquer}>Adapter</Button>
+          <Button className="flex-1 bg-primary text-primary-foreground" disabled={!bilan} onClick={appliquer}>Adapter</Button>
         </div>
       </div>
     </div>

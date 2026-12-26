@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Calendar, Dumbbell, Activity, TrendingDown, Sparkles, ChevronRight } from "@/components/ui/icons";
+import { Calendar, Dumbbell, Activity, TrendingDown, Eclats, ChevronRight } from "@/components/ui/icons";
 import { AlertList } from "@/components/alerts/AlertList";
 import { complementTableauDeBordMemoise, type ComplementTableauDeBord } from "@/services/tableau-de-bord";
 import { phase, publier } from "@/lib/mesure/trace";
@@ -48,11 +48,13 @@ export function ObservationsAccueil({ data }: { data: ComplementTableauDeBord })
   const observations = data.alertesPreSeance.length + Number(!!data.precalcSession) + Number(!!data.weeklyDebrief);
   const attention = data.alertesPreSeance.some((a) => a.priority === "danger" || a.priority === "warning");
   return (
-    <section className="home-noticed" aria-labelledby="home-noticed-title">
-      <h2 className="home-section-title" id="home-noticed-title">Coach a remarqué</h2>
-      <DetailsAccueil titre="Les observations du coach" className="home-noticed-trigger" apercu={<>
-        <span className="home-noticed-icon" data-attention={attention}><Sparkles size={22} aria-hidden /></span>
-        <span><strong>{observations > 0 ? `${observations} point${observations > 1 ? "s" : ""} à voir` : "Aucune observation disponible"}</strong>{attention && <small>Un point demande ton attention</small>}</span>
+    <section className="home-noticed" aria-label="Le coach">
+      <DetailsAccueil titre="Les observations du coach" className="surface surface-coach home-noticed-trigger" calme={observations === 0} apercu={<>
+        <span className="home-noticed-icon"><Eclats size={19} aria-hidden /></span>
+        <span>
+          <strong>Coach · {observations > 0 ? `${observations} point${observations > 1 ? "s" : ""} à voir` : "Aucune observation"}</strong>
+          <small>{attention ? "Un point demande ton attention" : observations > 0 ? "Ce qu’il prépare pour la suite" : "Tes séances récentes et ses conseils"}</small>
+        </span>
         <ChevronRight size={20} aria-hidden />
       </>}>
         {observations === 0 && <p>Aucune nouvelle recommandation à afficher.</p>}

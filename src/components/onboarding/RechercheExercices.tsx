@@ -71,7 +71,7 @@ export function RechercheExercices({ choisis, onChange, max = 20 }: Props) {
           {choisis.map((e) => (
             <span
               key={e.id}
-              className="inline-flex items-center gap-1.5 rounded-full border border-encre bg-encre text-papier pl-3 pr-1.5 py-1.5 text-sm"
+              className="inline-flex items-center gap-1.5 rounded-full border border-accentue-bord bg-accentue-fond text-accentue pl-3 pr-1.5 py-1.5 text-sm"
             >
               {e.nom}
               <button

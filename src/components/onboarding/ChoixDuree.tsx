@@ -36,7 +36,7 @@ export function ChoixDuree({ label, valeur, onChange, aide }: Props) {
               aria-pressed={actif}
               onClick={() => { setLibre(false); onChange(String(d)); }}
               className={`chiffres h-11 min-w-[4.5rem] px-3 rounded-lg border text-sm ${
-                actif ? "border-encre bg-encre text-papier" : "border-filet bg-carte text-encre"
+                actif ? "border-accentue-bord bg-accentue-fond text-accentue" : "border-filet bg-carte text-encre"
               }`}
             >
               {d} min
@@ -48,7 +48,7 @@ export function ChoixDuree({ label, valeur, onChange, aide }: Props) {
           aria-pressed={libre}
           onClick={() => { setLibre(true); onChange(""); }}
           className={`h-11 px-4 rounded-lg border text-sm ${
-            libre ? "border-encre bg-encre text-papier" : "border-filet bg-carte text-encre"
+            libre ? "border-accentue-bord bg-accentue-fond text-accentue" : "border-filet bg-carte text-encre"
           }`}
         >
           Autre

@@ -130,13 +130,13 @@ export default async function MaterielSallePage({ params }: { params: Promise<{ 
     .sort((a, b) => a.pilier.localeCompare(b.pilier) || a.nom.localeCompare(b.nom));
 
   return (
-    <div className="p-4 space-y-5">
+    <div className="px-5 py-4 space-y-5">
       <div className="flex items-center gap-3">
-        <Link href={`/gyms/${id}`} aria-label="Retour à la salle">
-          <Button variant="ghost" size="icon"><ArrowLeft className="w-5 h-5 text-encre" /></Button>
+        <Link href={`/gyms/${id}`} aria-label="Retour à la salle" className="rond">
+          <ArrowLeft className="size-5" aria-hidden />
         </Link>
         <div>
-          <h1 className="text-xl font-bold text-encre">Exercices · {salle.nom}</h1>
+          <h1 className="text-[19px] font-bold leading-tight tracking-[-0.022em] text-encre">{salle.nom}</h1>
           <p className="text-encre-3 text-sm">
             {realisables.length} exercice{realisables.length > 1 ? "s" : ""} faisable
             {realisables.length > 1 ? "s" : ""} ici · {machines.length} appareil
@@ -177,7 +177,7 @@ export default async function MaterielSallePage({ params }: { params: Promise<{ 
                 faisables ici. Tu préciseras les appareils au fil des séances.
               </p>
               <Link href="/session/calibration">
-                <Button className="mt-1 h-10 bg-encre text-papier">Préparer ma calibration</Button>
+                <Button className="mt-1 h-10 bg-primary text-primary-foreground">Préparer ma calibration</Button>
               </Link>
             </>
           )}

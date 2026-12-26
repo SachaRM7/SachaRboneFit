@@ -1,4 +1,5 @@
 "use client";
+import { Activity } from "@/components/ui/icons";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -73,7 +74,9 @@ export default function RegisterPage() {
     <div className="auth-page min-h-dvh bg-papier text-encre flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold">Sport Perso</h1>
+          <h1 className="wordmark !text-[27px]" aria-label="Sport Perso">
+            <span className="brand-symbol"><Activity size={40} strokeWidth={1.9} aria-hidden /></span>sportperso
+          </h1>
           <p className="text-encre-3 mt-2">Crée ton compte</p>
         </div>
 

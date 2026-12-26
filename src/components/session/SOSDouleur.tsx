@@ -236,7 +236,7 @@ export function SOSDouleur({
   };
 
   const cadre = (titre: string, contenu: React.ReactNode) => (
-    <div className="fixed inset-0 z-50 bg-encre/80 flex items-end justify-center">
+    <div className="fixed inset-0 z-50 bg-black/60 flex items-end justify-center">
       <div ref={glisse}
         className="bg-carte rounded-t-2xl w-full max-w-md p-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-4 max-h-[88vh] overflow-y-auto">
         <div className="flex items-center justify-between">
@@ -288,7 +288,7 @@ export function SOSDouleur({
             Pas maintenant
           </Button>
           <Button
-            className="flex-1 bg-encre text-papier"
+            className="flex-1 bg-primary text-primary-foreground"
             disabled={enCours}
             onClick={() => void repondreProtection("appliquer")}
           >
@@ -343,7 +343,7 @@ export function SOSDouleur({
               Arrêter la séance
             </Button>
           ) : idsPour("retirer").length + idsPour("alleger").length > 0 ? (
-            <Button className="flex-1 bg-encre text-papier" disabled={enCours}
+            <Button className="flex-1 bg-primary text-primary-foreground" disabled={enCours}
               onClick={() => void appliquer()}>
               Adapter la suite
             </Button>
@@ -413,7 +413,7 @@ export function SOSDouleur({
               onClick={() => setType(t.valeur)}
               className={`h-10 px-3 rounded-full text-sm border transition-colors ${
                 type === t.valeur
-                  ? "bg-encre text-papier border-encre"
+                  ? "bg-accentue-fond text-accentue border-accentue-bord"
                   : "bg-papier-2 text-encre-2 border-filet"
               }`}
             >
@@ -441,7 +441,7 @@ export function SOSDouleur({
                 onClick={() => setMoment(choisi ? null : m.valeur)}
                 className={`h-10 px-3 rounded-full text-sm border transition-colors ${
                   choisi
-                    ? "bg-encre text-papier border-encre"
+                    ? "bg-accentue-fond text-accentue border-accentue-bord"
                     : "bg-papier-2 text-encre-2 border-filet"
                 }`}
               >
@@ -452,7 +452,7 @@ export function SOSDouleur({
         </div>
       </div>
 
-      <Button className="w-full bg-encre text-papier" disabled={regions.length === 0}
+      <Button className="w-full bg-primary text-primary-foreground" disabled={regions.length === 0}
         onClick={() => setEtape("resultat")}>
         Voir ce que ça change
       </Button>

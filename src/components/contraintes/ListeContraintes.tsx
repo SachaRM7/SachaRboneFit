@@ -144,14 +144,14 @@ export function ListeContraintes({
             <Button
               variant="outline" disabled={enCours !== null}
               onClick={() => void decider(a.incidentId, "refuser")}
-              className="flex-1 bg-carte border-filet text-encre rounded-full h-11"
+              className="flex-1 bg-carte border-filet text-encre rounded-xl h-11"
             >
               Pas maintenant
             </Button>
             <Button
               disabled={enCours !== null}
               onClick={() => void decider(a.incidentId, "appliquer")}
-              className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90 rounded-full h-11"
+              className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl h-11"
             >
               {enCours === a.incidentId ? "Un instant…" : "Oui, la ménager"}
             </Button>
@@ -183,14 +183,14 @@ export function ListeContraintes({
                   <Button
                     variant="outline" disabled={enCours !== null}
                     onClick={() => void repondre(c.id, "toujours")}
-                    className="flex-1 bg-carte border-filet text-encre rounded-full h-11"
+                    className="flex-1 bg-carte border-filet text-encre rounded-xl h-11"
                   >
                     Oui
                   </Button>
                   <Button
                     variant="outline" disabled={enCours !== null}
                     onClick={() => void repondre(c.id, "un_peu_mieux")}
-                    className="flex-1 bg-carte border-filet text-encre rounded-full h-11"
+                    className="flex-1 bg-carte border-filet text-encre rounded-xl h-11"
                   >
                     Un peu
                   </Button>
@@ -200,7 +200,7 @@ export function ListeContraintes({
                   <Button
                     variant="outline" disabled={enCours !== null}
                     onClick={() => void repondre(c.id, "resolu")}
-                    className="flex-1 bg-carte border-filet text-encre rounded-full h-11"
+                    className="flex-1 bg-carte border-filet text-encre rounded-xl h-11"
                   >
                     Non
                   </Button>
@@ -210,7 +210,7 @@ export function ListeContraintes({
               <Button
                 disabled={enCours !== null}
                 onClick={() => void repondre(c.id, "resolu")}
-                className="w-full bg-primary text-primary-foreground hover:bg-primary/90 rounded-full h-11"
+                className="w-full bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl h-11"
               >
                 {enCours === c.id ? "Un instant…" : "Ça va mieux"}
               </Button>

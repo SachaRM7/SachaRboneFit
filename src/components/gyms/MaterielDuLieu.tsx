@@ -75,7 +75,7 @@ export function MaterielDuLieu({ gymId, equipements, apports, lectureSeule = fal
   return (
     <section className="space-y-2">
       <div>
-        <h2 className="text-sm font-semibold text-encre-2 uppercase tracking-wide">
+        <h2 className="titre-section">
           Matériel sur place
         </h2>
         <p className="text-encre-3 text-xs mt-0.5">
@@ -101,7 +101,7 @@ export function MaterielDuLieu({ gymId, equipements, apports, lectureSeule = fal
                   aria-pressed={actif}
                   className={`flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm transition-colors ${
                     actif
-                      ? "border-encre bg-encre text-papier"
+                      ? "border-accentue-bord bg-accentue-fond text-accentue"
                       : "border-filet bg-carte text-encre-2 hover:text-encre"
                   } ${lectureSeule ? "opacity-70" : ""}`}
                 >

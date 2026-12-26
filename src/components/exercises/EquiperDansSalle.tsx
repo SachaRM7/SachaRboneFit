@@ -146,7 +146,7 @@ export function EquiperDansSalle({ exerciseId, exerciceNom, sallesDejaEquipees }
               aria-pressed={salleId === s.id}
               className={`flex items-center gap-1.5 rounded-full border px-3 py-2 text-sm transition-colors ${
                 salleId === s.id
-                  ? "border-encre bg-encre text-papier"
+                  ? "border-accentue-bord bg-accentue-fond text-accentue"
                   : "border-filet bg-papier-2 text-encre-2"
               }`}
             >
@@ -180,7 +180,7 @@ export function EquiperDansSalle({ exerciseId, exerciceNom, sallesDejaEquipees }
               aria-pressed={convention === c}
               className={`rounded-lg border px-2 py-2.5 text-xs transition-colors ${
                 convention === c
-                  ? "border-encre bg-encre text-papier"
+                  ? "border-accentue-bord bg-accentue-fond text-accentue"
                   : "border-filet bg-papier-2 text-encre-2"
               }`}
             >
@@ -196,7 +196,7 @@ export function EquiperDansSalle({ exerciseId, exerciceNom, sallesDejaEquipees }
 
       <div className="flex gap-2">
         <Button
-          className="flex-1 bg-encre text-papier hover:bg-encre/90"
+          className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
           onClick={equiper}
           disabled={envoi || !salleId}
         >

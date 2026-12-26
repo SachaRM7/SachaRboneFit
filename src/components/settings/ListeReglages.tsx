@@ -26,16 +26,16 @@ export interface Entree {
 export function GroupeReglages({ titre, entrees }: { titre: string; entrees: Entree[] }) {
   return (
     <section className="space-y-2">
-      <h2 className="text-encre-2 text-xs font-semibold uppercase tracking-wide">{titre}</h2>
-      <ul className="overflow-hidden rounded-3xl bg-carte divide-y divide-filet-doux shadow-sm">
+      <h2 className="titre-section">{titre}</h2>
+      <ul className="surface divide-y divide-filet-doux overflow-hidden">
         {entrees.map(({ href, libelle, description, icone: Icone }) => (
           <li key={href}>
-            <Link href={href} prefetch={false} className="flex items-center gap-4 px-5 py-4 transition-colors hover:bg-papier-2">
-              <Icone className="w-10 h-10 p-2.5 rounded-xl bg-papier-2 text-primary shrink-0" aria-hidden />
+            <Link href={href} prefetch={false} className="flex items-center gap-3.5 px-4 py-3 transition-colors hover:bg-papier-2">
+              <Icone className="size-[22px] shrink-0 text-encre-2" strokeWidth={1.5} aria-hidden />
               <span className="min-w-0 flex-1">
-                <span className="block text-encre text-sm font-medium">{libelle}</span>
+                <span className="block text-[14.5px] font-semibold text-encre">{libelle}</span>
                 {description && (
-                  <span className="block text-encre-3 text-xs mt-0.5">{description}</span>
+                  <span className="mt-0.5 block text-[12.5px] text-encre-2">{description}</span>
                 )}
               </span>
               <ChevronRight className="w-4 h-4 text-encre-3 shrink-0" aria-hidden />

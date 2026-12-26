@@ -54,7 +54,7 @@ export default async function GymDetailPage({ params }: { params: Promise<{ id: 
   const jePeuxLaGerer = peutGererLaSalle(gym, userId);
 
   return (
-    <div className="p-4 space-y-4">
+    <div className="px-5 py-4 space-y-4">
       <EnTeteSecondaire titre={gym.nom} vers="/gyms" libelleRetour="Retour aux salles" />
 
       <Link href={`/gyms/${id}/exercices`} className="block">

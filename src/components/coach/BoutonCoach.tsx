@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Sparkles } from "@/components/ui/icons";
+import { Eclats } from "@/components/ui/icons";
 import { useCoach } from "./ContexteCoach";
 import { CoachDrawer } from "./CoachDrawer";
 
@@ -18,13 +18,14 @@ export function BoutonCoach() {
           href="/coach"
           prefetch={false}
           aria-label="Demander au coach"
-          className={`coach-trigger ${contexte?.ecran === "progression" ? "coach-quiet" : ""}`}
+          className="coach-trigger"
           style={{
-            bottom: "calc(var(--barre-nav) - var(--rangee-nav) + 0.25rem)",
+            // Posé dans la pilule, dont il dépasse.
+            bottom: "calc(var(--pose-nav) + 10px)",
           }}
         >
           <span className="coach-trigger-icon">
-            <Sparkles size={21} aria-hidden />
+            <Eclats size={24} aria-hidden />
           </span>
           <span>Coach</span>
         </Link>

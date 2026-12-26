@@ -87,8 +87,8 @@ const CHROME: Array<{ fichier: string; attend: string[]; pourquoi: string }> = [
   },
   {
     fichier: "components/coach/BoutonCoach.tsx",
-    attend: ["--barre-nav"],
-    pourquoi: "l'entrée du coach est posée au-dessus de la barre",
+    attend: ["--pose-nav"],
+    pourquoi: "l'entrée du coach suit la pilule, elle-même calée sur la marge du bas",
   },
   {
     fichier: "components/ui/OfflineIndicator.tsx",

@@ -69,7 +69,7 @@ export function SOSEnergie({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-encre/80 flex items-end justify-center">
+    <div className="fixed inset-0 z-50 bg-black/60 flex items-end justify-center">
       <div ref={glisse}
         className="bg-carte rounded-t-2xl w-full max-w-md p-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-4 max-h-[85vh] overflow-y-auto">
         <div className="flex items-center justify-between">
@@ -135,7 +135,7 @@ export function SOSEnergie({
               <Button variant="outline" className="flex-1 border-filet text-encre" onClick={onClose}>
                 Je continue tel quel
               </Button>
-              <Button className="flex-1 bg-encre text-papier" onClick={alleger}>
+              <Button className="flex-1 bg-primary text-primary-foreground" onClick={alleger}>
                 Alléger la suite
               </Button>
             </div>
@@ -170,7 +170,7 @@ export function SOSEnergie({
                 <Button variant="outline" className="flex-1 border-filet text-encre" onClick={onClose}>
                   Je continue
                 </Button>
-                <Button className="flex-1 bg-encre text-papier" onClick={() => setConfirme(true)}>
+                <Button className="flex-1 bg-primary text-primary-foreground" onClick={() => setConfirme(true)}>
                   Terminer la séance
                 </Button>
               </div>

@@ -1,29 +1,36 @@
 .choix {
   display: grid;
-  grid-template-columns: 2fr 3fr;
-  gap: 4px;
+  grid-template-columns: 1fr 1fr;
   padding: 4px;
-  border-radius: 1.2rem;
-  background: var(--papier-2);
+  border: 1px solid var(--filet);
+  border-radius: 10px;
+  background: var(--pastille);
 }
 .choix button {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: .45rem;
-  min-height: 44px;
-  padding: .35rem;
-  border-radius: 1rem;
-  color: var(--encre-2);
-  font-size: .875rem;
-  line-height: 1.2;
-  font-weight: 600;
+  gap: 7px;
+  min-height: 32px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--encre-3);
+  font-size: 14.5px;
+  font-weight: 450;
+  letter-spacing: -.01em;
+  white-space: nowrap;
   cursor: pointer;
 }
+.choix button::after { content: ""; position: absolute; inset: -7px 0; }
 .choix svg { flex-shrink: 0; }
 .choix button[aria-pressed="true"] {
-  background: var(--hero);
-  color: var(--hero-ink);
+  border-color: var(--filet);
+  background: var(--segment-actif, var(--carte));
+  color: var(--encre);
+  font-weight: 500;
+  box-shadow: 0 1px 3px #0000001f;
 }
-.choix button[aria-pressed="true"] svg { color: var(--electric); }
-.choix button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.choix button[aria-pressed="true"] svg { color: var(--accentue); }
+.choix button:focus-visible { outline: 2px solid var(--accentue); outline-offset: 2px; }
+:global(.dark) .choix { background: var(--carte); --segment-actif: #1d252d; }

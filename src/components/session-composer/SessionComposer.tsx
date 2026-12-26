@@ -27,7 +27,7 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer";
-import { IllustrationExercice } from "@/components/exercises/IllustrationExercice";
+import { Miniature } from "@/components/exercises/Miniature";
 import {
   newBlankDraft,
   normalizeDraftExercises,
@@ -251,29 +251,29 @@ export function SessionComposer({
   const totalSets = draft.exercises.reduce((sum, exercise) => sum + exercise.sets, 0);
 
   return (
-    <main className="min-h-dvh bg-papier px-4 pb-28 text-encre">
+    <main className="min-h-dvh bg-papier px-5 pb-28 text-encre">
       <header className="flex items-center gap-3 py-4">
-        <Link href="/sessions/new" aria-label="Retour aux séances" className="grid size-11 shrink-0 place-items-center rounded-2xl bg-carte shadow-sm">
+        <Link href="/sessions/new" aria-label="Retour aux séances" className="rond">
           <ArrowLeft className="size-5" aria-hidden />
         </Link>
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-encre-3">{source ? "À partir d'une séance" : "Page blanche"}</p>
+          <p className="eyebrow">{source ? "À partir d'une séance" : "Page blanche"}</p>
           <h1 className="truncate font-heading text-xl font-semibold">Composer une séance</h1>
         </div>
       </header>
 
       {gyms.length === 0 ? (
-        <section className="mt-6 rounded-[1.75rem] border border-filet bg-carte p-5">
+        <section className="mt-6 rounded-3xl border border-filet bg-carte p-5">
           <Dumbbell className="mb-4 text-encre-3" aria-hidden />
           <h2 className="font-heading text-xl font-semibold">Décris d&apos;abord un lieu d&apos;entraînement.</h2>
           <p className="mt-2 text-sm text-encre-3">Le composeur ne propose que le matériel réellement disponible.</p>
-          <Link href="/gyms/new" className="mt-5 flex h-12 items-center justify-center gap-2 rounded-full bg-encre px-5 font-medium text-papier">
+          <Link href="/gyms/new" className="mt-5 flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-5 font-semibold text-primary-foreground">
             Ajouter un lieu <ArrowRight aria-hidden />
           </Link>
         </section>
       ) : (
         <>
-          <section className="mt-3 rounded-[1.75rem] border border-filet bg-carte p-5 shadow-sm">
+          <section className="mt-3 rounded-3xl border border-filet bg-carte p-5 shadow-sm">
             <div className="grid gap-4 sm:grid-cols-[1fr_8rem]">
               <div className="space-y-2">
                 <Label htmlFor="session-name">Nom de la séance</Label>
@@ -305,7 +305,7 @@ export function SessionComposer({
           <section className="mt-7" aria-labelledby="draft-exercises">
             <div className="mb-3 flex items-end justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-encre-3">Composition</p>
+                <p className="eyebrow">Composition</p>
                 <h2 id="draft-exercises" className="mt-1 font-heading text-xl font-semibold">{draft.exercises.length} {plural(draft.exercises.length, "exercice")}</h2>
               </div>
               {totalSets > 0 && <p className="text-sm text-encre-3">{totalSets} {plural(totalSets, "série")}</p>}
@@ -319,7 +319,7 @@ export function SessionComposer({
                   <details key={exercise.clientId} className="group rounded-2xl border border-filet bg-carte open:shadow-sm">
                     <summary className="flex min-h-20 cursor-pointer list-none items-center gap-3 p-3.5 [&::-webkit-details-marker]:hidden">
                       <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-papier-2 text-sm font-semibold chiffres">{index + 1}</span>
-                      {machine?.slug && <IllustrationExercice slug={machine.slug} nom={machine.name} className="size-10 shrink-0 text-encre-2" />}
+                      {machine && <Miniature slug={machine.slug} nom={machine.name} />}
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-medium">{machine?.name ?? "Exercice indisponible"}</span>
                         <span className="mt-0.5 block truncate text-xs text-encre-3">{exercise.sets} × {exercise.repMin}–{exercise.repMax} · {exercise.targetRir === null ? "réserve libre" : `${exercise.targetRir} en réserve`} · {exercise.restSeconds}s{chargeKg !== null ? ` · ${chargeKg} kg` : ""}</span>
@@ -382,8 +382,8 @@ export function SessionComposer({
             </button>
           </section>
 
-          <div className="sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 mt-7 rounded-[1.5rem] border border-filet bg-carte/95 p-2.5 shadow-[0_12px_35px_rgba(20,30,24,.18)] backdrop-blur">
-            <Button type="button" className="h-12 w-full rounded-full text-base" onClick={openScope} disabled={draft.exercises.length === 0}>
+          <div className="sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 mt-7 rounded-3xl border border-filet bg-carte/95 p-2.5 shadow-[0_12px_35px_rgba(20,30,24,.18)] backdrop-blur">
+            <Button type="button" className="h-12 w-full rounded-xl text-base" onClick={openScope} disabled={draft.exercises.length === 0}>
               Choisir comment l&apos;utiliser <ArrowRight aria-hidden />
             </Button>
           </div>
@@ -404,7 +404,7 @@ export function SessionComposer({
             <div className="space-y-2">
               {available.map((machine) => (
                 <button key={machine.id} type="button" onClick={() => addMachine(machine)} className="flex min-h-16 w-full items-center gap-3 rounded-2xl border border-filet bg-carte p-3 text-left">
-                  {machine.slug ? <IllustrationExercice slug={machine.slug} nom={machine.name} className="size-10 shrink-0 text-encre-2" /> : <Dumbbell className="size-6 shrink-0 text-encre-3" aria-hidden />}
+                  <Miniature slug={machine.slug} nom={machine.name} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{machine.name}</span>
                     <span className="block truncate text-xs text-encre-3">{machine.machineName}{machine.pillar ? ` · ${machine.pillar}` : ""}</span>

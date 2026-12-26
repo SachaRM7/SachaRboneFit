@@ -54,7 +54,7 @@ export default function PreparationCalibrationPage() {
           <CardContent className="py-5 space-y-3">
             <p className="text-perte font-semibold">Je n&apos;ai pas pu préparer ta calibration</p>
             <p className="text-encre-2 text-sm">{erreur}</p>
-            <Link href="/gyms" className={buttonVariants({ className: "w-full h-11 bg-encre text-papier" })}>
+            <Link href="/gyms" className={buttonVariants({ className: "w-full h-11 bg-primary text-primary-foreground" })}>
               Vérifier ma salle
             </Link>
           </CardContent>
@@ -145,7 +145,7 @@ export default function PreparationCalibrationPage() {
 
 function Cadre({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh bg-papier text-encre px-4 pt-8">
+    <div className="min-h-dvh bg-papier text-encre px-5 pt-8">
       <div className="mx-auto w-full max-w-lg space-y-4">{children}</div>
     </div>
   );

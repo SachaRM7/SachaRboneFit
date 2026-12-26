@@ -136,7 +136,7 @@ export function Mannequin(props: Props) {
               onClick={() => changerFace(f)}
               className={`flex-1 h-11 rounded-xl border text-sm transition-colors ${
                 face === f
-                  ? "bg-encre text-papier border-encre font-medium"
+                  ? "bg-accentue-fond text-accentue border-accentue-bord font-medium"
                   : "bg-papier-2 text-encre-2 border-filet"
               }`}
             >

@@ -15,7 +15,7 @@ export default async function Mouvement3DPage({ params }: { params: Promise<{ sl
     ["Muscles visés", e.muscles], ["Aussi sollicités", e.secondaires], ["Matériel", e.materiel], ["Type de mouvement", e.mouvement], ["Niveau", [e.niveau]],
   ] as const;
   return (
-    <div className="space-y-5 px-4 pb-8">
+    <div className="space-y-5 px-5 pb-8">
       <EnTeteSecondaire titre={e.nom} vers="/exercises/3d" libelleRetour="Retour aux exercices en 3D" />
       <Lecteur3D id={slug} nom={e.nom} cibles={zonesDe(e.muscles)} aides={zonesDe(e.secondaires)} />
       {e.description && <p className="text-sm leading-relaxed text-encre-2">{e.description}</p>}

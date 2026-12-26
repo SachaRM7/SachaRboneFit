@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Activity, ArrowRight } from "@/components/ui/icons";
+import { ArrowRight, Portique } from "@/components/ui/icons";
 import { profilStreet } from "@/services/street";
 
 export async function CarteStreet({ userId }: { userId: string }) {
@@ -18,15 +18,12 @@ export async function CarteStreet({ userId }: { userId: string }) {
     : view.stop || !plan.items.length ? "Voir ma semaine" : "Voir ma séance";
 
   return (
-    <section className="home-session" aria-labelledby="titre-street">
-      <div className="home-session-top">
-        <p className="home-eyebrow">{view.active ? `From Zero to Hero · Semaine ${view.week}` : "Street Workout"}</p>
-        <Activity aria-hidden size={20} />
-      </div>
-      <h2 id="titre-street">{titre}</h2>
+    <section className="surface surface-lisere home-session" aria-labelledby="titre-street">
+      <p className="surtitre"><Portique size={17} aria-hidden />{view.active ? `From Zero to Hero · Semaine ${view.week}` : "Street Workout"}</p>
+      <h2 id="titre-street" className="affiche" data-long={titre.length > 16}>{titre}</h2>
       <p className="home-session-meta">{detail}</p>
-      <Link className="home-start" href={view.resume ?? "/sessions/new"} prefetch={false}>
-        {action} <ArrowRight size={20} aria-hidden />
+      <Link className="geste" href={view.resume ?? "/sessions/new"} prefetch={false}>
+        {action} <ArrowRight size={18} aria-hidden />
       </Link>
     </section>
   );

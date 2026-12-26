@@ -1,3 +1,4 @@
+import { EnTeteSecondaire } from "@/components/layout/EnTeteSecondaire";
 import { RetourSerie } from "@/components/session/RetourSerie";
 import { afficherMesure } from "@/lib/engine/mesures";
 import { notFound, redirect } from "next/navigation";
@@ -53,8 +54,12 @@ export default async function SessionDetailPage({ params }: { params: Promise<{ 
 
 
   return (
-    <div className="p-4 space-y-4">
-      <h1 className="text-xl font-bold text-encre">Séance du {session.date}</h1>
+    <div className="px-5 py-4 space-y-4">
+      <EnTeteSecondaire
+        titre={new Date(`${session.date}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (c) => c.toUpperCase())}
+        vers="/historique"
+        libelleRetour="Retour à l’historique"
+      />
 
       <Card className="bg-carte border-filet">
         <CardContent className="pt-4 space-y-2">

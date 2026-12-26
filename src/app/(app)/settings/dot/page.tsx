@@ -30,7 +30,7 @@ export default async function Connections() {
     limit: 25,
   });
   return (
-    <section className="p-4 space-y-4">
+    <section className="px-5 py-4 space-y-4">
       <EnTeteSecondaire titre="Mon Dot" vers="/settings" />
       <p>
         {issuer()

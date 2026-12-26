@@ -48,7 +48,7 @@ interface Props {
 }
 
 const carte = "rounded-xl border text-left transition-colors w-full";
-const actif = "border-encre bg-encre text-papier";
+const actif = "border-accentue-bord bg-accentue-fond text-accentue";
 const inactif = "border-filet bg-carte text-encre";
 
 export function QuiTuEs({ valeurs, onChange, avecPoids = true, aide, requis = false, erreurs = {} }: Props) {

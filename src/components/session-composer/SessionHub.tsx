@@ -2,8 +2,7 @@
 
 import { SelecteurPratique } from "@/components/SelecteurPratique";
 import Link from "next/link";
-import { ArrowRight, Check, Copy, Dumbbell, Plus, Sparkles } from "@/components/ui/icons";
-import { Button } from "@/components/ui/button";
+import { ArrowRight, Barbell, Check, ChevronRight, Copy, Eclats, Plus } from "@/components/ui/icons";
 import { DeclarerContexte, useCoach } from "@/components/coach/ContexteCoach";
 
 interface TemplateSummary {
@@ -56,13 +55,12 @@ export function SessionHub({
     : null;
 
   return (
-    <main className="min-h-dvh bg-papier px-4 pb-28 pt-5 text-encre">
+    <main className="min-h-dvh bg-papier px-5 pb-28 pt-5 text-encre">
       <DeclarerContexte ecran="programme" />
 
-      <header className="mb-4 space-y-1">
-        <p className="eyebrow">Ton entraînement</p>
-        <h1 className="font-heading text-3xl font-semibold tracking-tight">Séances</h1>
-        {blockName && <p className="text-sm text-encre-3">{blockName}</p>}
+      <header className="mb-[22px]">
+        <h1 className="titre-page">Séances</h1>
+        <p className="sous-titre-page">{blockName ?? "Choisis ta séance, ou compose-la."}</p>
       </header>
       <div className="mb-5">
         <SelecteurPratique pratique="salle" origine={consultation ? "programme-salle" : undefined} />
@@ -89,7 +87,7 @@ export function SessionHub({
                 prefetch={false}
                 aria-current={selectionne ? "true" : undefined}
                 className={`flex min-w-[10.5rem] shrink-0 flex-col gap-0.5 rounded-2xl border p-3 transition-colors ${
-                  selectionne ? "border-encre bg-papier-2" : "border-filet bg-carte"
+                  selectionne ? "border-accentue-bord bg-accentue-fond" : "border-filet bg-carte"
                 }`}
               >
                 <span className="flex items-center gap-2 text-sm font-medium text-encre">
@@ -104,53 +102,46 @@ export function SessionHub({
       )}
 
       {currentUrl ? (
-        <section className="mb-5 overflow-hidden rounded-[1.75rem] bg-encre p-5 text-papier shadow-sm">
-          <p className="mb-8 text-xs font-semibold uppercase tracking-[0.18em] text-papier/65">Séance en cours</p>
-          <h2 className="font-heading text-2xl font-semibold">Tu peux reprendre exactement où tu en étais.</h2>
-          <Link href={currentUrl} className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-papier px-5 font-medium text-encre hover:bg-papier/90">
-            Reprendre la séance <ArrowRight aria-hidden />
+        <section className="surface surface-lisere home-session mb-6">
+          <p className="surtitre"><Barbell size={18} strokeWidth={1.7} aria-hidden />Séance en cours</p>
+          <h2 className="affiche">On reprend ?</h2>
+          <p className="home-session-meta">Exactement où tu en étais.</p>
+          <Link href={currentUrl} className="geste">
+            Reprendre la séance <ArrowRight size={18} aria-hidden />
           </Link>
         </section>
       ) : next ? (
-        <section className="mb-5 rounded-[1.75rem] border border-filet bg-carte p-5 shadow-sm">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-encre-3">Prochaine séance</p>
-              <h2 className="mt-3 font-heading text-2xl font-semibold">{next.name}</h2>
-              <p className="mt-1 text-sm text-encre-3">
-                {next.programType === "libre"
-                  ? "Séance libre"
-                  : `${next.programName} · séance ${next.position}/${next.total}`}
-              </p>
-            </div>
-            <span className="grid size-12 place-items-center rounded-2xl bg-papier-2 font-heading text-lg font-semibold">{next.marker}</span>
-          </div>
-            <Link href={`/sessions/new/${next.id}?gymId=${defaultGymId}`} prefetch={false} className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-5 font-medium text-primary-foreground hover:bg-primary/90">
-            Commencer <ArrowRight aria-hidden />
+        <section className="surface surface-lisere home-session mb-6">
+          <p className="surtitre"><Barbell size={18} strokeWidth={1.7} aria-hidden />Prochaine séance</p>
+          <h2 className="affiche" data-long={next.name.length > 16}>{next.name}</h2>
+          <p className="home-session-meta">
+            {next.programType === "libre"
+              ? "Séance libre"
+              : `${next.programName} · séance ${next.position}/${next.total}`}
+          </p>
+          <Link href={`/sessions/new/${next.id}?gymId=${defaultGymId}`} prefetch={false} className="geste">
+            Commencer <ArrowRight size={18} aria-hidden />
           </Link>
         </section>
       ) : (
-        <section className="mb-5 rounded-[1.75rem] border border-filet bg-carte p-5">
-          <Dumbbell className="mb-4 text-encre-3" aria-hidden />
-          <h2 className="font-heading text-xl font-semibold">Aucune séance n&apos;est encore prévue.</h2>
-          <p className="mt-2 text-sm text-encre-3">Construis celle qui correspond à ton envie du jour.</p>
+        <section className="surface mb-6 p-5">
+          <Barbell className="mb-3 text-encre-3" aria-hidden />
+          <h2 className="titre-section">Aucune séance n&apos;est encore prévue.</h2>
+          <p className="mt-1 text-sm text-encre-2">Construis celle qui correspond à ton envie du jour.</p>
         </section>
       )}
 
       {templates.length > 0 && (
         <section className="mb-8" aria-labelledby="programmed-sessions">
-          <div className="mb-3 flex items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-encre-3">{blockName ?? "Ton programme"}</p>
-              <h2 id="programmed-sessions" className="mt-1 font-heading text-xl font-semibold">Toutes les séances</h2>
-            </div>
-            <Link href="/programme" className="text-sm font-medium text-encre-2 underline-offset-4 hover:underline">Gérer</Link>
+          <div className="mb-3 flex items-center justify-between gap-4">
+            <h2 id="programmed-sessions" className="titre-section">Toutes les séances</h2>
+            <Link href="/programme" className="-my-3 py-3 text-sm font-medium text-accentue">Gérer</Link>
           </div>
           <div className="space-y-2.5">
             {templates.map((template) => (
               <article
                 key={template.id}
-                className="flex min-h-[4.5rem] items-center gap-2 rounded-2xl border border-filet bg-carte p-3 transition-colors hover:border-encre-3"
+                className="surface flex min-h-16 items-center gap-2 py-2.5 pl-3 pr-2"
               >
                 <Link
                   href={`/sessions/new/${template.id}/details`}
@@ -158,14 +149,14 @@ export function SessionHub({
                   aria-label={`Voir le détail de ${template.name}`}
                   className="group flex min-w-0 flex-1 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-encre"
                 >
-                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-papier-2 font-heading font-semibold">{template.marker}</span>
+                  <span className="rang rang-l" data-eteint={next?.id !== template.id || undefined}>{template.marker}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">{template.name}</span>
-                    <span className={`block text-xs ${next?.id === template.id ? "text-gain" : "text-encre-3"}`}>
+                    <span className="block truncate text-[15px] font-semibold">{template.name}</span>
+                    <span className={`block text-xs ${next?.id === template.id ? "text-accentue" : "text-encre-2"}`}>
                       {next?.id === template.id ? "Prochaine dans la rotation" : "Dans la rotation"}
                     </span>
                   </span>
-                  <ArrowRight className="size-5 shrink-0 text-encre-3 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                  <ChevronRight className="size-4 shrink-0 text-encre-3" aria-hidden />
                 </Link>
                 <Link
                   href={`/sessions/compose?source=${template.id}`}
@@ -182,18 +173,19 @@ export function SessionHub({
         </section>
       )}
 
-      <section className="mb-8 rounded-[1.75rem] bg-[#e9efe8] p-5 text-encre dark:bg-papier-2">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-encre-3">Prends le contrôle</p>
-        <h2 className="mt-2 font-heading text-xl font-semibold">Crée la séance que tu veux faire.</h2>
-        <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
-          <Link href="/sessions/compose" className="flex h-12 items-center justify-between rounded-full bg-primary px-5 font-medium text-primary-foreground hover:bg-primary/90">
-            <span className="flex items-center gap-2"><Plus aria-hidden /> Composer moi-même</span>
-            <ArrowRight aria-hidden />
+      <section className="mb-8" aria-labelledby="composer">
+        <h2 id="composer" className="titre-section mb-3">Une autre envie ?</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Link href="/sessions/compose" className="surface surface-lisere flex min-h-16 items-center gap-3 px-3.5">
+            <Plus className="size-5 shrink-0 text-accentue" aria-hidden />
+            <span className="flex-1 text-[15px] font-semibold">Composer moi-même</span>
+            <ChevronRight className="size-4 text-encre-3" aria-hidden />
           </Link>
-          <Button type="button" variant="outline" className="h-12 justify-between rounded-full border-filet bg-carte px-5" onClick={() => ouvrir("construire_seance")}>
-            <span className="flex items-center gap-2"><Sparkles aria-hidden /> Demander au Coach</span>
-            <ArrowRight aria-hidden />
-          </Button>
+          <button type="button" className="surface surface-coach flex min-h-16 items-center gap-3 px-3.5 text-left" onClick={() => ouvrir("construire_seance")}>
+            <Eclats className="size-5 shrink-0 text-coach" aria-hidden />
+            <span className="flex-1 text-[15px] font-semibold">Demander au Coach</span>
+            <ChevronRight className="size-4 text-encre-3" aria-hidden />
+          </button>
         </div>
       </section>
 

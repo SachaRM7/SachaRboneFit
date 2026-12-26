@@ -72,19 +72,21 @@ function ContenuDemarrage() {
       const resultat = await res.json();
       if (annule) return;
 
-      const destination = `/sessions/new/${prochaine.template.id}?gymId=${gymId}&sessionId=${resultat.seance.id}`;
+      const destination = `/sessions/new/${prochaine.template.id}?gymId=${gymId}&sessionId=${resultat.seance.id}&apercu=1`;
 
+      // `replace` : revenir en arrière doit rouvrir le check-in, pas reconstruire
+      // une séance en repassant ici.
       // Les exercices écartés faute d'équivalent dans la salle méritent d'être vus
       // avant d'entrer en séance : c'est une décision de l'application.
       if (resultat.retours?.length > 0) setRetours(resultat.retours);
 
       if (resultat.ecartes?.length > 0 || resultat.retours?.length > 0) {
         setEcartes(resultat.ecartes ?? []);
-        setTimeout(() => router.push(destination), 3500);
+        setTimeout(() => router.replace(destination), 3500);
         return;
       }
 
-      router.push(destination);
+      router.replace(destination);
     })().catch(() => {
       if (!annule) setErreur("Une erreur est survenue.");
     });

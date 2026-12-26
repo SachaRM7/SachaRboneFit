@@ -31,7 +31,7 @@ const ECRANS = [
 ];
 
 /** Les classes de fond du système, hors dégradés et fonds de signal. */
-const POSE_UN_FOND = /\bbg-(?:encre|papier|papier-2|carte|filet)\b/;
+const POSE_UN_FOND = /\bbg-(?:encre|papier|papier-2|carte|filet|accentue-fond|primary)\b/;
 
 function chainesDeClasses(fichier: string): string[] {
   const texte = readFileSync(path.join(RACINE, fichier), "utf8")
@@ -61,7 +61,7 @@ describe("une pastille qui pose un fond pose aussi son texte", () => {
     // reste distinguable sans percevoir la différence de teinte.
     const filtres = readFileSync(path.join(RACINE, ECRANS[0]!), "utf8");
     expect(filtres).toMatch(/aria-pressed=/);
-    expect(filtres).toMatch(/border-encre/);
+    expect(filtres).toMatch(/border-accentue-bord/);
     expect(filtres).toMatch(/border-filet/);
   });
 

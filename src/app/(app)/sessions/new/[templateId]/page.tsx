@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Zap, X } from "@/components/ui/icons";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from "@/components/ui/dialog";
+import { SeancePrete } from "@/components/session/SeancePrete";
 import { EnteteLive } from "@/components/session/EnteteLive";
 import { RestTimer } from "@/components/session/RestTimer";
 import { useEcranAllume } from "@/components/session/useEcranAllume";
@@ -80,6 +81,7 @@ function normaliserRole(
 interface SeanceChargee {
   tours?: number;
   nom: string;
+  salleNom?: string | null;
   /** Durées déclarées à l'onboarding, pour le chronomètre de séance. */
   dureeCibleMinutes?: number | null;
   dureeMaxMinutes?: number | null;
@@ -118,6 +120,9 @@ function ContenuSeanceLive() {
   const searchParams = useSearchParams();
   const gymId = searchParams.get("gymId") || "";
   const sessionId = searchParams.get("sessionId") || "";
+  // Le check-in arrive ici avec un plan déjà construit : on le montre, et la
+  // séance ne s'ouvre — chronomètre compris — qu'au geste « Démarrer ».
+  const apercu = searchParams.get("apercu") === "1";
   const rotationTemplateId = searchParams.get("rotationTemplateId") || "";
   const router = useRouter();
 
@@ -217,6 +222,7 @@ function ContenuSeanceLive() {
             plan?.items?.length
               ? {
                   nom: plan.nom ?? "Séance",
+                  salleNom: plan.salleNom ?? null,
                   tours: plan.seance.street?.rounds,
                   feuBiologiqueJour: plan.seance.feuBiologiqueJour,
                   volumeAjustePct: plan.seance.volumeAjustePct,
@@ -250,6 +256,10 @@ function ContenuSeanceLive() {
             )
             .then((t) => ({
               nom: t.nom,
+              // Un gabarit peut mêler deux lieux : on n'en nomme un que s'il est seul.
+              salleNom: ((noms: string[]) => (noms.length === 1 ? noms[0] : null))(
+                [...new Set<string>((t.exercises ?? []).map((e: { gymNom?: string }) => e.gymNom).filter(Boolean))],
+              ),
               // Sans elle, une calibration ouverte par le repli réclamait un RPE.
               phaseCycle: t.phaseCycle ?? null,
               exercices: t.exercises ?? [],
@@ -320,9 +330,9 @@ function ContenuSeanceLive() {
    * bas, et rien ne naît d'un rendu.
    */
   useEffect(() => {
-    if (active || !seance || !sessionId) return;
+    if (active || !seance || !sessionId || apercu) return;
     start({ id: sessionId, seanceTemplateId: templateId as string, gymId });
-  }, [seance, active, sessionId, templateId, gymId, start]);
+  }, [seance, active, sessionId, apercu, templateId, gymId, start]);
 
   /**
    * Ouvrir la séance, sur demande explicite.
@@ -336,6 +346,11 @@ function ContenuSeanceLive() {
   const demarrer = useCallback(async () => {
     if (ouverture) return;
     setOuverture(true);
+    if (sessionId) {
+      start({ id: sessionId, seanceTemplateId: templateId as string, gymId });
+      router.replace(`/sessions/new/${templateId}?${new URLSearchParams({ gymId, sessionId })}`);
+      return;
+    }
     try {
       const date = new Date().toISOString().slice(0, 10);
 
@@ -414,7 +429,7 @@ function ContenuSeanceLive() {
       toast.error("Impossible de démarrer la séance");
       setOuverture(false);
     }
-  }, [ouverture, templateId, gymId, rotationTemplateId, start, router]);
+  }, [ouverture, templateId, gymId, sessionId, rotationTemplateId, start, router]);
 
   /**
    * Le pilier et le profil de l'exercice affiché.
@@ -720,7 +735,7 @@ function ContenuSeanceLive() {
         <p className="eyebrow">{seance?.nom}</p>
         <h1 className="text-3xl font-semibold">Séance en pause</h1>
         <p>{active.sets.length} série(s) dans le carnet. Le repos et la durée sont suspendus.</p>
-        <button type="button" className="w-full min-h-14 rounded-2xl bg-[var(--electric)] text-[#202923] font-semibold" onClick={basculerPause}>
+        <button type="button" className="geste min-h-14" onClick={basculerPause}>
           Reprendre la séance
         </button>
         <Button className="w-full" variant="outline" onClick={() => router.push("/")}>Reprendre plus tard</Button>
@@ -729,7 +744,7 @@ function ContenuSeanceLive() {
   }
   if (echecLecture) {
     return (
-      <div className="p-4 space-y-3">
+      <div className="px-5 py-4 space-y-3">
         <p className="text-perte font-semibold">
           Je n&apos;ai pas pu lire cette séance
         </p>
@@ -756,43 +771,19 @@ function ContenuSeanceLive() {
    * Ce que l'écran montre ici est le programme, pas une séance en cours — et
    * la base ne porte aucune ligne tant que le bouton n'a pas été touché.
    */
-  if (!active && !sessionId) {
+  if (!active && (!sessionId || apercu)) {
     return (
-      <div className="min-h-dvh bg-papier text-encre p-4 space-y-4">
-        <DeclarerContexte ecran="seance" />
-        <div className="space-y-1">
-          <p className="text-xs uppercase tracking-wide text-encre-3">
-            Prête à démarrer
-          </p>
-          <h1 className="text-2xl font-bold">{seance.nom}</h1>
-          <p className="text-encre-2 text-sm">
-            <span className="chiffres">{seance.exercices.length}</span> exercice
-            {seance.exercices.length > 1 ? "s" : ""} au programme.
-          </p>
-        </div>
-
-        <ul className="rounded-xl border border-filet bg-carte divide-y divide-filet">
-          {seance.exercices.map((e) => (
-            <li key={e.id} className="px-4 py-3">
-              <p className="text-encre text-sm font-medium">{e.nom}</p>
-              {e.machineNom && (
-                <p className="text-encre-3 text-xs mt-0.5">{e.machineNom}</p>
-              )}
-            </li>
-          ))}
-        </ul>
-
-        <Button
-          className="w-full h-12 text-base bg-primary text-primary-foreground hover:bg-primary/90"
-          disabled={ouverture}
-          onClick={() => void demarrer()}
-        >
-          {ouverture ? "Ouverture…" : "Démarrer la séance"}
-        </Button>
-        <p className="text-encre-3 text-xs text-center">
-          Rien n&apos;est enregistré tant que tu n&apos;as pas commencé.
-        </p>
-      </div>
+      <SeancePrete
+        nom={seance.nom}
+        salleNom={seance.salleNom}
+        exercices={seance.exercices}
+        volumeAjustePct={seance.volumeAjustePct}
+        volumeAjusteRaison={seance.volumeAjusteRaison}
+        modifierHref={`/sessions/new/${templateId}/edit`}
+        ouverture={ouverture}
+        onRetour={() => router.back()}
+        onDemarrer={() => void demarrer()}
+      />
     );
   }
 

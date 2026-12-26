@@ -80,7 +80,7 @@ export default function PageMotDePasseOublie() {
               {erreur && <p className="text-perte text-sm">{erreur}</p>}
 
               <Button type="submit" disabled={envoi}
-                className="w-full bg-encre text-papier hover:bg-encre/90">
+                className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
                 {envoi ? "Envoi…" : "Envoyer le lien"}
               </Button>
 

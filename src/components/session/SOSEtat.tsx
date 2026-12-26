@@ -33,7 +33,7 @@ export function SOSEtat({ onEnergie, onSymptome, onClose }: Props) {
   // Tirer la feuille vers le bas la ferme, comme la croix.
   const glisse = useGlisserPourFermer<HTMLDivElement>(onClose);
   return (
-    <div className="fixed inset-0 z-50 bg-encre/80 flex items-end justify-center">
+    <div className="fixed inset-0 z-50 bg-black/60 flex items-end justify-center">
       <div ref={glisse}
         className="bg-carte rounded-t-2xl w-full max-w-md p-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-3">
         <div className="flex items-center justify-between">

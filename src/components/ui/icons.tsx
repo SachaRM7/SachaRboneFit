@@ -43,7 +43,7 @@ export {
   IconActivity as Activity,
   IconActivityHeartbeat as HeartPulse,
   IconBarbell as Barbell,
-  IconDumbbell as Dumbbell,
+  IconBarbell as Dumbbell,
   IconHourglass as Hourglass,
   IconRepeat as Repeat,
   IconStopwatch as TimerReset,
@@ -69,6 +69,9 @@ export {
   IconBodyScan as BodyScan,
   IconCalendarEvent as CalendarEvent,
 } from "@tabler/icons-react";
+
+// Dessinés pour la charte de l’app.
+export { Biceps, BouclierCroix, CalendrierJour, CourbeCadre, Eclats, Portique, RepasHeure } from "./icones-maison";
 
 // Content, status and system actions.
 export {
@@ -106,6 +109,7 @@ export {
   IconHome as Home,
   IconHome as House,
   IconMapPin as MapPin,
+  IconDropletOff as DropletOff,
   IconMessageCircle as MessageCircle,
   IconMoon as Moon,
   IconShieldCheck as ShieldCheck,

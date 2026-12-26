@@ -6,7 +6,7 @@ import { libelleTypeMouvement } from "@/lib/referentiels/libelles";
 import Link from "next/link";
 import { PilierBadge } from "./PilierBadge";
 import { Badge } from "@/components/ui/badge";
-import { IllustrationExercice } from "./IllustrationExercice";
+import { Miniature } from "@/components/exercises/Miniature";
 import { CATALOGUE_PAR_SLUG } from "@/lib/referentiels/catalogue";
 
 interface ExerciseWithInstances {
@@ -34,16 +34,7 @@ export function ExerciseList({ exercises, salleId = null }: ExerciseListProps) {
         <Link key={ex.id} href={`/exercises/${ex.id}`} prefetch={false}>
           <div className="exercise-library-card">
             <div className="flex items-start gap-3">
-              {ex.slug && CATALOGUE_PAR_SLUG.has(ex.slug) ? (
-                <IllustrationExercice
-                  slug={ex.slug}
-                  nom={ex.nom}
-                  nbFrames={CATALOGUE_PAR_SLUG.get(ex.slug)!.nbFrames}
-                  className="library-illustration shrink-0 text-encre-2"
-                />
-              ) : (
-                <PilierBadge pilier={ex.pilier} />
-              )}
+              <Miniature slug={ex.slug} nom={ex.nom} className="miniature-l" />
               <div className="flex-1 min-w-0">
                 <p className="text-encre font-medium text-sm">{ex.nom}</p>
                 {!!ex.musclesPrincipaux?.length && (

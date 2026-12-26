@@ -4,8 +4,8 @@
   "description": "Entraînement adaptatif personnel",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FBFAF7",
-  "theme_color": "#FBFAF7",
+  "background_color": "#070B0E",
+  "theme_color": "#070B0E",
   "orientation": "portrait",
   "icons": [
     {

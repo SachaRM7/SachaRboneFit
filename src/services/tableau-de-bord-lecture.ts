@@ -41,6 +41,8 @@ export interface GabaritLu {
   lettre: string | null;
   nom: string;
   ordreDansSemaine: number | null;
+  /** De quoi estimer la durée ; la règle, elle, reste dans le moteur. */
+  exercices: Array<{ series: number; reposSecondes: number | null }>;
 }
 
 export interface ContexteEssentiel {
@@ -171,7 +173,12 @@ export async function contexteEssentiel(
           'id', st.id,
           'lettre', st.lettre,
           'nom', st.nom,
-          'ordreDansSemaine', st.ordre_dans_semaine
+          'ordreDansSemaine', st.ordre_dans_semaine,
+          'exercices', coalesce((
+            select json_agg(json_build_object('series', eit.series_cibles, 'reposSecondes', eit.repos_secondes))
+            from exercise_in_template eit
+            where eit.seance_template_id = st.id and eit.archive_le is null
+          ), '[]'::json)
         ) order by st.ordre_dans_semaine asc)
         from seance_templates st join bloc on st.bloc_id = bloc.id
       ), '[]'::json),

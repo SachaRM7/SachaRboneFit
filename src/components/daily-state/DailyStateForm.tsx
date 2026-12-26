@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { messageErreur } from "@/lib/messages";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -7,17 +7,21 @@ import { CourbaturesModal, type Courbature } from "./CourbaturesModal";
 import { SymptomesModal } from "./SymptomesModal";
 import { prudenceSymptomes } from "@/lib/engine/symptome-general";
 import type { SymptomeDeclare } from "@/lib/referentiels/symptomes";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
+import { DetailsAccueil } from "@/components/dashboard/DetailsAccueil";
 import {
   Moon,
   Zap,
   MapPin,
   ChevronDown,
   ArrowRight,
-  HeartPulse,
   Backpack,
+  Biceps,
+  BouclierCroix,
+  ChevronRight,
+  Clock,
+  DropletOff,
+  RepasHeure,
+  X,
 } from "@/components/ui/icons";
 import { toast } from "sonner";
 import {
@@ -179,7 +183,6 @@ export function DailyStateForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ materielPersonnelHabituel: materielApporte }),
       }).catch(() => {});
-      toast.success("État du jour enregistré");
       router.push(
         `/session/start?date=${initialDate}&dailyStateId=${state.id}&gymId=${defaultGymId}`,
       );
@@ -196,271 +199,228 @@ export function DailyStateForm({
       { length: 24 - debut },
       (_, i) => `${String(i + debut).padStart(2, "0")}:00`,
     );
+  /* Deux accès au même réglage : la barre du haut et la carte. */
+  const choixDuLieu = (id: string, libelle: string) => (
+    <select
+      id={id}
+      aria-label={libelle}
+      value={salleValide ? defaultGymId : ""}
+      onChange={(event) => setDefaultGymId(event.target.value)}
+      disabled={chargementSalles}
+    >
+      <option value="" disabled>
+        {chargementSalles ? "Chargement…" : "Choisir une salle"}
+      </option>
+      {gyms.map((gym) => (
+        <option key={gym.id} value={gym.id}>{gym.nom}</option>
+      ))}
+    </select>
+  );
 
   return (
     <form
-      className="daily-checkin"
+      className="ecran-plein"
       onSubmit={(event) => {
         event.preventDefault();
         void onSubmit();
       }}
     >
-      <section className="checkin-place">
-        <MapPin size={22} aria-hidden />
-        <div>
-          <label htmlFor="daily-gym">Ton lieu aujourd’hui</label>
-          <select
-            id="daily-gym"
-            value={salleValide ? defaultGymId : ""}
-            onChange={(event) => setDefaultGymId(event.target.value)}
-            disabled={chargementSalles}
-            required
-          >
-            <option value="" disabled>
-              {chargementSalles
-                ? "Chargement des salles…"
-                : "Choisir une salle"}
-            </option>
-            {gyms.map((gym) => (
-              <option key={gym.id} value={gym.id}>
-                {gym.nom}
-              </option>
-            ))}
-          </select>
-        </div>
-        {erreurSalles && (
-          <p role="alert" className="checkin-error">
-            Salles non chargées — {erreurSalles}
-          </p>
-        )}
-        {!chargementSalles && !erreurSalles && gyms.length === 0 && (
-          <p className="checkin-error">
-            Aucune salle enregistrée. <Link href="/gyms">En créer une</Link>{" "}
-            pour démarrer.
-          </p>
-        )}
-      </section>
+      <header className="barre-ecran">
+        <Link href="/dashboard" prefetch={false} className="rond" aria-label="Fermer le check-in">
+          <X size={20} aria-hidden />
+        </Link>
+        <span className="pilule checkin-lieu">
+          <MapPin size={16} aria-hidden />
+          {choixDuLieu("daily-gym-haut", "Lieu, en haut")}
+          <ChevronDown size={15} aria-hidden />
+        </span>
+      </header>
 
-      <section aria-labelledby="daily-feeling" className="checkin-section">
-        <div className="checkin-section-heading">
-          <span>01</span>
-          <h2 id="daily-feeling">Comment tu te sens ?</h2>
+      <div className="checkin">
+        <div>
+          <h1>On fait le point.</h1>
+          <p className="checkin-sous-titre">Ajuste ta séance en 5 secondes.</p>
         </div>
-        <div className="checkin-metrics">
-          <div className="checkin-metric">
-            <div className="checkin-metric-label">
-              <Moon size={20} aria-hidden />
-              <label htmlFor="daily-sleep">Ta nuit</label>
-            </div>
-            <output htmlFor="daily-sleep">
-              {sommeil.toLocaleString("fr-FR")}
-              <small>h de sommeil</small>
-            </output>
-            <input
-              id="daily-sleep"
-              type="range"
-              min="0"
-              max="12"
-              step="0.5"
-              value={sommeil}
-              onChange={(event) => setSommeil(Number(event.target.value))}
-            />
-            <div className="checkin-scale">
-              <span>0 h</span>
-              <span>12 h</span>
-            </div>
+
+        <section className="surface surface-lisere checkin-carte" aria-label="Ton état">
+          <div className="checkin-tete">
+            <span className="checkin-lieu checkin-champ">
+              <MapPin size={15} aria-hidden />
+              {choixDuLieu("daily-gym", "Ton lieu aujourd’hui")}
+              <ChevronDown size={14} aria-hidden />
+            </span>
+            <span className="checkin-badge" aria-hidden>Check-in</span>
           </div>
-          <div className="checkin-metric checkin-energy">
-            <div className="checkin-metric-label">
-              <Zap size={20} aria-hidden />
-              <label htmlFor="daily-energy">Énergie au réveil</label>
-            </div>
-            <output htmlFor="daily-energy">
-              {energie}
-              <small>/ 10</small>
-            </output>
-            <input
-              id="daily-energy"
-              type="range"
-              min="1"
-              max="10"
-              step="1"
-              value={energie}
-              onChange={(event) => setEnergie(Number(event.target.value))}
-            />
-            <div className="checkin-scale">
-              <span>À plat</span>
-              <span>En pleine forme</span>
-            </div>
-          </div>
-        </div>
-        <div className="checkin-toggles">
-          <div className="checkin-toggle">
-            <div>
-              <Label htmlFor="daily-fast">Je suis à jeun</Label>
-              <p>Pour adapter l’effort aujourd’hui.</p>
-            </div>
-            <Switch
-              id="daily-fast"
-              checked={jeune}
-              onCheckedChange={setJeune}
-            />
-          </div>
-          <div className="checkin-toggle">
-            <div>
-              <Label htmlFor="daily-shift">Travail en horaires décalés</Label>
-              <p>Un shift dans les dernières 48 h.</p>
-            </div>
-            <Switch
-              id="daily-shift"
-              checked={shiftRecent}
-              onCheckedChange={setShiftRecent}
-            />
+
+          <Jauge
+            id="daily-sleep" titre="Sommeil" icone={<Moon size={21} strokeWidth={1.6} aria-hidden />} ton="lime"
+            min={4} max={10} pas={0.5} valeur={sommeil} onChange={setSommeil}
+            affichage={<>{sommeil.toLocaleString("fr-FR")} h</>} texte={`${sommeil.toLocaleString("fr-FR")} heures`}
+            reperes={[4, 6, 7, 8, 10].map((h) => ({ valeur: h, libelle: `${h}h` }))}
+          />
+          <Jauge
+            id="daily-energy" titre="Énergie au réveil" icone={<Zap size={21} strokeWidth={1.6} aria-hidden />} ton="corail"
+            min={1} max={10} pas={1} graduations={0.5} valeur={energie} onChange={setEnergie}
+            affichage={<>{energie} <small>/ 10</small></>} texte={`${energie} sur 10`}
+            reperes={Array.from({ length: 10 }, (_, i) => ({ valeur: i + 1, libelle: String(i + 1) }))}
+          />
+
+          <div className="checkin-bascules">
+            <button type="button" aria-pressed={jeune} onClick={() => setJeune(!jeune)}>
+              <DropletOff size={16} aria-hidden /> À jeun
+            </button>
+            <button
+              type="button" aria-pressed={shiftRecent}
+              onClick={() => {
+                setShiftRecent(!shiftRecent);
+                // Le cas courant est posé d'emblée : la question restait sinon sans réponse.
+                if (!shiftRecent && shiftType === "aucun") setShiftType("nuit");
+              }}
+            >
+              <Clock size={16} aria-hidden /> Horaires décalés
+            </button>
           </div>
           {shiftRecent && (
             <fieldset className="checkin-shifts">
-              <legend>Quel horaire ?</legend>
+              <legend>Ton shift des dernières 48 h</legend>
               {(["jour", "nuit"] as const).map((type) => (
                 <label key={type}>
                   <input
-                    type="radio"
-                    name="shiftType"
-                    value={type}
-                    checked={shiftType === type}
-                    onChange={() => setShiftType(type)}
+                    type="radio" name="shiftType" value={type}
+                    checked={shiftType === type} onChange={() => setShiftType(type)}
                   />
                   {type === "jour" ? "De jour" : "De nuit"}
                 </label>
               ))}
             </fieldset>
           )}
-        </div>
-      </section>
+        </section>
 
-      <section className="checkin-section" aria-labelledby="daily-body">
-        <div className="checkin-section-heading">
-          <span>02</span>
-          <h2 id="daily-body">Ton corps aujourd’hui</h2>
-          <HeartPulse size={20} aria-hidden />
-        </div>
-        <p className="checkin-help">
-          Ajoute ce qui mérite d’être pris en compte.
-        </p>
-        <div className="checkin-body">
-          <div>
-            <h3>Courbatures</h3>
-            <CourbaturesModal value={courbatures} onChange={setCourbatures} />
-          </div>
-          <div>
-            <h3>Symptômes généraux</h3>
-            <SymptomesModal value={symptomes} onChange={setSymptomes} />
-            {prudence.conduite !== "continuer" && (
-              <p className="text-feu-orange text-sm mt-2">{prudence.motif}</p>
-            )}
-          </div>
-        </div>
-      </section>
+        {erreurSalles && (
+          <p role="alert" className="checkin-alerte">Salles non chargées — {erreurSalles}</p>
+        )}
+        {!chargementSalles && !erreurSalles && gyms.length === 0 && (
+          <p className="checkin-alerte">
+            Aucune salle enregistrée. <Link href="/gyms">En créer une</Link> pour démarrer.
+          </p>
+        )}
 
-      <section className="checkin-section" aria-labelledby="daily-practical">
-        <div className="checkin-section-heading">
-          <span>03</span>
-          <h2 id="daily-practical">Les détails pratiques</h2>
-        </div>
-        <details className="checkin-details">
-          <summary>
-            <Backpack size={20} aria-hidden />
-            <span>
-              Dans ton sac
-              <small>
-                {materielApporte.length
-                  ? `${materielApporte.length} équipement(s) sélectionné(s)`
-                  : "Aucun matériel personnel sélectionné"}
-              </small>
-            </span>
-            <ChevronDown size={18} aria-hidden />
-          </summary>
-          <div className="checkin-equipment">
-            {MATERIEL_PORTABLE.map((m) => (
-              <button
-                key={m}
-                type="button"
-                aria-pressed={materielApporte.includes(m)}
-                onClick={() =>
-                  setMaterielApporte((liste) =>
-                    liste.includes(m)
-                      ? liste.filter((x) => x !== m)
-                      : [...liste, m],
-                  )
-                }
-              >
-                {LIBELLES_PORTABLE[m]}
-              </button>
-            ))}
-          </div>
-        </details>
-        <details className="checkin-details">
-          <summary>
-            <span>
-              Repas et horaire de séance
-              <small>
-                {dernierRepas || horairePrevu
-                  ? [
-                      dernierRepas && `Repas ${dernierRepas}`,
-                      horairePrevu && `Séance ${horairePrevu}`,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")
-                  : "Facultatif · à préciser si tu le sais"}
-              </small>
-            </span>
-            <ChevronDown size={18} aria-hidden />
-          </summary>
-          <div className="checkin-times">
-            <label>
-              Dernier repas
-              <select
-                value={dernierRepas || ""}
-                onChange={(event) =>
-                  setDernierRepas(event.target.value || null)
-                }
-              >
-                <option value="">Non renseigné</option>
-                {horaires(6).map((h) => (
-                  <option key={h} value={h}>
-                    {h}
-                  </option>
+        <section aria-labelledby="daily-options">
+          <h2 id="daily-options">Ajustements optionnels</h2>
+          <div className="checkin-tuiles">
+            <CourbaturesModal value={courbatures} onChange={setCourbatures} apercu={
+              <Tuile icone={<Biceps size={25} strokeWidth={1.4} aria-hidden />} titre="Courbatures" rempli={courbatures.length > 0}
+                valeur={courbatures.length ? `${courbatures.length} zone${courbatures.length > 1 ? "s" : ""}` : "Aucune"} />
+            } />
+            <SymptomesModal value={symptomes} onChange={setSymptomes} apercu={
+              <Tuile icone={<BouclierCroix size={24} strokeWidth={1.4} aria-hidden />} titre="Symptômes" rempli={symptomes.length > 0}
+                valeur={symptomes.length ? `${symptomes.length} signalé${symptomes.length > 1 ? "s" : ""}` : "RAS"} />
+            } />
+            <DetailsAccueil titre="Dans ton sac" className="surface surface-lisere checkin-tuile" apercu={
+              <Tuile icone={<Backpack size={26} strokeWidth={1.4} aria-hidden />} titre="Dans ton sac" rempli={materielApporte.length > 0}
+                valeur={materielApporte.length ? `${materielApporte.length} équipement${materielApporte.length > 1 ? "s" : ""}` : "Matériel"} />
+            }>
+              <p>Ce que tu emportes compte comme disponible, même si la salle ne l’a pas.</p>
+              <div className="checkin-equipment">
+                {MATERIEL_PORTABLE.map((m) => (
+                  <button
+                    key={m} type="button" aria-pressed={materielApporte.includes(m)}
+                    onClick={() =>
+                      setMaterielApporte((liste) =>
+                        liste.includes(m) ? liste.filter((x) => x !== m) : [...liste, m],
+                      )
+                    }
+                  >
+                    {LIBELLES_PORTABLE[m]}
+                  </button>
                 ))}
-              </select>
-            </label>
-            <label>
-              Séance prévue à
-              <select
-                value={horairePrevu || ""}
-                onChange={(event) =>
-                  setHorairePrevu(event.target.value || null)
-                }
-              >
-                <option value="">Non renseigné</option>
-                {horaires(5).map((h) => (
-                  <option key={h} value={h}>
-                    {h}
-                  </option>
-                ))}
-              </select>
-            </label>
+              </div>
+            </DetailsAccueil>
+            <DetailsAccueil titre="Repas & heure" className="surface surface-lisere checkin-tuile" apercu={
+              <Tuile icone={<RepasHeure size={26} strokeWidth={1.4} aria-hidden />} titre="Repas & heure" rempli={Boolean(dernierRepas || horairePrevu)}
+                valeur={[dernierRepas && `Repas ${dernierRepas.slice(0, 2)}h`, horairePrevu && `${horairePrevu.slice(0, 2)}h`].filter(Boolean).join(" · ") || "Non défini"} />
+            }>
+              <div className="checkin-times">
+                <label>
+                  Dernier repas
+                  <select value={dernierRepas || ""} onChange={(event) => setDernierRepas(event.target.value || null)}>
+                    <option value="">Non renseigné</option>
+                    {horaires(6).map((h) => <option key={h} value={h}>{h}</option>)}
+                  </select>
+                </label>
+                <label>
+                  Séance prévue à
+                  <select value={horairePrevu || ""} onChange={(event) => setHorairePrevu(event.target.value || null)}>
+                    <option value="">Non renseigné</option>
+                    {horaires(5).map((h) => <option key={h} value={h}>{h}</option>)}
+                  </select>
+                </label>
+              </div>
+            </DetailsAccueil>
           </div>
-        </details>
-      </section>
-      <div className="checkin-submit">
-        <Button
-          type="submit"
-          disabled={loading || !salleValide}
-          className="w-full h-14 text-base"
-        >
+          {prudence.conduite !== "continuer" && (
+            <p className="checkin-alerte">{prudence.motif}</p>
+          )}
+        </section>
+      </div>
+
+      <div className="pied-ecran">
+        <button type="submit" className="geste" disabled={loading || !salleValide}>
           {loading ? "Enregistrement…" : "Voir ma séance adaptée"}
-          <ArrowRight size={19} aria-hidden />
-        </Button>
+          <ArrowRight size={18} aria-hidden />
+        </button>
       </div>
     </form>
+  );
+}
+
+function Tuile({ icone, titre, valeur, rempli }: {
+  icone: ReactNode; titre: string; valeur: string; rempli: boolean;
+}) {
+  return (
+    <>
+      <span className="checkin-tuile-icone" data-rempli={rempli || undefined}>{icone}</span>
+      <span className="checkin-tuile-titre">{titre}</span>{" "}
+      <strong>{valeur}</strong>
+      <ChevronRight size={16} aria-hidden />
+    </>
+  );
+}
+
+/**
+ * Une mesure, sa jauge et ses graduations.
+ *
+ * Le curseur reste un vrai `input range` : clavier et lecteurs d'écran le
+ * pilotent. Une valeur enregistrée hors de l'échelle (3 h de sommeil) s'affiche
+ * telle quelle ; seul le curseur s'arrête au bord.
+ */
+function Jauge({ id, titre, icone, ton, min, max, pas, graduations = pas, valeur, onChange, affichage, texte, reperes }: {
+  id: string; titre: string; icone: ReactNode; ton: "lime" | "corail";
+  min: number; max: number; pas: number; graduations?: number;
+  valeur: number; onChange: (valeur: number) => void;
+  affichage: ReactNode; texte: string;
+  reperes: { valeur: number; libelle: string }[];
+}) {
+  const part = (v: number) => Math.min(1, Math.max(0, (v - min) / (max - min)));
+  return (
+    <div className="jauge" data-ton={ton} style={{ "--part": part(valeur) } as CSSProperties}>
+      <div className="jauge-tete">
+        {icone}
+        <label htmlFor={id}>{titre}</label>
+        <output htmlFor={id} className="affiche">{affichage}</output>
+      </div>
+      <input
+        id={id} type="range" min={min} max={max} step={pas} value={valeur} aria-valuetext={texte}
+        onChange={(event) => onChange(Number(event.target.value))}
+      />
+      <div className="jauge-echelle" aria-hidden>
+        {Array.from({ length: Math.round((max - min) / graduations) + 1 }, (_, i) => (
+          <i key={i} style={{ "--part": i * graduations / (max - min) } as CSSProperties} />
+        ))}
+        {reperes.map((r) => (
+          <span key={r.valeur} style={{ "--part": part(r.valeur) } as CSSProperties}>{r.libelle}</span>
+        ))}
+      </div>
+    </div>
   );
 }

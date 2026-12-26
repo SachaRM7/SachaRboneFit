@@ -39,7 +39,7 @@ interface ExerciseFiltersProps {
  * sans dépendre de la couleur seule — le contour change avec le fond, et l'état
  * est annoncé.
  */
-const PASTILLE_ACTIVE = "bg-encre text-papier border-encre";
+const PASTILLE_ACTIVE = "bg-accentue-fond text-accentue border-accentue-bord";
 const PASTILLE_INERTE = "bg-carte text-encre-2 border-filet";
 
 interface Groupe {

@@ -18,10 +18,12 @@ import { DetailsAccueil } from "./DetailsAccueil";
 import { Button } from "@/components/ui/button";
 import { FeuBiologique } from "@/components/ui/FeuBiologique";
 import { Sparkline } from "@/components/ui/Sparkline";
+import { Anneau } from "@/components/ui/Anneau";
 import {
   ArrowUpRight,
+  Barbell,
   Play,
-  HeartPulse,
+  Activity,
   ChevronRight,
   Scale,
   TimerReset,
@@ -29,12 +31,11 @@ import {
 import { useSessionStore } from "@/stores/sessionStore";
 import type { EtatDuJour } from "@/lib/engine/etat-du-jour";
 import { CarteAujourdhui } from "@/components/dashboard/CarteAujourdhui";
-import { MascotteCoach } from "@/components/coach/MascotteCoach";
-import { mascotteDeLAccueil } from "@/lib/coach/accueil-mascotte";
 
 interface DonneesEssentielles {
   user: { nom: string; poidsActuel: number | null };
   etat: EtatDuJour;
+  dureeMinutes?: number | null;
   feuJour: "vert" | "orange" | "rouge" | null;
   feuTendance: "vert" | "orange" | "rouge" | null;
   poids30jours: Array<{ date: string; poids: number }>;
@@ -79,6 +80,7 @@ export function ContenuTableauDeBord({
       clearInterval(id);
     };
   }, [active?.startedAt]);
+  const seriesValidees = active?.sets.filter((s) => s.validatedAt).length ?? 0;
   const canResume = active && !active.completedAt && !isSessionStale;
 
   const handleResume = () => {
@@ -138,12 +140,6 @@ export function ContenuTableauDeBord({
     }
   };
 
-  // Un seul état visuel, issu des résolveurs existants.
-  const mascotteDuJour = mascotteDeLAccueil({
-    etat: data.etat.etat,
-    feuJour: data.feuJour,
-  });
-
   // Weight sparkline data
   const weightData =
     data.poids30jours
@@ -161,38 +157,38 @@ export function ContenuTableauDeBord({
     : data.etat.etat === "calibration" ? "On construit tes premiers repères."
     : data.feuJour === "vert" ? "Tu es prêt pour ta séance."
     : "On fait le point avant de commencer.";
+  /* Le check-in n'est proposé que s'il mène à une séance, et s'il reste à faire. */
+  const lienCheckIn = !canResume && !carteStreet && !data.feuJour && data.etat.action.href.startsWith("/session/daily-state")
+    ? data.etat.action.href : null;
   const forme = data.feuJour ? { vert: "Favorable", orange: "À adapter", rouge: "Récupérer" }[data.feuJour] : "À renseigner";
 
   return (
     <div className="home-coach">
       <DeclarerContexte ecran="accueil" />
       <header className="home-greeting">
-        <div>
-          <h1>Salut{data.user.nom?.trim() ? ` ${data.user.nom.trim()}` : ""}<span>.</span></h1>
+        <h1>Salut{data.user.nom?.trim() ? ` ${data.user.nom.trim()}` : ""}.</h1>
+        {lienCheckIn ? (
+          <Link className="home-coach-message" href={lienCheckIn} prefetch={false}>
+            Prêt pour le check-in<ChevronRight size={13} aria-hidden />
+          </Link>
+        ) : (
           <button className="home-coach-message" onClick={() => ouvrir()}>
-            {messageCoach}<ChevronRight size={14} aria-hidden />
-          </button>
-        </div>
-        {(canResume || mascotteDuJour) && (
-          <button className="home-mascot" aria-label="Demander au coach" onClick={() => ouvrir()}>
-            <MascotteCoach etat={canResume ? "training" : mascotteDuJour!} taille="normal" presence="normale" anime />
+            {messageCoach}<ChevronRight size={13} aria-hidden />
           </button>
         )}
       </header>
 
-      <div className="-my-3">
-        <SelecteurPratique pratique={carteStreet ? "street" : "salle"} />
-      </div>
+      <SelecteurPratique pratique={carteStreet ? "street" : "salle"} />
       {canResume && (
-        <section className="home-session" aria-labelledby="session-en-cours">
-          <p className="home-eyebrow">Séance en cours</p>
-          <h2 id="session-en-cours">On reprend ?</h2>
-          <p className="home-session-meta">{active.sets.filter((s) => s.validatedAt).length} séries enregistrées</p>
-          <Button className="home-start" onClick={handleResume}>Reprendre ma séance <Play size={18} aria-hidden /></Button>
+        <section className="surface surface-lisere home-session" aria-labelledby="session-en-cours">
+          <p className="surtitre"><Barbell size={17} aria-hidden />Séance en cours</p>
+          <h2 id="session-en-cours" className="affiche">On reprend ?</h2>
+          <p className="home-session-meta">{seriesValidees} série{seriesValidees > 1 ? "s enregistrées" : " enregistrée"}</p>
+          <button type="button" className="geste" onClick={handleResume}>Reprendre ma séance <Play size={17} aria-hidden /></button>
           <button className="home-session-secondary" onClick={() => setConfirmationAbandon(true)}>Abandonner</button>
         </section>
       )}
-      {!canResume && (carteStreet || <CarteAujourdhui etat={data.etat} />)}
+      {!canResume && (carteStreet || <CarteAujourdhui etat={data.etat} dureeMinutes={data.dureeMinutes} />)}
       {active && isSessionStale && (
         <section className="stale-session">
           <TimerReset size={21} aria-hidden />
@@ -210,19 +206,29 @@ export function ContenuTableauDeBord({
         <h2 className="home-section-title" id="home-today-title">Aujourd’hui</h2>
         <div className="home-metrics">
           {recuperation}
-          <DetailsAccueil titre="Ta forme et ta tendance" className="home-metric" apercu={<>
-            <span className="home-metric-label"><HeartPulse size={18} aria-hidden /> Forme</span>{" "}
-            <strong data-attention={data.feuJour === "orange" || data.feuJour === "rouge"}>{forme}</strong>
-            <ChevronRight className="home-metric-arrow" size={14} aria-hidden />
+          {lienCheckIn ? (
+            <Link href={lienCheckIn} prefetch={false} className="surface surface-lisere home-metric">
+              <Anneau part={null}><Activity aria-hidden /></Anneau>
+              <span className="home-metric-label">Forme</span>{" "}
+              <strong>Check-in</strong>
+              <ChevronRight className="home-metric-arrow" size={15} aria-hidden />
+            </Link>
+          ) : <DetailsAccueil titre="Ta forme et ta tendance" className="surface surface-lisere home-metric" apercu={<>
+            <Anneau part={data.feuJour ? { vert: 1, orange: 0.6, rouge: 0.25 }[data.feuJour] : null}><Activity aria-hidden /></Anneau>
+            <span className="home-metric-label">Forme</span>{" "}
+            <strong data-long={forme.length > 10} data-attention={data.feuJour === "orange" || data.feuJour === "rouge"}>{forme}</strong>
+            <ChevronRight className="home-metric-arrow" size={15} aria-hidden />
           </>}>
             <div className="home-detail-row"><h3>Aujourd’hui</h3>{data.feuJour ? <FeuBiologique feu={data.feuJour} label={forme} size="lg" /> : <p>Ton état sera renseigné pendant la préparation de séance.</p>}</div>
             <div className="home-detail-row"><h3>Tendance</h3>{data.feuTendance ? <FeuBiologique feu={data.feuTendance} size="lg" /> : <p>Pas encore de tendance disponible.</p>}</div>
             <ActionsCoach />
-          </DetailsAccueil>
-          <DetailsAccueil titre="Ton poids" className="home-metric" apercu={<>
-            <span className="home-metric-label"><Scale size={18} aria-hidden /> Poids</span>{" "}
+          </DetailsAccueil>}
+          <DetailsAccueil titre="Ton poids" className="surface surface-lisere home-metric" apercu={<>
+            {/* L'arc suit la régularité : une pesée par jour sur trente le ferme. */}
+            <Anneau part={data.poids30jours.length ? data.poids30jours.length / 30 : null}><Scale aria-hidden /></Anneau>
+            <span className="home-metric-label">Poids</span>{" "}
             <strong>{data.user.poidsActuel != null ? `${data.user.poidsActuel.toLocaleString("fr-FR")} kg` : "Ajouter"}</strong>
-            <ChevronRight className="home-metric-arrow" size={14} aria-hidden />
+            <ChevronRight className="home-metric-arrow" size={15} aria-hidden />
           </>}>
             <p>{data.user.poidsActuel != null ? `Dernier poids : ${data.user.poidsActuel.toLocaleString("fr-FR")} kg` : "Pas encore de poids enregistré."}</p>
             {weightData.length >= 2 && <div className="home-weight-history"><Sparkline data={weightData} width={260} height={70} /><p>Évolution sur les 30 derniers jours</p></div>}

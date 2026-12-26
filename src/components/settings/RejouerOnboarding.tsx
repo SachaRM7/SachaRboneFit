@@ -73,7 +73,7 @@ export function RejouerOnboarding() {
             {l.nom} conservé — {l.raison}.
           </p>
         ))}
-        <Button className="w-full h-11 bg-encre text-papier mt-1" onClick={() => router.push("/bienvenue")}>
+        <Button className="w-full h-11 bg-primary text-primary-foreground mt-1" onClick={() => router.push("/bienvenue")}>
           Recommencer l&apos;onboarding
         </Button>
       </section>

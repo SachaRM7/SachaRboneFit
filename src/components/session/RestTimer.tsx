@@ -152,7 +152,7 @@ export function RestTimer({
             cy="30"
             r={rayon}
             fill="none"
-            className={isOvertime ? "text-gain" : "text-primary"}
+            className={isOvertime ? "text-gain" : "text-accentue"}
             stroke="currentColor"
             strokeWidth="4"
             strokeLinecap="round"
@@ -208,7 +208,7 @@ export function RestTimer({
             /* Le dépassement est un SIGNAL — la seule couleur de l'anneau,
                au sens du système Carnet : elle apparaît quand quelque chose a
                lieu, elle ne décore pas le temps qui passe. */
-            className={isOvertime ? "text-gain" : "text-primary"}
+            className={isOvertime ? "text-gain" : "text-accentue"}
             stroke="currentColor"
             strokeWidth="8"
             strokeLinecap="round"
@@ -263,7 +263,7 @@ export function RestTimer({
       {/* Control buttons */}
       <div className="flex w-full max-w-sm flex-col gap-3">
         <Button
-          className="h-14 w-full px-5 text-base bg-encre text-papier"
+          className="h-14 w-full px-5 text-base bg-primary text-primary-foreground"
           onClick={onSkip}
         >
           {isOvertime ? "Continuer" : "Écourter le repos"}

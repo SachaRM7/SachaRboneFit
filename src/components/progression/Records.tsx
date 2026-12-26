@@ -1,7 +1,7 @@
 "use client";
 import { Fragment, useEffect, useState } from "react";
 import { RepereEnConstruction } from "./RepereEnConstruction";
-import { IllustrationExercice } from "@/components/exercises/IllustrationExercice";
+import { Miniature } from "@/components/exercises/Miniature";
 import { CATALOGUE_PAR_SLUG } from "@/lib/referentiels/catalogue";
 import { libelleDeLaMesure, type PorteeDeLaMesure } from "@/lib/engine/charges";
 
@@ -97,14 +97,7 @@ export function Records() {
               <h2 className="record-group-title">{titres[groupe(r)]}</h2>
             )}
             <div className="border-t border-filet-doux pt-2.5 flex items-start gap-3">
-              {r.slug && catalogue && (
-                <IllustrationExercice
-                  slug={r.slug}
-                  nom={r.exerciseName}
-                  nbFrames={catalogue.nbFrames}
-                  className="w-9 h-9 shrink-0 text-encre-3"
-                />
-              )}
+              <Miniature slug={r.slug} nom={r.exerciseName} />
               <div className="flex-1 min-w-0">
                 <p className="text-encre font-semibold text-sm leading-tight">
                   {r.exerciseName}

@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { IllustrationExercice } from "@/components/exercises/IllustrationExercice";
+import { Miniature } from "@/components/exercises/Miniature";
 import {
   CONVENTIONS_CHARGE, TYPES_POULIE, LIBELLES_CONVENTION, LIBELLES_POULIE,
   LIBELLES_NATURE_CHARGE, LIBELLES_ETAT,
@@ -181,13 +181,7 @@ export function MachineForm({ gymId, exercices, machine, onTermine }: Props) {
           <Label htmlFor="recherche">Exercice réalisé sur cette machine</Label>
           {exerciceChoisi ? (
             <div className="flex items-center gap-3 bg-carte border border-filet rounded-lg p-3">
-              {exerciceChoisi.slug && (
-                <IllustrationExercice
-                  slug={exerciceChoisi.slug}
-                  nom={exerciceChoisi.nom}
-                  className="w-9 h-9 shrink-0 text-encre-2"
-                />
-              )}
+              <Miniature slug={exerciceChoisi.slug} nom={exerciceChoisi.nom} petite />
               <div className="flex-1 min-w-0">
                 <p className="text-encre text-sm font-medium">{exerciceChoisi.nom}</p>
                 <p className="text-encre-3 text-xs">{libellePilier(exerciceChoisi.pilier)}</p>
@@ -212,9 +206,7 @@ export function MachineForm({ gymId, exercices, machine, onTermine }: Props) {
                     onClick={() => setExerciseId(e.id)}
                     className="w-full flex items-center gap-3 p-2 rounded-md hover:bg-papier-2 text-left"
                   >
-                    {e.slug && (
-                      <IllustrationExercice slug={e.slug} nom={e.nom} className="w-8 h-8 shrink-0 text-encre-3" />
-                    )}
+                    <Miniature slug={e.slug} nom={e.nom} petite />
                     <span className="flex-1 min-w-0">
                       <span className="block text-encre text-sm truncate">{e.nom}</span>
                       <span className="block text-encre-3 text-xs">{libellePilier(e.pilier)}</span>

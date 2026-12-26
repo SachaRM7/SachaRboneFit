@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { IllustrationExercice } from "@/components/exercises/IllustrationExercice";
+import { Miniature } from "@/components/exercises/Miniature";
 import {
   CHOIX_CIBLE_EFFORT,
   NON_PRESCRIT,
@@ -290,23 +290,23 @@ export function SessionEditor({
   }
 
   return (
-    <main className="min-h-dvh bg-papier px-4 pb-[calc(var(--barre-nav)+6rem)] pt-4 text-encre">
+    <main className="min-h-dvh bg-papier px-5 pb-[calc(var(--barre-nav)+6rem)] pt-4 text-encre">
       <header className="flex items-center gap-3 py-2">
-        <Link href={`/sessions/new/${detail.id}/details`} prefetch={false} aria-label="Retour à la séance" className="grid size-11 shrink-0 place-items-center rounded-2xl bg-carte shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-encre">
+        <Link href={`/sessions/new/${detail.id}/details`} prefetch={false} aria-label="Retour à la séance" className="rond">
           <ArrowLeft className="size-5" aria-hidden />
         </Link>
         <div className="min-w-0 flex-1">
           <p className="text-sm text-encre-2">{detail.programmeNom}</p>
           <h1 className="truncate font-heading text-xl font-semibold">Modifier {detail.nom}</h1>
         </div>
-        <button type="button" onClick={() => void sauvegarder()} disabled={saving} className="text-sm font-semibold text-primary disabled:opacity-50">
+        <button type="button" onClick={() => void sauvegarder()} disabled={saving} className="text-sm font-semibold text-accentue disabled:opacity-50">
           {saving ? "Enregistrement…" : "Enregistrer"}
         </button>
       </header>
 
       <section className="mt-5 flex items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-encre-3">{detail.programmeNom} · {detail.lettre}</p>
+          <p className="eyebrow">{detail.programmeNom} · {detail.lettre}</p>
           <h2 className="mt-1 font-heading text-2xl font-semibold">{detail.nom}</h2>
           <p className="mt-1 text-sm text-encre-3">Ajoute, retire ou ouvre un exercice pour modifier ses réglages.</p>
         </div>
@@ -317,7 +317,7 @@ export function SessionEditor({
 
       <section className="mt-5 space-y-2.5" aria-label="Exercices à modifier">
         {draft.length === 0 && (
-          <div className="rounded-[1.5rem] border border-dashed border-encre-3/40 bg-carte p-5 text-sm text-encre-3">
+          <div className="rounded-3xl border border-dashed border-encre-3/40 bg-carte p-5 text-sm text-encre-3">
             Aucun exercice dans cette séance. Ajoute le premier avec le bouton ci-dessus.
           </div>
         )}
@@ -325,15 +325,15 @@ export function SessionEditor({
           <div
             key={exercise.clientId}
             data-editor-exercise-id={exercise.clientId}
-            className={`rounded-[1.35rem] border bg-carte p-3.5 transition-[border-color,box-shadow,opacity] ${
+            className={`rounded-2xl border bg-carte p-3.5 transition-[border-color,box-shadow,opacity] ${
               dragOverId === exercise.clientId && draggingId !== exercise.clientId
-                ? "border-primary shadow-[0_0_0_2px_color-mix(in_srgb,var(--primary)_25%,transparent)]"
+                ? "border-accentue shadow-[0_0_0_2px_color-mix(in_srgb,var(--primary)_25%,transparent)]"
                 : "border-filet"
             } ${draggingId === exercise.clientId ? "opacity-70 shadow-lg" : ""}`}
           >
             <div className="flex items-start gap-3">
-              <span className="mt-1 text-sm text-encre-3 chiffres">{index + 1}</span>
-              {exercise.slug ? <IllustrationExercice slug={exercise.slug} nom={exercise.nom} className="size-11 shrink-0 text-encre-2" /> : <span className="size-11 shrink-0 rounded-xl bg-papier-2" />}
+              <span className="rang mt-3.5">{index + 1}</span>
+              <Miniature slug={exercise.slug} nom={exercise.nom} />
               <button type="button" onClick={() => setEditingId(exercise.clientId)} className="min-w-0 flex-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-encre focus-visible:ring-offset-2 focus-visible:ring-offset-carte">
                 <span className="block font-medium">{exercise.nom}</span>
                 <span className="block truncate text-xs text-encre-3">{exercise.machineNom}{exercise.salleNom ? ` · ${exercise.salleNom}` : ""}</span>
@@ -368,7 +368,7 @@ export function SessionEditor({
         ))}
       </section>
 
-      <button type="button" onClick={() => setAdding(true)} className="mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-[1.35rem] border border-dashed border-encre-3/40 bg-carte text-sm font-medium text-encre-2">
+      <button type="button" onClick={() => setAdding(true)} className="mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-encre-3/40 bg-carte text-sm font-medium text-encre-2">
         <Plus className="size-5" aria-hidden /> Ajouter un exercice
       </button>
 
@@ -381,7 +381,7 @@ export function SessionEditor({
           {editing && (
             <div className="space-y-4 overflow-y-auto px-4 pb-6">
               <ConfigurationFields value={editing.configuration} onChange={(value) => updateConfiguration(editing.clientId, value)} prefix="editing" />
-              <Button type="button" className="h-12 w-full rounded-full" onClick={() => setEditingId(null)}>Appliquer</Button>
+              <Button type="button" className="h-12 w-full rounded-xl" onClick={() => setEditingId(null)}>Appliquer</Button>
             </div>
           )}
         </DrawerContent>
@@ -402,7 +402,7 @@ export function SessionEditor({
               </select>
             </div>
             <ConfigurationFields value={newConfiguration} onChange={setNewConfiguration} prefix="new" />
-            <Button type="button" className="h-12 w-full rounded-full" onClick={addExercise} disabled={!selectedMachine}>Ajouter à la séance</Button>
+            <Button type="button" className="h-12 w-full rounded-xl" onClick={addExercise} disabled={!selectedMachine}>Ajouter à la séance</Button>
           </div>
         </DrawerContent>
       </Drawer>
@@ -463,5 +463,5 @@ function ConfigurationFields({
 }
 
 function Prescription({ children }: { children: React.ReactNode }) {
-  return <span className="rounded-full border border-filet px-2 py-1 text-[0.68rem] text-encre-2">{children}</span>;
+  return <span className="dose">{children}</span>;
 }

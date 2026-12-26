@@ -9,7 +9,7 @@ export async function EspaceStreet({ userId, seances = false }: { userId: string
   const { view } = await profilStreet(userId);
   return (
     <section className="mx-auto max-w-[42rem]">
-      <div className="mb-4 px-4">
+      <div className="mb-4 px-5">
         {seances ? (
           <header className="mb-4 space-y-1 pt-5">
             <p className="eyebrow">Ton entraînement</p>

@@ -92,7 +92,7 @@ export function ExerciseLibrary({ exercises, salles }: ExerciseLibraryProps) {
         )}
       </div>
       {salles.length > 0 && (
-        <div className="px-4 space-y-2">
+        <div className="px-5 space-y-2">
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
@@ -100,7 +100,7 @@ export function ExerciseLibrary({ exercises, salles }: ExerciseLibraryProps) {
               aria-pressed={salleId === TOUTES}
               className={`px-3 py-1 rounded-full text-sm border transition-colors ${
                 salleId === TOUTES
-                  ? "bg-encre text-papier border-encre"
+                  ? "bg-accentue-fond text-accentue border-accentue-bord"
                   : "bg-carte text-encre-2 border-filet"
               }`}
             >
@@ -114,7 +114,7 @@ export function ExerciseLibrary({ exercises, salles }: ExerciseLibraryProps) {
                 aria-pressed={salleId === s.id}
                 className={`px-3 py-1 rounded-full text-sm border transition-colors ${
                   salleId === s.id
-                    ? "bg-encre text-papier border-encre"
+                    ? "bg-accentue-fond text-accentue border-accentue-bord"
                     : "bg-carte text-encre-2 border-filet"
                 }`}
               >

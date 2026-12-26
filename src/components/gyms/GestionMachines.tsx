@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
-import { IllustrationExercice } from "@/components/exercises/IllustrationExercice";
+import { Miniature } from "@/components/exercises/Miniature";
 import { MachineForm, type ExerciceSelectionnable, type MachineExistante } from "./MachineForm";
 import { LIBELLES_CONVENTION, LIBELLES_POULIE } from "@/lib/validators/exercise-instance";
 import { Plus, Pencil, Trash2 } from "@/components/ui/icons";
@@ -90,19 +90,12 @@ export function GestionMachines({ gymId, machines, exercices, lectureSeule = fal
 
       {[...parPilier.entries()].map(([pilier, liste]) => (
         <section key={pilier} className="space-y-2">
-          <h2 className="text-sm font-semibold text-encre-2 uppercase tracking-wide">{pilier}</h2>
+          <h2 className="titre-section">{pilier}</h2>
           <div className="space-y-2">
             {liste.map((m) => (
               <div key={m.id} className="bg-carte border border-filet rounded-lg p-3">
                 <div className="flex items-start gap-3">
-                  {m.exerciceSlug && (
-                    <IllustrationExercice
-                      slug={m.exerciceSlug}
-                      nom={m.exerciceNom}
-                      nbFrames={m.exerciceNbFrames}
-                      className="w-10 h-10 shrink-0 text-encre-2"
-                    />
-                  )}
+                  <Miniature slug={m.exerciceSlug} nom={m.exerciceNom} />
                   <div className="flex-1 min-w-0">
                     <p className="text-encre font-medium text-sm">{m.machineNom}</p>
                     <p className="text-encre-3 text-xs">{m.exerciceNom}</p>

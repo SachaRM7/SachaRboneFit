@@ -72,7 +72,7 @@ export function MenuSeance({ seanceId, nom }: { seanceId: string; nom: string })
                   type="button"
                   onClick={() => void supprimer()}
                   disabled={envoi}
-                  className="flex h-12 items-center justify-center gap-2 rounded-full bg-destructive px-4 font-semibold text-white disabled:opacity-60"
+                  className="flex h-12 items-center justify-center gap-2 rounded-xl bg-destructive px-4 font-semibold text-white disabled:opacity-60"
                 >
                   <Trash2 className="size-4" aria-hidden />
                   {envoi ? "Suppression…" : "Oui, supprimer la séance"}
@@ -81,7 +81,7 @@ export function MenuSeance({ seanceId, nom }: { seanceId: string; nom: string })
                   type="button"
                   onClick={() => setConfirmation(false)}
                   disabled={envoi}
-                  className="flex h-12 items-center justify-center rounded-full border border-filet bg-carte px-4 font-medium text-encre-2"
+                  className="flex h-12 items-center justify-center rounded-xl border border-filet bg-carte px-4 font-medium text-encre-2"
                 >
                   Annuler
                 </button>

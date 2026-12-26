@@ -1,6 +1,6 @@
 "use client";
-import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { useState, type ReactNode } from "react";
+import { Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
@@ -19,9 +19,11 @@ export type Courbature = { muscle: Muscle | string; intensite: number };
 interface CourbaturesModalProps {
   value: Courbature[];
   onChange: (value: Courbature[]) => void;
+  /** Le contenu de la tuile qui ouvre la feuille. */
+  apercu: ReactNode;
 }
 
-export function CourbaturesModal({ value, onChange }: CourbaturesModalProps) {
+export function CourbaturesModal({ value, onChange, apercu }: CourbaturesModalProps) {
   const [open, setOpen] = useState(false);
   const [selectedMuscle, setSelectedMuscle] = useState<string>("");
   const [intensite, setIntensite] = useState([5]);
@@ -40,18 +42,14 @@ export function CourbaturesModal({ value, onChange }: CourbaturesModalProps) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger>
-        <span className="inline-flex items-center justify-start w-full px-3 py-2 text-sm border border-filet rounded-md bg-carte text-encre-2 cursor-pointer hover:bg-papier-2 hover:text-encre">
-          <Plus className="w-4 h-4 mr-2" />
-          {value.length === 0 ? "Ajouter des courbatures" : `${value.length} courbature(s)`}
-        </span>
-      </DialogTrigger>
-      <DialogContent className="bg-papier border-filet text-encre">
-        <DialogHeader>
+      <DialogTrigger className="surface surface-lisere checkin-tuile">{apercu}</DialogTrigger>
+      <DialogContent className="home-sheet checkin-feuille" showCloseButton={false}>
+        <DialogHeader className="home-sheet-heading">
           <DialogTitle className="text-encre">Courbatures</DialogTitle>
+          <DialogClose className="home-sheet-close" aria-label="Fermer"><X size={22} aria-hidden /></DialogClose>
         </DialogHeader>
 
-        <div className="space-y-4">
+        <div className="home-sheet-body">
           {/* Existing courbatures */}
           {value.length > 0 && (
             <div className="flex flex-wrap gap-2">
@@ -59,6 +57,7 @@ export function CourbaturesModal({ value, onChange }: CourbaturesModalProps) {
                 <Badge key={c.muscle} variant="outline" className="border-filet text-encre pr-1.5">
                   {LIBELLES[c.muscle as Muscle] ?? c.muscle} ({c.intensite}/10)
                   <button
+                    aria-label={`Retirer ${LIBELLES[c.muscle as Muscle] ?? c.muscle}`}
                     onClick={() => removeCourbature(c.muscle)}
                     className="ml-1 text-encre-2 hover:text-encre"
                   >

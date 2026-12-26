@@ -160,7 +160,7 @@ export function ProfilForm({ initial }: { initial: ProfilInitial }) {
   return (
     <div className="space-y-6">
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-encre-2 uppercase tracking-wide">Toi</h2>
+        <h2 className="titre-section">Toi</h2>
         <div className="space-y-2">
           <Label htmlFor="nom">Nom</Label>
           <Input id="nom" value={profil.nom ?? ""} className="h-12 text-base"
@@ -176,7 +176,7 @@ export function ProfilForm({ initial }: { initial: ProfilInitial }) {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-encre-2 uppercase tracking-wide">Objectif</h2>
+        <h2 className="titre-section">Objectif</h2>
         <div className="space-y-2">
           <Label>Objectif principal</Label>
           <Select value={profil.objectifType ?? ""} onValueChange={(v) => modifier("objectifType", v)}>
@@ -208,7 +208,7 @@ export function ProfilForm({ initial }: { initial: ProfilInitial }) {
                 <button key={m} type="button" onClick={() => basculerMuscle(m)}
                   aria-pressed={actif}
                   className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${
-                    actif ? "bg-encre text-papier border-encre" : "bg-carte text-encre-2 border-filet"
+                    actif ? "bg-accentue-fond text-accentue border-accentue-bord" : "bg-carte text-encre-2 border-filet"
                   }`}>
                   {LIBELLES[m]}
                 </button>
@@ -230,7 +230,7 @@ export function ProfilForm({ initial }: { initial: ProfilInitial }) {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-sm font-semibold text-encre-2 uppercase tracking-wide">Disponibilité</h2>
+        <h2 className="titre-section">Disponibilité</h2>
         {/* Les trois valeurs, comme à l'inscription. Le profil n'en montrait
             qu'une : le minimum et le maximum restaient ceux de l'onboarding,
             en contradiction silencieuse avec la cible qu'on venait de changer. */}

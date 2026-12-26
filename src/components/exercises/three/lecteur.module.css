@@ -118,8 +118,8 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: var(--encre);
-  color: var(--papier);
+  background: var(--electric);
+  color: var(--sur-electric);
 }
 .vitesse {
   background: var(--papier-2);
@@ -131,7 +131,7 @@
   flex: 1;
   min-width: 0;
   height: 44px;
-  accent-color: var(--encre);
+  accent-color: var(--accentue);
 }
 .vues {
   display: grid;
@@ -143,16 +143,16 @@
   min-height: 44px;
   padding: 0 10px;
   border: 1px solid var(--filet);
-  border-radius: 12px;
+  border-radius: 10px;
   color: var(--encre-2);
   font-size: 13px;
   font-weight: 600;
 }
 .vues button[aria-pressed="true"],
 .erreurs button[aria-pressed="true"] {
-  border-color: var(--encre);
-  background: var(--encre);
-  color: var(--papier);
+  border-color: var(--accentue-bord);
+  background: var(--accentue-fond);
+  color: var(--accentue);
 }
 .titre {
   display: block;
@@ -164,7 +164,7 @@
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--papier-2);
 }
 .charge > div {
@@ -201,9 +201,9 @@
   justify-content: center;
   gap: 9px;
   min-height: 50px;
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--electric);
-  color: #202923;
+  color: var(--sur-electric);
   font-weight: 700;
 }
 .note {
@@ -223,7 +223,7 @@
 }
 .conseil {
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--papier-2);
   font-weight: 600;
   line-height: 1.4;
