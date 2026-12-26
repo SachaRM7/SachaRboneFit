@@ -54,6 +54,8 @@ interface Props {
    */
   vivante?: boolean;
   className?: string;
+  /** Le Coach du bouton de la barre : il ne compte pas comme la mascotte de la page. */
+  compagnon?: boolean;
   /**
    * Forcer un texte alternatif.
    *
@@ -73,6 +75,7 @@ export function MascotteCoach({
   anime = false,
   vivante = true,
   className = "",
+  compagnon = false,
   alt,
 }: Props) {
   /*
@@ -128,7 +131,7 @@ export function MascotteCoach({
   }
 
   if (articulee) {
-    return <Mascotte3D etat={etat} cote={cote} className={className} style={boite} onPret={signaler3D}>
+    return <Mascotte3D etat={etat} compagnon={compagnon} cote={cote} className={className} style={boite} onPret={signaler3D}>
       <MascottePouce source={urlMascotte(etat, taille)} texte={texte} className="" style={boite} onError={signalerEchec} />
     </Mascotte3D>;
   }
@@ -160,5 +163,5 @@ export function MascotteCoach({
     />
   );
   if (!en3D) return affiche;
-  return <Mascotte3D etat={etat} cote={cote} className={className} style={boite} onPret={signaler3D}>{affiche}</Mascotte3D>;
+  return <Mascotte3D etat={etat} compagnon={compagnon} cote={cote} className={className} style={boite} onPret={signaler3D}>{affiche}</Mascotte3D>;
 }

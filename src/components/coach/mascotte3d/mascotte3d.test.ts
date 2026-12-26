@@ -1,9 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { gunzipSync } from "node:zlib";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ETATS_MASCOTTE, TAILLES_MASCOTTE, urlAffiche3D } from "@/lib/coach/mascotte-assets";
 import { lirePaquet } from "./format";
+import { declarerVisible, DELAI_BARRE, pageOccupee, suivreScene } from "./scene";
+import { resoudreMascotteEcran } from "@/lib/coach/resoudre-mascotte";
 import { apparition, AVANT_SOMMEIL, clignement, EMOTION_ETAT, EMOTION_GESTE, oeilCligne, REACTIONS, regardLibre, sEndort } from "./regie";
 
 const PUBLIC = path.join(process.cwd(), "public"), brut = gunzipSync(readFileSync(path.join(PUBLIC, "coach-mascot/3d/coach.bin")));
@@ -54,4 +56,17 @@ describe("la régie reste calme", () => {
     let avant = regardLibre(0); for (let t = 0; t < 60; t += 1 / 60) { const r = regardLibre(t); expect(Math.abs(r[0])).toBeLessThanOrEqual(0.0101); expect(Math.abs(r[1])).toBeLessThanOrEqual(0.0051); expect(Math.hypot(r[0] - avant[0], r[1] - avant[1])).toBeLessThan(0.004); avant = r; }
   });
   it("un accessoire part de rien et finit à sa taille", () => { expect(apparition(0)).toBe(0); expect(apparition(1)).toBe(1); expect(Math.max(...Array.from({ length: 50 }, (_, i) => apparition(i / 49)))).toBeLessThan(1.15); });
+});
+
+describe("un seul Coach à l'écran", () => {
+  it("passe dans la barre quand la page ne le montre plus, sans sauter entre deux pages", () => {
+    vi.useFakeTimers(); const a = {}, b = {}; const quitter = suivreScene(() => {});
+    declarerVisible(a, true); expect(pageOccupee()).toBe(true);
+    declarerVisible(a, false); vi.advanceTimersByTime(DELAI_BARRE - 50); declarerVisible(b, true); vi.advanceTimersByTime(2000); expect(pageOccupee()).toBe(true);
+    declarerVisible(b, false); vi.advanceTimersByTime(DELAI_BARRE + 10); expect(pageOccupee()).toBe(false);
+    declarerVisible(a, true); expect(pageOccupee()).toBe(true); declarerVisible(a, false); quitter(); vi.useRealTimers();
+  });
+  it("accompagne ce que l'écran donne à faire", () => {
+    expect(resoudreMascotteEcran("/exercises/12")).toBe("technique"); expect(resoudreMascotteEcran("/historique")).toBe("analyse"); expect(resoudreMascotteEcran("/sessions/new")).toBe("planification"); expect(resoudreMascotteEcran("/sessions/abc")).toBe("debrief"); expect(resoudreMascotteEcran("/profil")).toBe("ready");
+  });
 });

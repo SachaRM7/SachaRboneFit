@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Lecteur } from "./lecteur";
 import type { Etat3D, Geste } from "./regie";
+import { declarerVisible } from "./scene";
 
 /** L'appareil sait-il, et l'athlète veut-il ? Sinon l'image fixe reste seule. */
 export function peutJouer3D() {
@@ -19,11 +20,19 @@ let aSalue = false, dejaOuvert = false;
  * L'image vient du même modèle, au même cadrage : quand la 3D est prête, elle la
  * remplace sans que rien ne bouge. Si la 3D ne peut pas s'ouvrir, l'image reste.
  */
-export function Mascotte3D({ etat, cote, className, style, onPret, children }: { etat: Etat3D; cote: number; className: string; style: CSSProperties; onPret: () => void; children: ReactNode }) {
+export function Mascotte3D({ etat, cote, className, style, onPret, compagnon, children }: { etat: Etat3D; compagnon: boolean; cote: number; className: string; style: CSSProperties; onPret: () => void; children: ReactNode }) {
   const cadre = useRef<HTMLSpanElement>(null), toile = useRef<HTMLCanvasElement>(null), lecteur = useRef<Lecteur | null>(null), tour = useRef(0);
   const courant = useRef(etat), signaler = useRef(onPret); const [pret, setPret] = useState(false);
   useEffect(() => { signaler.current = onPret; }, [onPret]);
   useEffect(() => { courant.current = etat; lecteur.current?.changer(etat); }, [etat]);
+
+  // Vue ou non, 3D ou non : le bouton de la barre a besoin de savoir si la page montre déjà le Coach.
+  useEffect(() => {
+    const boite = cadre.current; if (compagnon || !boite) return;
+    const jeton = {}; if (typeof IntersectionObserver === "undefined") declarerVisible(jeton, true);
+    const vue = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([x]) => declarerVisible(jeton, !!x?.isIntersecting)); vue?.observe(boite);
+    return () => { vue?.disconnect(); declarerVisible(jeton, false); };
+  }, [compagnon]);
 
   useEffect(() => {
     const boite = cadre.current, surface = toile.current; if (!boite || !surface || !peutJouer3D()) return;

@@ -300,6 +300,11 @@ body:has(.home-sheet[data-open]) .coach-trigger { visibility: hidden; }
   box-shadow: 0 0 18px var(--coach-halo);
   transition: transform 160ms ease;
 }
+/* Cadré sur la tête : à cette taille, c'est le visage qui parle. */
+.coach-trigger-icon:has(.coach-trigger-mascotte) { position: relative; overflow: hidden; }
+.coach-trigger-icon .coach-trigger-mascotte { position: absolute; top: 2px; left: 50%; width: 88px !important; height: 88px !important; margin-left: -46.5px; animation: coach-arrive 260ms cubic-bezier(.2, .8, .3, 1); }
+@keyframes coach-arrive { from { transform: translateY(70%); } }
+@media (prefers-reduced-motion: reduce) { .coach-trigger-icon .coach-trigger-mascotte { animation: none; } }
 .coach-trigger:active .coach-trigger-icon { transform: scale(.95); }
 
 /* Les écrans d'un seul geste (check-in, séance prête) occupent toute la page. */
@@ -380,4 +385,5 @@ body:has(.home-sheet[data-open]) .coach-trigger { visibility: hidden; }
     transform: none;
   }
   .coach-trigger-icon { width: 34px; height: 34px; }
+  .coach-trigger-icon .coach-trigger-mascotte { width: 66px !important; height: 66px !important; margin-left: -35px; }
 }

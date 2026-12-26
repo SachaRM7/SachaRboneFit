@@ -306,6 +306,28 @@ export function resoudreMascotteProgramme(): EtatVisuelMascotte {
 }
 
 // ---------------------------------------------------------------------------
+// LA BARRE DU BAS
+// ---------------------------------------------------------------------------
+
+/** Ce que l'écran donne à faire, là où la page n'a pas sa propre mascotte. */
+const ACCOMPAGNEMENT: readonly [prefixe: string, etat: EtatVisuelMascotte][] = [
+  ["/exercises", "technique"],
+  ["/progression", "analyse"],
+  ["/historique", "analyse"],
+  ["/bodyweight", "analyse"],
+  ["/programme", "planification"],
+  ["/gyms", "planification"],
+  ["/contraintes", "planification"],
+  ["/sessions/new", "planification"],
+  ["/sessions/compose", "planification"],
+  ["/sessions/", "debrief"],
+];
+
+export function resoudreMascotteEcran(chemin: string): EtatVisuelMascotte {
+  return ACCOMPAGNEMENT.find(([p]) => chemin.startsWith(p))?.[1] ?? "ready";
+}
+
+// ---------------------------------------------------------------------------
 // AUJOURD'HUI
 // ---------------------------------------------------------------------------
 
