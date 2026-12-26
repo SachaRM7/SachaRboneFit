@@ -1,12 +1,12 @@
 "use client";
-import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { useState, type ReactNode } from "react";
+import { Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Plus, X } from "@/components/ui/icons";
+import { X } from "@/components/ui/icons";
 import {
   SYMPTOMES_GENERAUX, NOTE_SYMPTOME_MAX, libelleSymptome,
   type SymptomeDeclare, type SymptomeGeneral,
@@ -31,9 +31,11 @@ import {
 interface Props {
   value: SymptomeDeclare[];
   onChange: (value: SymptomeDeclare[]) => void;
+  /** Le contenu de la tuile qui ouvre la feuille. */
+  apercu: ReactNode;
 }
 
-export function SymptomesModal({ value, onChange }: Props) {
+export function SymptomesModal({ value, onChange, apercu }: Props) {
   const [open, setOpen] = useState(false);
   const [type, setType] = useState<string>("");
   const [intensite, setIntensite] = useState([3]);
@@ -62,20 +64,14 @@ export function SymptomesModal({ value, onChange }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger>
-        <span className="inline-flex items-center justify-start w-full px-3 py-2 text-sm border border-filet rounded-md bg-carte text-encre-2 cursor-pointer hover:bg-papier-2 hover:text-encre">
-          <Plus className="w-4 h-4 mr-2" />
-          {value.length === 0
-            ? "Ajouter un symptôme"
-            : `${value.length} symptôme${value.length > 1 ? "s" : ""}`}
-        </span>
-      </DialogTrigger>
-      <DialogContent className="bg-papier border-filet text-encre">
-        <DialogHeader>
+      <DialogTrigger className="surface surface-lisere checkin-tuile">{apercu}</DialogTrigger>
+      <DialogContent className="home-sheet checkin-feuille" showCloseButton={false}>
+        <DialogHeader className="home-sheet-heading">
           <DialogTitle className="text-encre">Symptômes généraux</DialogTitle>
+          <DialogClose className="home-sheet-close" aria-label="Fermer"><X size={22} aria-hidden /></DialogClose>
         </DialogHeader>
 
-        <div className="space-y-4">
+        <div className="home-sheet-body">
           {value.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {value.map((s) => (
@@ -130,7 +126,7 @@ export function SymptomesModal({ value, onChange }: Props) {
             />
           </div>
 
-          <Button className="w-full bg-encre text-papier" onClick={ajouter} disabled={!type}>
+          <Button className="w-full" onClick={ajouter} disabled={!type}>
             Ajouter
           </Button>
 

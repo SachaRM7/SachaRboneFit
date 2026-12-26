@@ -70,7 +70,14 @@ describe("création de séance", () => {
     // purement la fonctionnalité ferait passer le test.
     const source = code(ECRAN_SEANCE);
     expect(source).toMatch(/"\/api\/sessions"/);
-    expect(source).toMatch(/Démarrer la séance/);
+    expect(source).toMatch(/onDemarrer=\{\(\) => void demarrer\(\)\}/);
+    expect(code("components/session/SeancePrete.tsx")).toMatch(/onClick=\{onDemarrer\}/);
+  });
+
+  it("après le check-in, la séance attend le geste « Démarrer »", () => {
+    // Le plan existe déjà, mais le chronomètre ne part pas pendant qu'on lit.
+    expect(code("app/(app)/session/start/page.tsx")).toMatch(/apercu=1/);
+    expect(code(ECRAN_SEANCE)).toMatch(/!sessionId \|\| apercu\) return;/);
   });
 
   it("la page de fin ne renvoie pas vers l'écran de séance après avoir enregistré", () => {

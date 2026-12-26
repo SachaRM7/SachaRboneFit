@@ -116,7 +116,7 @@ export function ChangerDeLieu({ sessionLogId, lieuActuelId, onApplique }: Props)
               onClick={() => { setLieuChoisi(l.id); setApercu(null); }}
               className={`rounded-lg border px-3 py-2 text-sm ${
                 l.id === lieuChoisi
-                  ? "border-encre bg-encre text-papier"
+                  ? "border-accentue-bord bg-accentue-fond text-accentue"
                   : "border-filet bg-carte text-encre-2"
               }`}
             >
@@ -140,7 +140,7 @@ export function ChangerDeLieu({ sessionLogId, lieuActuelId, onApplique }: Props)
               }}
               className={`rounded-lg border px-3 py-1.5 text-sm ${
                 materiel.includes(m)
-                  ? "border-encre bg-encre text-papier"
+                  ? "border-accentue-bord bg-accentue-fond text-accentue"
                   : "border-filet bg-carte text-encre-2"
               }`}
             >
@@ -153,7 +153,7 @@ export function ChangerDeLieu({ sessionLogId, lieuActuelId, onApplique }: Props)
       {erreur && <p className="text-perte text-sm">{erreur}</p>}
 
       {!apercu ? (
-        <Button className="w-full h-11 bg-encre text-papier" disabled={calcul} onClick={() => appeler(false)}>
+        <Button className="w-full h-11 bg-primary text-primary-foreground" disabled={calcul} onClick={() => appeler(false)}>
           {calcul ? <Loader2 className="w-4 h-4 animate-spin" /> : "Voir ce que ça change"}
         </Button>
       ) : (
@@ -235,7 +235,7 @@ export function ChangerDeLieu({ sessionLogId, lieuActuelId, onApplique }: Props)
           )}
 
           <Button
-            className="w-full h-11 bg-encre text-papier"
+            className="w-full h-11 bg-primary text-primary-foreground"
             disabled={envoi}
             onClick={() => appeler(true)}
           >

@@ -4,12 +4,12 @@ import { useTransition } from "react";
 import { toast } from "sonner";
 import { changerPratique } from "@/app/(app)/changer-pratique";
 import type { Pratique } from "@/lib/pratique";
-import { Activity, Dumbbell, Loader2 } from "@/components/ui/icons";
+import { Barbell, Loader2, Portique } from "@/components/ui/icons";
 import styles from "./SelecteurPratique.module.css";
 
 const modes = [
-  { id: "salle", nom: "Salle", icone: Dumbbell },
-  { id: "street", nom: "Street Workout", icone: Activity },
+  { id: "salle", nom: "Salle", icone: Barbell },
+  { id: "street", nom: "Street Workout", icone: Portique },
 ] as const;
 
 export function SelecteurPratique({ pratique, origine }: {
@@ -37,8 +37,8 @@ export function SelecteurPratique({ pratique, origine }: {
           }}
         >
           {enCours && pratique !== id
-            ? <Loader2 className="animate-spin" size={19} aria-hidden />
-            : <Icone size={19} aria-hidden />}
+            ? <Loader2 className="animate-spin" size={18} aria-hidden />
+            : <Icone size={20} strokeWidth={1.7} aria-hidden />}
           {nom}
         </button>
       ))}

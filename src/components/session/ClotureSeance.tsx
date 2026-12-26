@@ -25,7 +25,7 @@ export function ClotureSeance({ onTerminer }: Props) {
       </div>
       <p className="eyebrow">Séance terminée</p>
       <h2>Toutes les séries prévues sont faites.</h2>
-      <Button className="w-full bg-encre text-papier" onClick={onTerminer}>
+      <Button className="w-full bg-primary text-primary-foreground" onClick={onTerminer}>
         Terminer la séance
       </Button>
     </section>

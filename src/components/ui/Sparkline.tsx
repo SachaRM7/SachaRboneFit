@@ -24,8 +24,8 @@ export function Sparkline({ data, width = 80, height = 24, color }: SparklinePro
     return `${x},${y}`;
   }).join(" ");
 
-  const defaultColor = color || "#22c55e"; // green default
-  const trendColor = data[data.length - 1]! >= data[0]! ? "#22c55e" : "#ef4444"; // green up, red down
+  const defaultColor = color || "var(--accentue)";
+  const trendColor = data[data.length - 1]! >= data[0]! ? "var(--gain)" : "var(--perte)";
 
   return (
     <svg

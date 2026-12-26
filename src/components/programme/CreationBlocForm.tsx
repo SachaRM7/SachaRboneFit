@@ -52,9 +52,9 @@ export function CreationBlocForm({
   };
 
   return (
-    <div className="rounded-[1.5rem] border border-filet bg-carte p-4 space-y-4">
+    <div className="rounded-3xl border border-filet bg-carte p-4 space-y-4">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-encre-3">Nouveau programme</p>
+        <p className="eyebrow">Nouveau programme</p>
         <p className="mt-1 text-sm text-encre-2">
           {actifParDefaut
             ? "Il deviendra le programme actif. Tu pourras préciser son orientation plus tard."

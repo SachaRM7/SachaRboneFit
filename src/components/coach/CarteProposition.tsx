@@ -136,7 +136,7 @@ export function CarteProposition({
         <Button
           onClick={() => void decider("appliquer")}
           disabled={enCours !== null}
-          className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90 rounded-full h-11"
+          className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl h-11"
         >
           {enCours === "appliquer"
             ? "Un instant…"
@@ -148,7 +148,7 @@ export function CarteProposition({
           variant="outline"
           onClick={() => void decider("refuser")}
           disabled={enCours !== null}
-          className="bg-carte border-filet text-encre-2 hover:bg-papier-2 rounded-full h-11 px-5"
+          className="bg-carte border-filet text-encre-2 hover:bg-papier-2 rounded-xl h-11 px-5"
         >
           Non merci
         </Button>

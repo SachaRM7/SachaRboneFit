@@ -84,19 +84,20 @@ describe("Home : comprendre puis explorer", () => {
     rerender(<><ResumeRecuperation etat={complementTest.recuperation} /><FournisseurCoach><ObservationsAccueil data={complementTest} /></FournisseurCoach></>);
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Muscles/ })).toBeVisible();
-    expect(screen.getByRole("button", { name: "2 points à voir" })).toBeVisible();
+    expect(screen.getByRole("button", { name: /Coach · 2 points à voir/ })).toBeVisible();
   });
 
   it("place la vraie prochaine action avant les synthèses et ne charge aucun détail par fetch", () => {
     const { container } = home();
-    expect(Array.from(container.querySelectorAll("h1,h2")).map((el) => el.textContent)).toEqual(["Salut Sacha.", "Séance D", "Aujourd’hui", "Coach a remarqué"]);
+    expect(Array.from(container.querySelectorAll("h1,h2")).map((el) => el.textContent)).toEqual(["Salut Sacha.", "Séance D", "Aujourd’hui"]);
     expect(screen.getByRole("link", { name: "Commencer" })).toHaveAttribute("href", accueilTest.etat.action.href);
     expect(screen.queryByText("Biceps")).not.toBeInTheDocument();
     expect(screen.queryByText(/Cable Curl :/)).not.toBeInTheDocument();
     expect(screen.queryByText("Calibration B")).not.toBeInTheDocument();
     expect(screen.queryByText("Phase de test")).not.toBeInTheDocument();
     expect(fetch).not.toHaveBeenCalled();
-    expect(container.querySelectorAll("img.mascotte")).toHaveLength(1);
+    // La charte ne pose pas de mascotte sur l’accueil.
+    expect(container.querySelectorAll("img.mascotte")).toHaveLength(0);
   });
 
   it("ouvre le vrai état musculaire, conserve ses détails, puis restitue le focus", async () => {
@@ -114,7 +115,7 @@ describe("Home : comprendre puis explorer", () => {
   });
 
   it("regroupe les observations sans les perdre, y compris préparation et dernières séances", async () => {
-    home(); await userEvent.click(screen.getByRole("button", { name: "2 points à voir" }));
+    home(); await userEvent.click(screen.getByRole("button", { name: /Coach · 2 points à voir/ }));
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByText("Cable Curl : +2 kg proposés.")).toBeVisible();
     expect(within(dialog).getByText(/Préparation de la prochaine/)).toBeInTheDocument();
@@ -123,7 +124,7 @@ describe("Home : comprendre puis explorer", () => {
 
   it("ferme les observations avant d'ouvrir le coach", async () => {
     home(); const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "2 points à voir" }));
+    await user.click(screen.getByRole("button", { name: /Coach · 2 points à voir/ }));
     await user.click(screen.getByRole("button", { name: "Comprendre ma séance" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(screen.getByLabelText("Contexte coach")).toHaveTextContent("accueil");
@@ -137,7 +138,7 @@ describe("Home : comprendre puis explorer", () => {
 
   it("ouvre le coach au contexte accueil, uniquement au toucher", async () => {
     home(); expect(screen.getByLabelText("Contexte coach")).toHaveTextContent("fermé");
-    await userEvent.click(screen.getByRole("button", { name: "Demander au coach" }));
+    await userEvent.click(screen.getByRole("button", { name: /Ton état du jour demande de l’attention/ }));
     expect(screen.getByLabelText("Contexte coach")).toHaveTextContent("accueil");
     expect(fetch).not.toHaveBeenCalled();
   });
@@ -145,9 +146,21 @@ describe("Home : comprendre puis explorer", () => {
   it("distingue données manquantes et forme favorable", async () => {
     home({ ...accueilTest, user: { nom: "", poidsActuel: null }, feuJour: null, feuTendance: null, poids30jours: [] });
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Salut.");
-    expect(screen.getByRole("button", { name: /Forme À renseigner/ })).toBeVisible();
+    expect(screen.getByRole("link", { name: /Forme Check-in/ })).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: /Poids Ajouter/ }));
     expect(screen.getByText("Pas encore de poids enregistré.")).toBeVisible();
+  });
+
+  it("mène au check-in tant que l’état du jour manque, puis rend la main au coach", () => {
+    const etat = { ...accueilTest.etat, etat: "prete", action: { type: "demarrer_seance", href: "/session/daily-state?date=2026-09-11&gymId=g", templateId: "t" } } as EtatDuJour;
+    const { unmount } = home({ ...accueilTest, etat, feuJour: null, dureeMinutes: 55 } as typeof accueilTest);
+    expect(screen.getByRole("link", { name: "Prêt pour le check-in" })).toHaveAttribute("href", etat.action.href);
+    expect(screen.getByRole("link", { name: /Forme Check-in/ })).toHaveAttribute("href", etat.action.href);
+    expect(screen.getByText("· ~55 min")).toBeVisible();
+    unmount();
+    home({ ...accueilTest, etat, feuJour: "vert" });
+    expect(screen.queryByRole("link", { name: /check-in/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Forme Favorable/ })).toBeVisible();
   });
 
   it("expose une protection réelle avant d'ouvrir le détail", () => {
@@ -165,7 +178,7 @@ describe("Home : comprendre puis explorer", () => {
 
   it("ne transforme pas l'absence d'observations en bonne santé prouvée", async () => {
     render(<FournisseurCoach><ObservationsAccueil data={{ ...complementTest, alertesPreSeance: [], precalcSession: null, weeklyDebrief: null, recentSessions: [] }} /></FournisseurCoach>);
-    await userEvent.click(screen.getByRole("button", { name: "Aucune observation disponible" }));
+    await userEvent.click(screen.getByRole("button", { name: /Coach · Aucune observation/ }));
     expect(screen.getByText("Aucune nouvelle recommandation à afficher.")).toBeVisible();
   });
 });

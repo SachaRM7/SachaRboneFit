@@ -1,7 +1,7 @@
 .street {
   max-width: 42rem;
   margin: auto;
-  padding: 0 1rem 5rem;
+  padding: 0 20px 5rem;
   color: var(--encre);
   overflow-wrap: anywhere;
 }
@@ -12,8 +12,9 @@
 }
 .street :is(button, select, input, .action) {
   padding: 0.68rem 0.95rem;
-  border-radius: 1rem;
-  background: var(--papier-2);
+  border: 1px solid var(--filet);
+  border-radius: 10px;
+  background: var(--champ);
   max-width: 100%;
   display: inline-flex;
   align-items: center;
@@ -29,8 +30,8 @@
   letter-spacing: -0.03em;
 }
 .street h2 {
-  font-size: clamp(1.7rem, 6vw, 2.1rem);
-  line-height: 1.13;
+  font-size: 24px;
+  line-height: 1.2;
 }
 .street h3 {
   font-size: 1.22rem;
@@ -39,7 +40,7 @@
   background: var(--carte);
   border: 1px solid var(--filet);
   padding: 1.1rem;
-  border-radius: 1.5rem;
+  border-radius: 16px;
   margin-block: 1rem;
 }
 .street .sw-row {
@@ -50,23 +51,30 @@
   flex-wrap: wrap;
 }
 .street .sw-hero {
-  background: var(--hero);
-  color: var(--hero-ink);
-  padding: 1.35rem;
-  border-radius: 1.6rem;
+  background: radial-gradient(circle 135px at 88% 20%, var(--halo), transparent), linear-gradient(170deg, var(--carte-haut), var(--carte) 70%);
+  border: 1px solid var(--filet);
+  box-shadow: var(--ombre-carte);
+  padding: 18px;
+  border-radius: 16px;
   display: grid;
   gap: 1rem;
 }
+.street .sw-hero h2 {
+  font-family: var(--font-affiche);
+  font-size: 32px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
 .street .sw-hero small {
-  color: var(--electric);
+  color: var(--surtitre);
   text-transform: uppercase;
-  letter-spacing: 0.1em;
-  font-size: 0.75rem;
-  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-size: 11.2px;
+  font-weight: 500;
 }
 .street .sw-hero .sw-line {
   height: 0.35rem;
-  background: #ffffff22;
+  background: var(--filet);
   border-radius: 2rem;
   overflow: hidden;
 }
@@ -76,7 +84,7 @@
 }
 .street :is(.sw-primary, .action) {
   background: var(--electric);
-  color: #202923;
+  color: var(--sur-electric);
   font-weight: 700;
   width: 100%;
   margin-block: 0.45rem;
@@ -92,8 +100,9 @@
   min-width: 0;
 }
 .street [aria-pressed="true"] {
-  background: var(--encre);
-  color: var(--papier);
+  border-color: var(--accentue-bord);
+  background: var(--accentue-fond);
+  color: var(--accentue);
 }
 .street .sw-move {
   padding: 0.75rem 0;
@@ -120,7 +129,7 @@
 }
 .street input[type="checkbox"] {
   width: 1.25rem;
-  accent-color: var(--encre);
+  accent-color: var(--accentue);
 }
 .street button:disabled {
   opacity: 0.55;

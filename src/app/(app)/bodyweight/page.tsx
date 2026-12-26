@@ -24,7 +24,7 @@ export default async function BodyweightPage() {
   const latest = weights[0];
 
   return (
-    <div className="p-4 space-y-4">
+    <div className="px-5 py-4 space-y-4">
       <EnTeteSecondaire titre="Poids de corps" vers="/settings" libelleRetour="Retour à Plus" />
 
       <Card className="bg-carte border-filet">

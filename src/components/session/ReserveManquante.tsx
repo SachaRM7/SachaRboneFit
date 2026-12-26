@@ -59,7 +59,7 @@ export function ReserveManquante({ aCompleter, nomDe, reponses, onRepondre }: Pr
                   onClick={() => onRepondre(e.exerciseInstanceId, r)}
                   className={`chiffres flex-1 h-11 rounded-md border text-sm tabular-nums ${
                     choisi === r
-                      ? "border-encre bg-encre text-papier"
+                      ? "border-accentue-bord bg-accentue-fond text-accentue"
                       : "border-filet bg-papier text-encre-2"
                   }`}
                 >

@@ -24,7 +24,7 @@ export default async function Bibliotheque3DPage({
   const suite = new URLSearchParams({ q, muscle, materiel, n: String(n + PAR_PAGE) });
 
   return (
-    <div className="px-4 pb-8">
+    <div className="px-5 pb-8">
       <EnTeteSecondaire titre="Exercices en 3D" vers="/exercises" libelleRetour="Retour à la banque d’exercices" />
       <p className="pb-4 text-sm text-encre-2">Tourne autour du geste, règle la charge et compare-toi aux erreurs fréquentes.</p>
       <form className="mb-5 space-y-3" role="search">
@@ -43,7 +43,7 @@ export default async function Bibliotheque3DPage({
             </label>
           ))}
         </div>
-        <button className="min-h-11 w-full rounded-xl bg-encre px-4 text-sm font-semibold text-papier">Rechercher</button>
+        <button className="min-h-11 w-full rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground">Rechercher</button>
       </form>
       <p className="mb-3 text-sm text-encre-3" role="status">
         {resultats.length === 0 ? "Aucun mouvement trouvé. Essaie un autre mot ou retire un filtre." : `${resultats.length} mouvement${resultats.length > 1 ? "s" : ""}`}

@@ -31,7 +31,7 @@ export function BodyWeightForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex gap-3 items-end">
+    <form onSubmit={handleSubmit} className="grid grid-cols-2 items-end gap-3 [&>button]:col-span-2">
       <div className="flex-1">
         <Label htmlFor="date">Date</Label>
         <Input id="date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />

@@ -77,9 +77,9 @@ export function ProgrammesManager({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-[1.5rem] border border-filet bg-carte p-4">
+      <div className="surface p-4">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-encre-3">Mes programmes</p>
+          <h2 className="titre-section">Mes programmes</h2>
           <Button type="button" size="sm" variant="outline" onClick={() => setCreating((value) => !value)}>
             <Plus className="size-4" aria-hidden /> Nouveau
           </Button>
@@ -94,18 +94,18 @@ export function ProgrammesManager({
                 href={`/programme?bloc=${programme.id}`}
                 prefetch={false}
                 aria-current={selectedProgramme ? "page" : undefined}
-                className={`min-w-[12rem] rounded-2xl border p-3 transition-colors ${selectedProgramme ? "border-encre bg-papier-2" : "border-filet bg-carte"}`}
+                className={`min-w-[12rem] rounded-2xl border p-3 transition-colors ${selectedProgramme ? "border-accentue-bord bg-accentue-fond" : "border-filet bg-champ"}`}
               >
                 <span className="flex items-start justify-between gap-2">
                   <span className="min-w-0 text-sm font-medium text-encre">{programme.nom}</span>
                   <span className="flex shrink-0 gap-1">
                     {programme.actif && (
-                      <span className="rounded-full bg-encre px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-papier">
+                      <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground">
                         Actif
                       </span>
                     )}
                     {selectedProgramme && (
-                      <span className="rounded-full border border-encre/25 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-encre-2">
+                      <span className="rounded-full border border-filet px-2 py-0.5 text-[10px] font-semibold text-encre-2">
                         Consulté
                       </span>
                     )}

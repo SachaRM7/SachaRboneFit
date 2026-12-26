@@ -61,7 +61,7 @@ describe("vue de consultation d'une séance", () => {
 
     expect(screen.getByRole("heading", { name: "Push", level: 2 })).toBeVisible();
     expect(screen.getByText("Pectoraux · Épaules")).toBeVisible();
-    expect(screen.getByText("2 × 8-12")).toBeVisible();
+    expect(screen.getByText("2×8-12 · 180s")).toBeVisible();
     expect(screen.getByText("tempo 3010")).toBeVisible();
     expect(screen.getByText("20 kg")).toBeVisible();
     expect(screen.getByRole("link", { name: "Voir le détail de Lying Machine Chest Press" })).toHaveAttribute(

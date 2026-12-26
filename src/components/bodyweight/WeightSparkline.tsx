@@ -32,7 +32,7 @@ export function WeightSparkline({ data }: WeightSparklineProps) {
         <polyline
           points={points}
           fill="none"
-          stroke="white"
+          stroke="var(--accentue)"
           strokeWidth="2"
           strokeLinejoin="round"
         />

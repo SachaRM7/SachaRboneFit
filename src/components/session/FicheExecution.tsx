@@ -289,7 +289,7 @@ export function FicheExecution({ contexte, nom, onFermer, onEnregistre, aide }: 
       role="dialog"
       aria-modal="true"
       aria-label={`Détail : ${nom}`}
-      className="fixed inset-0 z-50 bg-encre/40 flex items-end"
+      className="fixed inset-0 z-50 bg-black/60 flex items-end"
       onClick={() => { quitterLaNote(); onFermer(); }}
     >
       <div
@@ -680,7 +680,7 @@ export function FicheExecution({ contexte, nom, onFermer, onEnregistre, aide }: 
           <button
             type="button"
             onClick={() => { quitterLaNote(); onFermer(); }}
-            className="w-full h-12 rounded-xl bg-encre text-papier font-medium"
+            className="w-full h-12 rounded-xl bg-primary text-primary-foreground font-medium"
           >
             Fermer
           </button>

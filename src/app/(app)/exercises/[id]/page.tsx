@@ -94,7 +94,7 @@ export default async function ExerciseDetailPage({
     : [];
 
   return (
-    <div className="movement-page p-4 space-y-6">
+    <div className="movement-page px-5 py-4 space-y-6">
       <Link href={retour} className="movement-back">
         <ArrowLeft size={18} aria-hidden /> {retourLabel}
       </Link>

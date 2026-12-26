@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { EnTeteSecondaire } from "@/components/layout/EnTeteSecondaire";
+import { ChevronRight } from "@/components/ui/icons";
 import { db } from "@/db/client";
 import { exercises, exerciseInstances, gyms } from "@/db/schema";
 import { eq, and, isNull } from "drizzle-orm";
@@ -41,35 +42,24 @@ export default async function ExercisesPage() {
 
   return (
     <div className="pb-4">
-      <div className="p-4 pb-0">
+      <div className="px-5 py-4 pb-0">
         <EnTeteSecondaire
           titre="Banque d’exercices"
           vers="/settings"
           libelleRetour="Retour à Mon espace"
         />
       </div>
-      <p className="px-4 pb-5 text-encre-2 text-sm">
+      <p className="px-5 pb-5 text-sm text-encre-2">
         Explore les mouvements, les muscles sollicités et les consignes
         disponibles pour chaque exercice.
       </p>
-      <Link
-        href="/exercises/3d"
-        className="mx-4 mb-5 flex items-center justify-between gap-4 rounded-2xl bg-[#273b2d] p-5 text-white"
-      >
-        <span>
-          <span className="block text-xs uppercase tracking-widest opacity-70">
-            577 mouvements
-          </span>
-          <strong className="mt-1 block text-lg">
-            Exercices en 3D
-          </strong>
-          <span className="mt-1 block text-xs opacity-80">
-            Tous les angles, ta charge, et les erreurs à éviter.
-          </span>
+      <Link href="/exercises/3d" className="surface surface-lisere home-session mx-5 mb-4 !flex-row items-center gap-3 !py-4">
+        <span className="min-w-0 flex-1">
+          <span className="surtitre">577 mouvements</span>
+          <strong className="affiche mt-1 block text-[24px] leading-8">Exercices en 3D</strong>
+          <span className="mt-0.5 block text-[13px] text-encre-2">Tous les angles, ta charge, et les erreurs à éviter.</span>
         </span>
-        <span aria-hidden className="text-2xl">
-          ↗
-        </span>
+        <ChevronRight className="size-5 shrink-0 text-encre-3" aria-hidden />
       </Link>
       <ExerciseLibrary
         exercises={avecInstances}

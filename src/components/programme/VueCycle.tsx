@@ -48,7 +48,7 @@ const ETIQUETTES: Record<EtatSeance, { texte: string; classe: string }> = {
     texte: "Faite aujourd'hui",
     classe: "bg-papier-2 text-encre-2",
   },
-  prochaine: { texte: "Prochaine", classe: "bg-encre text-papier" },
+  prochaine: { texte: "Prochaine", classe: "bg-primary text-primary-foreground" },
   a_venir: { texte: "À venir", classe: "bg-papier-2 text-encre-3" },
 };
 
@@ -90,7 +90,7 @@ function EtatVide({
       <p className="text-encre-2 text-sm leading-relaxed">{texte}</p>
       <Link
         href={lien}
-        className="block w-full h-11 rounded-xl bg-encre text-papier font-semibold grid place-items-center"
+        className="block w-full h-11 rounded-xl bg-primary text-primary-foreground font-semibold grid place-items-center"
       >
         {action}
       </Link>
@@ -186,7 +186,7 @@ export function VueCycle({ vue }: { vue: VueProgramme }) {
       {/* ---------------------------------------------------------------- */}
       {lecture && !enCalibration && (
         <section className="space-y-2">
-          <h2 className="text-encre-2 text-xs font-semibold uppercase tracking-wide">
+          <h2 className="titre-section">
             Phase actuelle
           </h2>
           <div className="rounded-xl border border-filet bg-carte p-4 space-y-2">
@@ -229,7 +229,7 @@ export function VueCycle({ vue }: { vue: VueProgramme }) {
 
       {/* ---------------------------------------------------------------- */}
       <section className="space-y-2">
-        <h2 className="text-encre-2 text-xs font-semibold uppercase tracking-wide">
+        <h2 className="titre-section">
           Cette semaine
         </h2>
 
@@ -293,7 +293,7 @@ export function VueCycle({ vue }: { vue: VueProgramme }) {
       {/* ---------------------------------------------------------------- */}
       {vue.dechargeRecommandee && (
         <section className="space-y-2">
-          <h2 className="text-encre-2 text-xs font-semibold uppercase tracking-wide">
+          <h2 className="titre-section">
             Ajustement recommandé
           </h2>
           <div className="rounded-xl border border-filet bg-carte p-4 space-y-2">
@@ -318,7 +318,7 @@ export function VueCycle({ vue }: { vue: VueProgramme }) {
 
       {vue.ajustements.length > 0 && (
         <section className="space-y-2">
-          <h2 className="text-encre-2 text-xs font-semibold uppercase tracking-wide">
+          <h2 className="titre-section">
             Ajustement possible
           </h2>
           {vue.ajustements.slice(0, 2).map((a) => (
@@ -344,7 +344,7 @@ export function VueCycle({ vue }: { vue: VueProgramme }) {
         <button
           type="button"
           onClick={() => ouvrir("modifier_programme")}
-          className="block w-full h-12 rounded-xl bg-encre text-papier font-semibold grid place-items-center"
+          className="block w-full h-12 rounded-xl bg-primary text-primary-foreground font-semibold grid place-items-center"
         >
           Modifier avec le coach
         </button>

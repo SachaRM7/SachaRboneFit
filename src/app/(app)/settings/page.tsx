@@ -140,14 +140,13 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-papier text-encre p-4 space-y-6">
+    <div className="min-h-dvh bg-papier text-encre px-5 py-4 space-y-6">
       {/* Aucun contexte sportif : on ne fabrique pas de situation ici. */}
       <DeclarerContexte ecran="plus" />
 
       <div className="page-intro">
         <div>
-          <p className="eyebrow">Tout ce qui te ressemble</p>
-          <h1>Mon espace.</h1>
+          <h1>Mon espace</h1>
           <p className="page-subtitle">
             Ton entraînement, tes préférences, tes données.
           </p>
@@ -158,10 +157,10 @@ export default function SettingsPage() {
       <GroupeReglages titre="Toi" entrees={TOI} />
 
       <section className="space-y-2">
-        <h2 className="text-encre-2 text-xs font-semibold uppercase tracking-wide">
+        <h2 className="titre-section">
           Application
         </h2>
-        <div className="rounded-xl border border-filet bg-carte divide-y divide-filet">
+        <div className="surface divide-y divide-filet-doux overflow-hidden">
           <div className="px-4 py-3.5 flex items-center gap-3">
             <Palette className="w-4 h-4 text-encre-2 shrink-0" aria-hidden />
             <span className="min-w-0 flex-1">
@@ -184,10 +183,10 @@ export default function SettingsPage() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-encre-2 text-xs font-semibold uppercase tracking-wide">
+        <h2 className="titre-section">
           Compte
         </h2>
-        <div className="rounded-xl border border-filet bg-carte divide-y divide-filet">
+        <div className="surface divide-y divide-filet-doux overflow-hidden">
           <div className="px-4 py-3.5">
             <p className="text-encre-3 text-xs">Connecté en tant que</p>
             <p className="text-encre text-sm font-medium mt-0.5 break-all">

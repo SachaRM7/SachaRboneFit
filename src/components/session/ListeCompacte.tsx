@@ -1,18 +1,14 @@
 "use client";
 
-import { imagesAffichables } from "@/lib/referentiels/illustrations";
 import {
   Activity,
   Check,
   ChevronDown,
   ChevronRight,
-  Dumbbell,
   Hourglass,
   Zap,
 } from "@/components/ui/icons";
-import { IllustrationExercice } from "@/components/exercises/IllustrationExercice";
-import { Vignette3D } from "@/components/exercises/Vignette3D";
-import { mouvement3dPour } from "@/lib/exercises-3d";
+import { Miniature } from "@/components/exercises/Miniature";
 import { ligneMusclesLive } from "./presentation-live";
 import { ecrireTempo, lireTempo } from "@/lib/engine/execution";
 import type { AvancementExercice } from "@/lib/live/vue-live";
@@ -54,10 +50,6 @@ export function ListeCompacte({
           const actif = index === courant;
           const termine = etat.statut === "termine";
           const tempo = tempoPrescrit(exercice.tempo);
-          const mouvement3d = mouvement3dPour(exercice.slug);
-          const dessin = exercice.slug && imagesAffichables(exercice.slug).length > 0
-            ? <IllustrationExercice slug={exercice.slug} nom={exercice.nom} className="w-full h-full" />
-            : <Dumbbell aria-hidden />;
           const muscles = ligneMusclesLive(exercice.musclesPrincipaux, exercice.musclesSecondaires);
 
           return (
@@ -76,9 +68,7 @@ export function ListeCompacte({
                 aria-current={actif ? "true" : undefined}
                 className="live-list-card"
               >
-                <span className="live-list-illustration" data-3d={mouvement3d ? "" : undefined}>
-                  {mouvement3d ? <Vignette3D key={mouvement3d} id={mouvement3d} secours={dessin} /> : dessin}
-                </span>
+                <Miniature slug={exercice.slug} nom={exercice.nom} className="live-list-illustration" />
                 <span className="live-list-content">
                   <strong>{exercice.nom}</strong>
                   {exercice.machineNom && exercice.machineNom !== exercice.nom && (

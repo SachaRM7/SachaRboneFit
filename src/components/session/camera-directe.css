@@ -41,12 +41,12 @@
 }
 .fit-camera .fc-actions button.fc-go {
   background: var(--electric);
-  color: #202923;
+  color: var(--sur-electric);
   font-weight: 700;
 }
 .fit-camera .fc-choice button[aria-pressed="true"] {
-  background: var(--hero);
-  color: var(--hero-ink);
+  background: var(--accentue-fond);
+  color: var(--accentue);
 }
 .fit-camera label {
   display: flex;
@@ -60,11 +60,11 @@
   width: 20px;
   height: 20px;
   padding: 0;
-  accent-color: var(--encre);
+  accent-color: var(--accentue);
 }
 .fc-scene {
   position: relative;
-  background: #15241d;
+  background: #05070a;
   border-radius: 18px;
   overflow: hidden;
 }
@@ -95,8 +95,8 @@
   position: absolute;
   top: 10px;
   left: 10px;
-  background: #172920da;
-  color: #e3fc92;
+  background: #0b1014da;
+  color: #d5ef8a;
   padding: 5px 10px;
   border-radius: 20px;
   font-size: 12px;
@@ -108,6 +108,7 @@
   min-height: 1.5em;
 }
 .fc-metrics {
+  border: 1px solid var(--filet);
   background: var(--hero);
   color: var(--hero-ink);
   padding: 14px 8px;
@@ -126,7 +127,7 @@
   line-height: 1.3;
 }
 .fc-metrics div:first-child strong {
-  color: var(--electric);
+  color: var(--accentue);
 }
 .fit-camera small {
   font-size: 12px;

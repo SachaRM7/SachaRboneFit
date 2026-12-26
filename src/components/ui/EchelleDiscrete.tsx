@@ -48,7 +48,7 @@ export function EchelleDiscrete({
             onClick={() => onChange(n)}
             className={`chiffres flex-1 h-11 rounded-md border text-sm tabular-nums ${
               valeur === n
-                ? "border-encre bg-encre text-papier"
+                ? "border-accentue-bord bg-accentue-fond text-accentue"
                 : valeur !== null && n < valeur
                   ? "border-filet bg-papier-2 text-encre-2"
                   : "border-filet bg-carte text-encre-3"

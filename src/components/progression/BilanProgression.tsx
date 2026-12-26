@@ -46,7 +46,7 @@ function Bloc({
 }) {
   return (
     <section className="bilan-section space-y-2">
-      <h2 className="text-encre-2 text-xs font-semibold uppercase tracking-wide">
+      <h2 className="titre-section">
         {titre}
       </h2>
       {children}
@@ -172,7 +172,7 @@ export function BilanProgression({ bilan }: { bilan: Bilan }) {
                       {n}
                     </span>
                     <div
-                      className={`w-full rounded-t-sm ${n >= adherence.min ? "bg-encre" : "bg-filet"}`}
+                      className={`w-full rounded-t-sm ${n >= adherence.min ? "bg-primary" : "bg-filet"}`}
                       style={{ height: `${Math.max(4, (n / plafond) * 100)}%` }}
                     />
                   </div>
@@ -347,7 +347,7 @@ export function BilanProgression({ bilan }: { bilan: Bilan }) {
                   </span>
                   <div className="flex-1 h-2 rounded-full bg-papier-2 overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-encre"
+                      className="h-full rounded-full bg-primary"
                       style={{
                         width: `${Math.max(4, (m.series / maximum) * 100)}%`,
                       }}

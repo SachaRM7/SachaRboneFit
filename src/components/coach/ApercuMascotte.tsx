@@ -48,7 +48,7 @@ export function ApercuMascotte() {
             type="button"
             aria-pressed={etat === s.etat}
             onClick={() => setEtat(s.etat)}
-            className={`min-h-11 flex-1 rounded-xl border border-filet px-3 text-sm ${etat === s.etat ? "bg-encre text-papier" : "bg-carte text-encre"}`}
+            className={`min-h-11 flex-1 rounded-xl border border-filet px-3 text-sm ${etat === s.etat ? "bg-primary text-primary-foreground" : "bg-carte text-encre"}`}
           >{s.titre}</button>
         ))}
       </div>

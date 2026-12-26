@@ -77,13 +77,9 @@ describe("la calibration du Live désigne un moment, plus une phase entière", (
 });
 
 describe("les surfaces appellent bien un résolveur", () => {
-  it("l'accueil résout l'état du jour, et ne l'écrit pas en dur", () => {
-    expect(ACCUEIL).toMatch(/mascotteDeLAccueil\(\{/);
-    // Le calcul a lieu à UN endroit ; seul le header reçoit la mascotte.
-    expect(ACCUEIL).toMatch(/<MascotteCoach etat=\{canResume \? "training" : mascotteDuJour!/);
-    expect(CARTE_DU_JOUR).not.toMatch(/<MascotteCoach/);
-    expect(sansCommentaires(CARTE_DU_JOUR))
-      .not.toMatch(/mascotteDeLAccueil\(|resoudreMascotte\w*\(/);
+  it("l'accueil n'en porte plus : la charte la réserve aux écrans du Coach", () => {
+    expect(ACCUEIL).not.toMatch(/MascotteCoach|mascotteDeLAccueil/);
+    expect(CARTE_DU_JOUR).not.toMatch(/mascotteDeLAccueil\(|resoudreMascotte\w*\(/);
   });
 
   it("la progression résout sur le bilan du moteur", () => {
@@ -152,10 +148,7 @@ describe("une seule présence forte par surface", () => {
     expect(src("components/session/EnteteLive.tsx")).toMatch(/etatMascotte !== "repos" &&/);
   });
 
-  it("l'accueil n'a qu'un seul point de calcul", () => {
-    expect(ACCUEIL.match(/mascotteDeLAccueil\(/g) ?? []).toHaveLength(1);
-    // Les deux rendus (reprise / carte du jour) s'excluent par `canResume` :
-    // ils ne peuvent pas être à l'écran ensemble.
+  it("la reprise et la carte du jour ne sont jamais à l'écran ensemble", () => {
     expect(ACCUEIL).toMatch(/!canResume && \(/);
   });
 

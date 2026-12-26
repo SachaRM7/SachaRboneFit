@@ -260,71 +260,22 @@ function rendreAccueil(
   );
 }
 
-describe("l'accueil : un Coach, une journée", () => {
-  it("séance prête : la mascotte ready est VISIBLE, pas une icône", () => {
-    /*
-     * Le grief exact du lot précédent était la taille : à 32–40 px, on voyait
-     * qu'il y avait quelque chose, pas ce que c'était. La boîte est donc
-     * mesurée, pas seulement la présence du bon fichier.
-     */
-    const { container } = rendreAccueil("prete");
-    const img = container.querySelector<HTMLImageElement>(".home-mascot img")!;
-    expect(img, "aucune mascotte sur la séance prête").not.toBeNull();
-    expect(img.getAttribute("src")).toBe(urlMascotte("ready", "normal"));
-    expect(parseInt(img.style.width, 10)).toBeGreaterThanOrEqual(72);
-  });
-
-  it("un feu rouge remplace ready par attention", () => {
-    // Le corps demande à récupérer : « on y va » contredirait la page.
-    const { container } = rendreAccueil("prete", "rouge");
-    expect(container.querySelector(".home-mascot img")!.getAttribute("src"))
-      .toBe(urlMascotte("attention", "normal"));
-  });
-
-  it("un programme en calibration remplace ready par calibration", () => {
-    const { container } = rendreAccueil("calibration");
-    expect(container.querySelector(".home-mascot img")!.getAttribute("src"))
-      .toBe(urlMascotte("calibration", "normal"));
-  });
-
-  it("une journée déjà faite montre le débrief", () => {
-    const { container } = rendreAccueil("deja_entraine");
-    expect(container.querySelector(".home-mascot img")!.getAttribute("src"))
-      .toBe(urlMascotte("debrief", "normal"));
-  });
-
-  it("une salle à renseigner montre la planification", () => {
-    const { container } = rendreAccueil("salle_vide");
-    expect(container.querySelector(".home-mascot img")!.getAttribute("src"))
-      .toBe(urlMascotte("planification", "normal"));
-  });
-
-  it("UNE SEULE mascotte sur la Home, jamais deux", () => {
+describe("l'accueil : la séance d'abord, sans mascotte", () => {
+  it("aucun état du jour n'y pose d'image, et le geste reste là", () => {
+    // La charte de décembre 2026 réserve la mascotte aux écrans du Coach : à
+    // l'accueil, il parle par sa carte et par le bouton de la navigation.
     for (const e of ["prete", "calibration", "deja_entraine", "salle_vide"] as const) {
       const { container, unmount } = rendreAccueil(e);
-      expect(container.querySelectorAll("img.mascotte"), e).toHaveLength(1);
+      expect(container.querySelectorAll("img.mascotte"), e).toHaveLength(0);
+      expect(container.querySelector(".geste"), e).not.toBeNull();
       unmount();
     }
   });
 
-  it("et rien n'est forcé : sans état à dire, aucune image", () => {
-    const { container } = render(
-      <CarteAujourdhui etat={etatDuJour("prete")} />,
-    );
-    expect(container.querySelector(".home-mascot")).toBeNull();
-    // La carte, elle, reste entière : titre et bouton d'action.
-    expect(screen.getByRole("heading", { level: 2 })).toBeInTheDocument();
+  it("la carte porte le titre et le bouton d'action", () => {
+    rendreAccueil("prete");
+    expect(screen.getByRole("heading", { name: "Haut du corps" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Commencer ma séance" })).toBeInTheDocument();
-  });
-
-  it("la mascotte n'avale ni le titre ni le bouton", () => {
-    // Elle précède la carte dans le flux : le titre et le CTA restent lisibles
-    // et atteignables, ce qui est toute la condition de sa présence.
-    const { container } = rendreAccueil("prete");
-    expect(screen.getByRole("heading", { name: "Haut du corps" }).textContent).toContain("Haut du corps");
-    expect(screen.getByRole("link", { name: "Commencer ma séance" }).textContent).toContain("Commencer ma séance");
-    expect(container.querySelector<HTMLElement>(".home-mascot")!.style.pointerEvents)
-      .not.toBe("auto");
   });
 });
 

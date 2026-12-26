@@ -1,11 +1,11 @@
 "use client";
 import Link, { useLinkStatus } from "next/link";
-import { Fragment } from "react";
+import { Fragment, type CSSProperties } from "react";
 import { usePathname } from "next/navigation";
 import {
-  House,
+  CalendrierJour,
+  CourbeCadre,
   Barbell,
-  ChartNoAxesCombined,
   SlidersHorizontal,
   CalendarRange,
   BookOpen,
@@ -16,10 +16,10 @@ import {
 import { useCoach } from "@/components/coach/ContexteCoach";
 
 const ONGLETS = [
-  { href: "/dashboard", label: "Aujourd’hui", icon: House },
-  { href: "/sessions/new", label: "Séances", icon: Barbell },
-  { href: "/progression", label: "Progrès", icon: ChartNoAxesCombined },
-  { href: "/settings", label: "Mon espace", icon: SlidersHorizontal },
+  { href: "/dashboard", label: "Aujourd’hui", icon: CalendrierJour, taille: 23 },
+  { href: "/sessions/new", label: "Séances", icon: Barbell, taille: 27 },
+  { href: "/progression", label: "Progrès", icon: CourbeCadre, taille: 23 },
+  { href: "/settings", label: "Mon espace", icon: SlidersHorizontal, taille: 27 },
 ];
 const EXPLORER = [
   { href: "/programme", label: "Mon programme", icon: CalendarRange },
@@ -62,13 +62,13 @@ export function BottomNav() {
     >
       <Link href="/dashboard" prefetch={false} className="sidebar-brand wordmark">
         <span className="brand-symbol">
-          <Activity size={20} aria-hidden />
+          <Activity size={31} strokeWidth={1.9} aria-hidden />
         </span>
-        sport<span className="wordmark-light">perso</span>
+        sportperso
       </Link>
       <p className="sidebar-caption">TON ENTRAÎNEMENT</p>
-      <div className="nav-items" style={{ minHeight: "var(--rangee-nav)" }}>
-        {ONGLETS.map(({ href, label, icon: Icone }, i) => (
+      <div className="nav-items" style={{ height: "calc(var(--rangee-nav) - 12px)" }}>
+        {ONGLETS.map(({ href, label, icon: Icone, taille }, i) => (
           <Fragment key={href}>
             {i === 2 && !enSeance && (
               <span className="coach-nav-space" aria-hidden />
@@ -81,7 +81,7 @@ export function BottomNav() {
               aria-current={actif(href) ? "page" : undefined}
               className="nav-item"
             >
-              <Icone size={21} strokeWidth={1.8} aria-hidden />
+              <Icone size={taille} strokeWidth={taille > 25 ? 1.35 : 1.55} style={{ "--taille": `${taille}px` } as CSSProperties} aria-hidden />
               <span>{label}</span>
               <span className="nav-active-dot" />
               <AttenteOnglet label={label} />
@@ -105,11 +105,6 @@ export function BottomNav() {
           </Link>
         ))}
       </div>
-      <p className="sidebar-motto">
-        Un peu plus fort.
-        <br />
-        <span>À ta façon.</span>
-      </p>
     </nav>
   );
 }

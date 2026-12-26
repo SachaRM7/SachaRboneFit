@@ -173,32 +173,32 @@ export default function FinishSessionPage() {
   if (!active || !recap) return null;
 
   return (
-    <div className="live-finish min-h-dvh bg-papier text-encre p-4 space-y-5">
+    <div className="live-finish min-h-dvh bg-papier text-encre px-5 py-4 space-y-5">
       <div className="live-finish-heading">
         <MascotteCoach etat="encouragement" taille="normal" presence="discrete" />
         <div>
-        <h1 className="text-xl font-semibold">Séance terminée</h1>
+        <h1 className="titre-page">Séance terminée</h1>
         <span className="text-xs text-encre-3">
           {new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}
         </span>
         </div>
       </div>
 
-      <div className="live-finish-stats grid grid-cols-3 gap-px bg-filet border border-filet rounded-lg overflow-hidden">
-        <div className="bg-papier p-3">
-          <p className="text-[11px] text-encre-3">Durée</p>
-          <p className="chiffres text-xl font-semibold mt-0.5">
+      <div className="live-finish-stats surface grid grid-cols-3 divide-x divide-filet">
+        <div className="p-3.5">
+          <p className="text-xs text-encre-2">Durée</p>
+          <p className="affiche mt-1 text-[30px] leading-9">
             {recap.duree.minutes}
-            <span className="text-xs text-encre-3 ml-1">min</span>
+            <span className="ml-1 font-sans text-sm text-encre-2">min</span>
           </p>
         </div>
-        <div className="bg-papier p-3">
-          <p className="text-[11px] text-encre-3">Exercices</p>
-          <p className="chiffres text-xl font-semibold mt-0.5">{recap.exercices}</p>
+        <div className="p-3.5">
+          <p className="text-xs text-encre-2">Exercices</p>
+          <p className="affiche mt-1 text-[30px] leading-9">{recap.exercices}</p>
         </div>
-        <div className="bg-papier p-3">
-          <p className="text-[11px] text-encre-3">Séries</p>
-          <p className="chiffres text-xl font-semibold mt-0.5">{recap.series}</p>
+        <div className="p-3.5">
+          <p className="text-xs text-encre-2">Séries</p>
+          <p className="affiche mt-1 text-[30px] leading-9">{recap.series}</p>
         </div>
       </div>
 
@@ -226,7 +226,7 @@ export default function FinishSessionPage() {
 
       <div className="space-y-2">
         <div>
-          <h2 className="text-encre font-semibold text-sm">Ton énergie en sortant</h2>
+          <h2 className="titre-section">Ton énergie en sortant</h2>
           <p className="text-encre-3 text-xs mt-0.5">Facultatif.</p>
         </div>
         <EchelleDiscrete
@@ -266,7 +266,7 @@ export default function FinishSessionPage() {
 
       {erreurEnvoi && <p role="alert" className="live-save-error">{erreurEnvoi}</p>}
       <Button
-        className="live-save w-full h-13 rounded-full bg-encre text-papier hover:bg-encre/90"
+        className="live-save w-full h-13 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90"
         onClick={enregistrer}
         disabled={envoi}
       >

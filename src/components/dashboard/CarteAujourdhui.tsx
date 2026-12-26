@@ -3,7 +3,7 @@ import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
-  Dumbbell,
+  Barbell,
   MapPin,
   Wrench,
   Ruler,
@@ -23,7 +23,7 @@ import { DetailsAccueil } from "./DetailsAccueil";
  */
 
 interface Formulation {
-  icone: typeof Dumbbell;
+  icone: typeof Barbell;
   titre: (e: EtatDuJour) => string;
   texte: string;
   bouton: string;
@@ -55,7 +55,7 @@ const FORMULATIONS: Record<NomEtat, Formulation> = {
     bouton: "Commencer",
   },
   prete: {
-    icone: Dumbbell,
+    icone: Barbell,
     // La lettre est un identifiant interne de rotation. Une séance déplacée
     // depuis l'espace libre peut encore porter « LIBRE » sans que cela décrive
     // son programme actuel. La Home doit donc montrer le nom utile à l'humain.
@@ -79,28 +79,26 @@ const FORMULATIONS: Record<NomEtat, Formulation> = {
   },
 };
 
-export function CarteAujourdhui({ etat }: { etat: EtatDuJour }) {
+export function CarteAujourdhui({ etat, dureeMinutes = null }: { etat: EtatDuJour; dureeMinutes?: number | null }) {
   const f = FORMULATIONS[etat.etat];
   const Icone = f.icone;
   const aFaire = etat.etat === "calibration" || etat.etat === "prete";
   const faite = etat.etat === "deja_entraine" || etat.etat === "semaine_complete";
   return (
-    <section className="home-session" aria-labelledby="session-du-jour">
-      <div className="home-session-top">
-        <p className="home-eyebrow">{aFaire ? "Prochaine séance" : faite ? "Bien joué" : "Pour commencer"}</p>
-        <Icone size={22} strokeWidth={1.5} aria-hidden />
-      </div>
+    <section className="surface surface-lisere home-session" aria-labelledby="session-du-jour">
+      <p className="surtitre"><Icone size={18} strokeWidth={1.7} aria-hidden />{aFaire ? "Prochaine séance" : faite ? "Bien joué" : "Pour commencer"}</p>
       {aFaire && etat.seance ? (
-        <Link href="/programme" prefetch={false} className="home-session-title" aria-label={`Voir dans le programme la séance ${etat.seance.nom || etat.seance.lettre}`}>
-          <h2 id="session-du-jour">{f.titre(etat)}</h2><ArrowRight size={22} aria-hidden />
+        <Link href="/programme" prefetch={false} aria-label={`Voir dans le programme la séance ${etat.seance.nom || etat.seance.lettre}`}>
+          <h2 id="session-du-jour" className="affiche" data-long={f.titre(etat).length > 16}>{f.titre(etat)}</h2>
         </Link>
-      ) : <h2 id="session-du-jour">{f.titre(etat)}</h2>}
+      ) : <h2 id="session-du-jour" className="affiche" data-long={f.titre(etat).length > 16}>{f.titre(etat)}</h2>}
       <div className="home-session-meta">
-        {etat.etat === "calibration" ? <span className="home-phase">Premiers repères · Calibration</span> : null}
+        {etat.etat === "calibration" ? <span>Premiers repères ·</span> : null}
         {aFaire && etat.salle && <span className="home-location"><MapPin size={14} aria-hidden />{etat.salle.nom}</span>}
+        {aFaire && dureeMinutes ? <span>· ~{dureeMinutes} min</span> : null}
       </div>
-      <Link href={etat.action.href} prefetch={false} className="home-start">
-        {f.bouton}<ArrowRight size={21} aria-hidden />
+      <Link href={etat.action.href} prefetch={false} className="geste">
+        {f.bouton}<ArrowRight size={18} aria-hidden />
       </Link>
       {f.texte && <DetailsAccueil titre={etat.etat === "calibration" ? "Tes premiers repères" : f.titre(etat)} className="home-session-secondary" apercu={<><span>{etat.etat === "calibration" ? "Comment se passe cette séance ?" : "En savoir plus"}</span><ArrowUpRight size={15} aria-hidden /></>}>
         <p>{f.texte}</p>

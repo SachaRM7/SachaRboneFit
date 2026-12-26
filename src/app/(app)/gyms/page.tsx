@@ -55,7 +55,7 @@ export default async function GymsPage() {
     .orderBy(gyms.nom);
 
   return (
-    <div className="p-4 space-y-4">
+    <div className="px-5 py-4 space-y-4">
       {/* « Mes salles » sous-entendait une propriété personnelle qui n'existe
           pas dans le modèle : le catalogue des lieux est commun.
 
@@ -69,7 +69,7 @@ export default async function GymsPage() {
         libelleRetour="Retour à Plus"
         action={
           <Link href="/gyms/new">
-            <Button size="sm" className="bg-encre text-papier hover:bg-encre/90">
+            <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
               <Plus className="w-4 h-4 mr-1.5" />
               Ajouter
             </Button>

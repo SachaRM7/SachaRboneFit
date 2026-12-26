@@ -69,7 +69,7 @@ export function ConfirmationGlobale() {
           <button
             type="button"
             onClick={() => courant?.repondre(true)}
-            className={`flex h-12 items-center justify-center gap-2 rounded-full px-4 font-semibold ${courant?.destructif ? "bg-destructive text-white" : "bg-encre text-papier"}`}
+            className={`flex h-12 items-center justify-center gap-2 rounded-full px-4 font-semibold ${courant?.destructif ? "bg-destructive text-white" : "bg-primary text-primary-foreground"}`}
           >
             {courant?.destructif && <Trash2 className="size-4" aria-hidden />}
             {courant?.action}
@@ -77,7 +77,7 @@ export function ConfirmationGlobale() {
           <button
             type="button"
             onClick={() => courant?.repondre(false)}
-            className="flex h-12 items-center justify-center rounded-full border border-filet bg-carte px-4 font-medium text-encre-2"
+            className="flex h-12 items-center justify-center rounded-xl border border-filet bg-carte px-4 font-medium text-encre-2"
           >
             Annuler
           </button>

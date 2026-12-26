@@ -1,8 +1,9 @@
-import { Activity, ChevronRight } from "@/components/ui/icons";
+import { Barbell, ChevronRight } from "@/components/ui/icons";
 import { complementTableauDeBordMemoise } from "@/services/tableau-de-bord";
 import type { RecuperationMusculaire } from "@/services/recuperation";
 import { CarteRecuperation } from "./CarteRecuperation";
 import { DetailsAccueil } from "./DetailsAccueil";
+import { Anneau } from "@/components/ui/Anneau";
 
 export async function RecuperationAccueil({ userId }: { userId: string }) {
   let etat: RecuperationMusculaire | null = null;
@@ -19,13 +20,14 @@ export function ResumeRecuperation({ etat }: { etat: RecuperationMusculaire | nu
   const recuperent = etat?.muscles.filter((m) => m.etat === "en_cours").length ?? 0;
   const disponibles = etat?.muscles.filter((m) => m.etat === "pret").length ?? 0;
   const resume = !etat ? "Indisponible" : proteges > 0 ? `${proteges} à protéger`
-    : recuperent > 0 ? `${recuperent} en récupération`
-    : disponibles > 0 ? `${disponibles} disponibles` : "À découvrir";
+    : recuperent > 0 ? `${recuperent} en récup`
+    : disponibles > 0 ? `${disponibles} dispo` : "À découvrir";
   return (
-    <DetailsAccueil titre="Ton état musculaire" className="home-metric" apercu={<>
-      <span className="home-metric-label"><Activity size={18} aria-hidden /> Muscles</span>{" "}
-      <strong data-attention={proteges > 0 || recuperent > 0}>{resume}</strong>
-      <ChevronRight className="home-metric-arrow" size={14} aria-hidden />
+    <DetailsAccueil titre="Ton état musculaire" className="surface surface-lisere home-metric" apercu={<>
+      <Anneau part={etat?.muscles.length ? disponibles / etat.muscles.length : null}><Barbell aria-hidden /></Anneau>
+      <span className="home-metric-label">Muscles</span>{" "}
+      <strong data-long={resume.length > 10} data-attention={proteges > 0 || recuperent > 0}>{resume}</strong>
+      <ChevronRight className="home-metric-arrow" size={15} aria-hidden />
     </>}>
       {etat && etat.muscles.length > 0 ? <CarteRecuperation etat={etat} /> : (
         <p>{etat ? "Pas encore d’activité musculaire récente à détailler. Tes séances et tes ressentis alimenteront ce suivi." : "L’état musculaire est momentanément indisponible. Réessaie dans un instant."}</p>

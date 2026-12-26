@@ -175,7 +175,7 @@ export function DeclarerReglage({ exerciseInstanceId, exerciseId, onDeclare }: P
               onClick={() => { setType(t); setErreur(null); }}
               className={`h-11 px-2 rounded-lg border text-sm ${
                 type === t
-                  ? "border-encre bg-encre text-papier font-medium"
+                  ? "border-accentue-bord bg-accentue-fond text-accentue font-medium"
                   : "border-filet bg-papier text-encre-2"
               }`}
             >
@@ -268,7 +268,7 @@ export function DeclarerReglage({ exerciseInstanceId, exerciseId, onDeclare }: P
         type="button"
         onClick={() => void envoyer()}
         disabled={enCours}
-        className="w-full h-12 rounded-xl bg-encre text-papier font-medium disabled:opacity-60"
+        className="w-full h-12 rounded-xl bg-primary text-primary-foreground font-medium disabled:opacity-60"
       >
         {enCours ? "Enregistrement…" : "Décrire ce réglage"}
       </button>

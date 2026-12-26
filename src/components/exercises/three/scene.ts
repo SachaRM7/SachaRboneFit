@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { pas, rythme } from "./rythme";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { creerMouvement } from "@/lib/exercises-3d";
 import { anglesPose, ARTICULATIONS, nomArticulation, premierTrajet, type Articulation } from "@/lib/exercises-3d/correction";
@@ -28,28 +29,6 @@ function chargerModele() {
       throw e;
     });
   return modele;
-}
-
-/** Une répétition complète, en secondes, selon le tempo de la fiche. */
-function rythme(tempo: Tempo | null, premier: "excentrique" | "concentrique") {
-  const t = tempo ?? { excentrique: 2, pauseEtire: 0.4, concentrique: 1.4, pauseContracte: 0.4 };
-  const exc = Math.max(0.6, t.excentrique), con = Math.max(0.6, t.concentrique);
-  const phases = premier === "excentrique"
-    ? [exc, t.pauseEtire + 0.12, con, t.pauseContracte + 0.25]
-    : [con, t.pauseContracte + 0.12, exc, t.pauseEtire + 0.25];
-  const total = phases.reduce((a, b) => a + b, 0);
-  const doux = (x: number) => x * x * (3 - 2 * x);
-  return {
-    total,
-    avancement(phase: number) {
-      let s = phase * total;
-      if (s < phases[0]!) return doux(s / phases[0]!);
-      s -= phases[0]!;
-      if (s < phases[1]!) return 1;
-      s -= phases[1]!;
-      return s < phases[2]! ? doux(1 - s / phases[2]!) : 0;
-    },
-  };
 }
 
 export async function creerLecteur(
@@ -157,7 +136,7 @@ export async function creerLecteur(
     if (libere) return;
     image = requestAnimationFrame(boucle);
     if (o.apercu && t - avant < 30) return;
-    const dt = Math.min((t - avant) / 1000, 0.05);
+    const dt = pas(t, avant);
     avant = t;
     if (document.hidden || !visible) return;
     controles.update();

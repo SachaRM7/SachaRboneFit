@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import {
   ChevronLeft,
-  Dumbbell,
+  Barbell,
   ChartNoAxesCombined,
   Trophy,
   Scale,
@@ -32,7 +32,7 @@ import { resoudreMascotteProgression } from "@/lib/coach/resoudre-mascotte";
 type Vue = "exercice" | "pilier" | "records" | "poids";
 
 const ICONES = {
-  exercice: Dumbbell,
+  exercice: Barbell,
   pilier: ChartNoAxesCombined,
   records: Trophy,
   poids: Scale,
@@ -140,22 +140,22 @@ export function ContenuProgression({ bilan }: { bilan: Bilan }) {
             trouvait avoir à peu près la bonne taille sur un appareil sans
             encoche. */}
         <header
-          className="sticky z-10 bg-papier px-4 pt-8 pb-4 flex items-center gap-2"
+          className="sticky z-10 flex items-center gap-3 bg-papier px-5 py-4"
           style={{ top: "var(--marge-haut)" }}
         >
           <button
             type="button"
             onClick={() => setVue(null)}
-            className="text-encre-2 -ml-2 w-9 h-9 grid place-items-center shrink-0"
+            className="rond"
             aria-label="Retour au bilan"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
-          <h1 className="text-xl font-bold">{active.libelle}</h1>
+          <h1 className="text-[21px] font-bold tracking-[-0.022em]">{active.libelle}</h1>
           <button className="coach-text-action ml-auto text-sm" onClick={() => ouvrir()}>En parler</button>
         </header>
 
-        <div className="px-4 space-y-4">
+        <div className="px-5 space-y-4">
           {vue === "exercice" && (
             <>
               <div className="flex gap-2">
@@ -249,7 +249,6 @@ export function ContenuProgression({ bilan }: { bilan: Bilan }) {
             anime
           />
         </div>
-        <p className="eyebrow">La régularité fait la différence</p>
         <h1>Tes progrès.</h1>
         <button className="coach-text-action" onClick={() => ouvrir()}>En parler au coach</button>
         {bilan?.periode && (
@@ -266,8 +265,8 @@ export function ContenuProgression({ bilan }: { bilan: Bilan }) {
         )}
       </header>
 
-      <div className="px-4 space-y-6">
-        <section className="progress-snapshot">
+      <div className="px-5 space-y-6">
+        <section className="progress-snapshot surface-lisere">
           <p className="eyebrow">
             {bilan.etat === "en_route"
               ? "Dans la durée"
@@ -299,7 +298,7 @@ export function ContenuProgression({ bilan }: { bilan: Bilan }) {
             va pour vérifier quelque chose, pas pour découvrir. */}
         {
           <section className="space-y-2">
-            <h2 className="text-encre-2 text-xs font-semibold uppercase tracking-wide">
+            <h2 className="titre-section">
               Choisis ce que tu veux suivre
             </h2>
             <ul className="progress-explore-grid">
@@ -310,17 +309,18 @@ export function ContenuProgression({ bilan }: { bilan: Bilan }) {
                     <button
                       type="button"
                       onClick={() => setVue(v.cle)}
-                      className="progress-explore-card"
+                      className="progress-explore-card surface-lisere"
                     >
                       <Icone
-                        className="w-10 h-10 p-2.5 bg-papier-2 rounded-xl text-primary shrink-0"
+                        className="size-6 shrink-0 text-encre-2"
+                        strokeWidth={1.5}
                         aria-hidden
                       />
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-encre text-sm font-medium">
+                      <span className="mt-auto min-w-0 pr-4 pt-3">
+                        <span className="block text-[14.5px] font-semibold text-encre">
                           {v.libelle}
                         </span>
-                        <span className="block text-encre-3 text-xs">
+                        <span className="block text-xs text-encre-2">
                           {apercus[v.cle]}
                         </span>
                       </span>

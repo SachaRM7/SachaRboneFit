@@ -13,6 +13,7 @@ import { lireBlocs, type BlocsDuProgramme } from "@/services/blocs";
 import { memoireEmpechements, type MemoireEmpechements } from "@/services/memoire";
 import { exercicesRealisables, statutInventaire } from "@/lib/engine/disponibilite";
 import { noter, phase } from "@/lib/mesure/trace";
+import { dureeEstimeeMinutes } from "@/lib/engine/validation-seance";
 import { recuperationMusculaire } from "./recuperation";
 import { contenuIAValide } from "./briefs-llm";
 import { contexteEssentiel, inventaireDuLieu } from "@/services/tableau-de-bord-lecture";
@@ -272,6 +273,12 @@ export async function essentielTableauDeBord(userId: string) {
 
   return {
     etat,
+    // Même calcul que la fiche de la séance : les deux écrans annoncent la même durée.
+    dureeMinutes: suivante?.exercices.length
+      ? dureeEstimeeMinutes(suivante.exercices.map((e) => ({
+          series: e.series, reposSecondes: e.reposSecondes ?? 120,
+        })))
+      : null,
     user: {
       nom: contexte.utilisateur?.nom ?? "Sacha",
       poidsActuel: contexte.poids[0]?.poids ?? null,

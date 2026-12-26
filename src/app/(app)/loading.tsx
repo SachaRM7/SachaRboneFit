@@ -7,7 +7,7 @@
  */
 export default function Chargement() {
   return (
-    <div className="p-4 space-y-4" role="status" aria-label="Chargement">
+    <div className="px-5 py-4 space-y-4" role="status" aria-label="Chargement">
       {/* Un titre, puis des blocs : la forme d'un écran, pas son contenu. On
           ne dessine pas de faux chiffres — un squelette qui imite des données
           fait lire une valeur qui n'existe pas. */}

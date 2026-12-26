@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Outfit, Geist } from "next/font/google";
+import { Anton, Inter } from "next/font/google";
 import "./globals.css";
+import "./coque.css";
 import "./live-session.css";
 import "./live-focus.css";
 import "./overview.css";
@@ -9,12 +10,13 @@ import { ConfirmationGlobale } from "@/components/ui/confirmation";
 import { Toaster } from "@/components/ui/sonner";
 
 // Polices variables auto-hébergées par Next pour toute l'interface.
-const heading = Outfit({
+const affiche = Anton({
   subsets: ["latin"],
+  weight: "400",
   display: "swap",
-  variable: "--police-titre",
+  variable: "--police-affiche",
 });
-const body = Geist({
+const texte = Inter({
   subsets: ["latin"],
   display: "swap",
   variable: "--police-texte",
@@ -39,8 +41,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F7F7F2" },
-    { media: "(prefers-color-scheme: dark)", color: "#151C18" },
+    { media: "(prefers-color-scheme: light)", color: "#EFF4F7" },
+    { media: "(prefers-color-scheme: dark)", color: "#070B0E" },
   ],
 };
 
@@ -53,7 +55,7 @@ export default function RootLayout({
     <html
       lang="fr"
       suppressHydrationWarning
-      className={`${heading.variable} ${body.variable}`}
+      className={`${affiche.variable} ${texte.variable}`}
     >
       <body className="bg-papier text-encre min-h-screen antialiased">
         <ThemeProvider>

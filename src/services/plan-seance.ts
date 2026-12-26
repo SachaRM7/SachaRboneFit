@@ -1,7 +1,7 @@
 import { mesureSchema, seriesDeForce, type Mesure } from "@/lib/engine/mesures";
 import { db } from "@/db/client";
 import {
-  dailyStates, exerciseInTemplate, exerciseInstances, exercises,
+  dailyStates, exerciseInTemplate, exerciseInstances, exercises, gyms,
   programmeBlocs, seanceTemplates, sessionLogs, sessionPlanItems, setLogs, users,
 } from "@/db/schema";
 import { and, asc, desc, eq, ne, getTableName, inArray, isNull, sql } from "drizzle-orm";
@@ -904,9 +904,13 @@ export async function lirePlan(userId: string, sessionLogId: string) {
    * rien à quoi se comparer sans elles. Elles voyagent avec le plan plutôt que
    * dans une requête de plus — l'écran de séance en fait déjà trois.
    */
+  const salle = seance.gymId
+    ? await db.query.gyms.findFirst({ where: eq(gyms.id, seance.gymId), columns: { nom: true } })
+    : null;
   return {
     seance,
     items,
+    salleNom: salle?.nom ?? null,
     phaseCycle: bloc?.typeCycle ?? null,
     nom: template?.nom ?? null,
     lettre: template?.lettre ?? null,

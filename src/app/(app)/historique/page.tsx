@@ -40,7 +40,7 @@ export default async function HistoriquePage() {
 
   if (seances.length === 0) {
     return (
-      <div className="p-4">
+      <div className="px-5 py-4">
         <h1 className="text-xl font-bold text-encre mb-4">Historique</h1>
         <p className="text-encre-3">Aucune séance enregistrée pour l&apos;instant.</p>
       </div>
@@ -81,7 +81,7 @@ export default async function HistoriquePage() {
   }
 
   return (
-    <div className="p-4 space-y-6">
+    <div className="px-5 py-4 space-y-6">
       <EnTeteSecondaire titre="Historique" vers="/settings" libelleRetour="Retour à Plus" />
       <div>
         <p className="text-encre-3 text-sm">
@@ -91,8 +91,8 @@ export default async function HistoriquePage() {
 
       {[...parMois.entries()].map(([mois, liste]) => (
         <section key={mois} className="space-y-2">
-          <h2 className="text-sm font-semibold text-encre-2 uppercase tracking-wide">
-            {new Date(`${mois}-01T12:00:00`).toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}
+          <h2 className="titre-section">
+            {new Date(`${mois}-01T12:00:00`).toLocaleDateString("fr-FR", { month: "long", year: "numeric" }).replace(/^./, (c) => c.toUpperCase())}
           </h2>
           <div className="space-y-2">
             {liste.map((s) => {

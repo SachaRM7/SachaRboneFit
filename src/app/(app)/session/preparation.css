@@ -1,0 +1,127 @@
+/* ---------------------------------------------------------------------------
+   AVANT LA SÉANCE — le check-in, puis la séance prête
+
+   Deux écrans pleins, aux mesures des maquettes (393 × 852) : une barre courte,
+   le contenu, et un seul geste en pied.
+   --------------------------------------------------------------------------- */
+.checkin, .prete {
+  display: grid;
+  gap: 24.5px;
+  max-width: 600px;
+  margin-inline: auto;
+  padding: 22.5px 20px calc(var(--marge-bas) + 104px);
+}
+.checkin > *, .prete > * { min-width: 0; }
+.checkin > div:first-child { margin-bottom: -3px; }
+.checkin h1 { font-size: 25.6px; font-weight: 700; line-height: 33px; letter-spacing: -.024em; }
+.checkin-sous-titre { margin-top: 3px; color: var(--encre-2); font-size: 14.5px; line-height: 20px; letter-spacing: -.02em; }
+.checkin h2 { margin: -3px 0 12px; font-size: 17px; font-weight: 600; line-height: 24px; letter-spacing: -.015em; }
+
+/* Un `select` natif sous l'habit de la charte : la roue d'iOS s'ouvre au toucher. */
+.checkin-lieu { position: relative; max-width: 62vw; color: var(--encre); }
+.checkin-lieu > svg { flex: none; color: var(--encre-2); pointer-events: none; }
+.checkin-lieu > svg:last-child { margin-left: auto; }
+.checkin-lieu select { min-width: 0; appearance: none; border: 0; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; text-overflow: ellipsis; outline: none; cursor: pointer; field-sizing: content; }
+.checkin-lieu select option { background: var(--carte); color: var(--encre); }
+.checkin-lieu:focus-within { outline: 2px solid var(--accentue); outline-offset: 2px; }
+/* Toute la pastille ouvre la liste, pas seulement le texte. */
+.checkin-lieu select { position: relative; z-index: 1; margin: -10px -26px; padding: 10px 26px; }
+
+.checkin-carte { padding: 14.5px 18.5px 14.5px; border-radius: 16px; }
+.checkin-tete { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.checkin-champ { display: inline-flex; align-items: center; gap: 6px; min-height: 27.5px; padding: 0 9px; border: 1px solid var(--filet); border-radius: 7px; background: var(--champ); font-size: 12.8px; }
+.checkin-badge { flex: none; padding: 0 8px; border: 1px solid var(--filet); border-radius: 10px; background: var(--pastille); color: var(--encre-2); font-size: 10.2px; font-weight: 550; line-height: 18px; letter-spacing: .05em; text-transform: uppercase; }
+
+/* --- Les jauges --- */
+.jauge { --couleur: var(--electric); }
+.jauge[data-ton="corail"] { --couleur: #ff6633; }
+.jauge-tete { display: flex; align-items: center; gap: 9px; height: 32px; margin-top: 6px; }
+.jauge-tete > svg { flex: none; color: var(--encre-2); }
+.jauge-tete label { flex: 1; font-size: 14.5px; font-weight: 500; }
+.jauge-tete output { font-size: 27.5px; line-height: 1; white-space: nowrap; }
+.jauge-tete output small { color: var(--encre-2); font-size: 1em; }
+.jauge input {
+  --rempli: calc(var(--part) * (100% - 18.5px) + 9.25px);
+  display: block;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.jauge input:focus { outline: none; }
+.jauge input::-webkit-slider-runnable-track { height: 7.5px; border-radius: 4px; background: linear-gradient(90deg, var(--couleur) var(--rempli), var(--filet) 0); }
+.jauge input::-moz-range-track { height: 7.5px; border-radius: 4px; background: linear-gradient(90deg, var(--couleur) var(--rempli), var(--filet) 0); }
+.jauge input::-webkit-slider-thumb { appearance: none; width: 18.5px; height: 18.5px; margin-top: -5.5px; border: 2.5px solid #fff; border-radius: 50%; background: var(--couleur); box-shadow: 0 0 9px color-mix(in srgb, var(--couleur) 60%, transparent), 0 1px 3px #0004; }
+.jauge input::-moz-range-thumb { width: 13.5px; height: 13.5px; border: 2.5px solid #fff; border-radius: 50%; background: var(--couleur); box-shadow: 0 0 9px color-mix(in srgb, var(--couleur) 60%, transparent), 0 1px 3px #0004; }
+.jauge input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--encre); outline-offset: 2px; }
+/* La lueur suit la partie remplie. */
+.jauge { position: relative; }
+.jauge::after { content: ""; position: absolute; left: 0; width: calc(var(--part) * 100%); bottom: 28.5px; height: 7px; border-radius: 4px; background: var(--couleur); filter: blur(7px); opacity: .32; pointer-events: none; }
+.jauge-echelle { position: relative; height: 22.5px; margin-inline: 6px; color: var(--encre-3); font-size: 11.6px; }
+.jauge-echelle i { position: absolute; top: 0; left: calc(var(--part) * 100%); width: 1px; height: 5px; background: var(--encre-3); opacity: .5; }
+.jauge-echelle span { position: absolute; top: 8px; left: calc(var(--part) * 100%); line-height: 14px; transform: translateX(-50%); }
+.jauge[data-ton="lime"] .jauge-echelle span:first-of-type { transform: translateX(-6px); }
+.jauge[data-ton="lime"] .jauge-echelle span:last-of-type { transform: translateX(calc(-100% + 6px)); }
+
+.checkin-bascules { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 9px; }
+.checkin-bascules button { position: relative; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 28px; border: 1px solid var(--filet); border-radius: 7px; background: var(--champ); font-size: 13px; font-weight: 450; white-space: nowrap; }
+.checkin-bascules button::after { content: ""; position: absolute; inset: -8px 0; }
+.checkin-bascules svg { color: var(--encre-3); }
+.checkin-bascules button[aria-pressed="true"] { border-color: var(--accentue-bord); background: var(--accentue-fond); color: var(--accentue); font-weight: 550; }
+.checkin-bascules button[aria-pressed="true"] svg { color: inherit; }
+.checkin-shifts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin-top: 12px; font-size: 14px; }
+.checkin-shifts legend { float: left; width: 100%; color: var(--encre-2); font-size: 12.5px; }
+.checkin-shifts label { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.checkin-shifts input { width: 18px; height: 18px; accent-color: var(--accentue); }
+
+/* --- Les ajustements --- */
+.checkin-tuiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12.3px; }
+.checkin-tuile { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; min-height: 95px; padding: 12px 12px 10px; text-align: left; cursor: pointer; }
+.checkin-tuile.surface-lisere::before { left: 24%; right: 24%; opacity: .5; }
+.checkin-tuile-icone { height: 26px; color: var(--encre-2); }
+.checkin-tuile-icone[data-rempli] { color: var(--accentue); }
+.checkin-tuile-titre { margin-top: 7px; color: var(--encre-2); font-size: 12.2px; line-height: 16px; }
+.checkin-tuile strong { max-width: calc(100% - 16px); margin-top: 2px; overflow: hidden; font-size: 14.5px; font-weight: 600; line-height: 20px; letter-spacing: -.015em; text-overflow: ellipsis; white-space: nowrap; }
+.checkin-tuile > svg:last-child { position: absolute; right: 11px; bottom: 13px; color: var(--encre-3); }
+.checkin-alerte { margin-top: 12px; color: var(--feu-orange); font-size: 13.5px; line-height: 1.5; }
+.checkin-alerte a { text-decoration: underline; }
+.checkin-equipment { display: flex; flex-wrap: wrap; gap: 8px; }
+.checkin-equipment button { min-height: 44px; padding: 0 15px; border: 1px solid var(--filet); border-radius: 10px; background: var(--champ); font-size: 14px; }
+.checkin-equipment button[aria-pressed="true"] { border-color: var(--accentue-bord); background: var(--accentue-fond); color: var(--accentue); font-weight: 550; }
+.checkin-times { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; color: var(--encre-2); font-size: 13px; }
+.checkin-times select { width: 100%; min-height: 46px; margin-top: 8px; padding: 0 12px; border: 1px solid var(--filet); border-radius: 10px; background: var(--champ); color: var(--encre); font-size: 16px; }
+
+/* --- La séance prête --- */
+.prete { gap: 0; padding-bottom: calc(var(--marge-bas) + 128px); }
+.prete .surtitre { font-size: 11.8px; }
+.prete h1 { margin-top: 7px; font-size: 33.8px; line-height: 40px; overflow-wrap: anywhere; }
+.prete h1[data-long="true"] { font-size: 27px; line-height: 33px; }
+.prete-meta { margin-top: 5px; color: var(--encre-2); font-size: 14.7px; line-height: 20px; letter-spacing: -.02em; }
+.prete-adaptation { display: flex; align-items: center; gap: 10px; min-height: 50px; margin-top: 22px; padding: 10px 16px; border-radius: 13px; font-size: 13.8px; line-height: 1.4; letter-spacing: -.015em; }
+.prete-adaptation > svg { flex: none; color: var(--coach); }
+.prete-adaptation strong { font-weight: 600; }
+.prete-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 12.3px; margin-top: 23.5px; }
+.carte-exercice { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 12px 12px 12.5px; }
+.carte-exercice.surface-lisere::before { left: 22%; right: 22%; opacity: .62; }
+.carte-exercice-image { position: absolute; top: 11.5px; right: 11.5px; }
+.carte-exercice strong { margin-top: 23px; font-size: 14.3px; font-weight: 600; line-height: 16.3px; letter-spacing: -.018em; overflow-wrap: anywhere; }
+.carte-exercice small { margin-top: 3px; color: var(--encre-2); font-size: 12.2px; line-height: 17px; overflow-wrap: anywhere; }
+.carte-exercice-dose { margin-top: auto; }
+.carte-exercice-dose > span { display: inline-block; margin-top: 5px; padding: 0 8px; border-radius: 5px; background: var(--accentue-fond); color: var(--accentue); font-size: 11.8px; font-weight: 550; line-height: 20px; }
+.carte-exercice-dose { display: flex; flex-wrap: wrap; gap: 0 5px; }
+.carte-exercice-dose > span[data-second] { background: var(--papier-2); color: var(--encre-2); font-weight: 450; }
+.prete-note { margin-top: 10px; color: var(--encre-3); font-size: 11.5px; line-height: 14px; text-align: center; }
+.pied-ecran:has(.prete-note) { padding-bottom: max(14px, calc(var(--marge-bas) + 1px)); }
+
+@media (max-width: 359px) {
+  .checkin-badge { display: none; }
+  .checkin-bascules button { gap: 5px; font-size: 12px; }
+  .jauge-tete label { font-size: 13.5px; }
+}
+@media (min-width: 700px) {
+  .prete { max-width: 860px; }
+  .prete-grille { grid-template-columns: repeat(3, 1fr); }
+}

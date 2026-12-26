@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { EnTeteSecondaire } from "@/components/layout/EnTeteSecondaire";
+import { ChevronRight, Portique } from "@/components/ui/icons";
 import { db } from "@/db/client";
 import {
   seanceTemplates, exerciseInTemplate, exerciseInstances, gyms,
@@ -97,7 +98,7 @@ export default async function ProgrammePage({
   }
 
   return (
-    <div className="min-h-dvh bg-papier text-encre p-4 space-y-5">
+    <div className="min-h-dvh bg-papier text-encre px-5 py-4 space-y-5">
       <EnTeteSecondaire
         titre="Programme"
         vers="/settings"
@@ -111,8 +112,10 @@ export default async function ProgrammePage({
         }
       />
 
-      <Link href="/programme/street" className="flex items-center justify-between p-5 rounded-3xl bg-[var(--hero)] text-[var(--hero-ink)]">
-        <span><strong className="block text-xl">Street Workout</strong>From Zero to Hero</span><span className="text-2xl" aria-hidden>→</span>
+      <Link href="/programme/street" className="surface flex min-h-16 items-center gap-3.5 px-4">
+        <Portique className="shrink-0 text-accentue" size={22} strokeWidth={1.6} aria-hidden />
+        <span className="flex-1"><strong className="block text-[15px] font-semibold">Street Workout</strong><span className="text-[13px] text-encre-2">From Zero to Hero</span></span>
+        <ChevronRight className="size-4 text-encre-3" aria-hidden />
       </Link>
       <ProgrammesManager
         programmes={blocs.tous.map((item) => ({

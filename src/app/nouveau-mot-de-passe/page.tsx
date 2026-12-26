@@ -81,7 +81,7 @@ export default function PageNouveauMotDePasse() {
               d&apos;une heure et ne servent qu&apos;une fois.
             </p>
             <Link href="/mot-de-passe-oublie" className="block">
-              <Button className="w-full bg-encre text-papier hover:bg-encre/90">
+              <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
                 Demander un nouveau lien
               </Button>
             </Link>
@@ -121,7 +121,7 @@ export default function PageNouveauMotDePasse() {
             {erreur && <p className="text-perte text-sm">{erreur}</p>}
 
             <Button type="submit" disabled={envoi || sessionValide === null}
-              className="w-full bg-encre text-papier hover:bg-encre/90">
+              className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
               {envoi ? "Enregistrement…" : "Enregistrer et me connecter"}
             </Button>
           </form>

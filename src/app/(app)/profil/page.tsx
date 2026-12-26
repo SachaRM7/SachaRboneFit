@@ -48,7 +48,7 @@ export default async function ProfilPage() {
   });
 
   return (
-    <div className="p-4 space-y-6">
+    <div className="px-5 py-4 space-y-6">
       <EnTeteSecondaire titre="Profil" vers="/settings" libelleRetour="Retour à Plus" />
       <p className="text-encre-3 text-sm">
         Ces informations orientent les séances proposées.
