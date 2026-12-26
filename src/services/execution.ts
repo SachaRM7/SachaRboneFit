@@ -321,16 +321,15 @@ export async function contexteExecution(entrees: {
   const ficheStockee = ficheRenseignee(exercice?.ficheTechnique)
     ? exercice!.ficheTechnique!
     : null;
-  const phasesVersionnees = exercice?.slug
-    ? FICHES_TECHNIQUES[exercice.slug]?.libellesPhasesTempo
-    : undefined;
-  // Les nouveaux mots du geste sont disponibles dans la preview sans écrire
-  // la fiche en base. La fiche stockée garde toutes ses autres rubriques et
-  // reste la source de vérité ; seul ce champ versionné complète une ancienne
-  // ligne qui ne le porte pas encore.
-  const fiche = ficheStockee && phasesVersionnees && !ficheStockee.libellesPhasesTempo
-    ? { ...ficheStockee, libellesPhasesTempo: phasesVersionnees }
-    : ficheStockee;
+  /*
+   * La fiche livrée avec l'application passe devant celle de la base.
+   *
+   * La colonne ne contient que des copies posées par le seed : aucun écran ne
+   * permet de l'éditer. Une correction relue arrive donc à l'écran avec le
+   * déploiement, sans synchronisation. La base garde la parole pour les
+   * mouvements hors catalogue (`services/street.ts`).
+   */
+  const fiche = (exercice?.slug ? FICHES_TECHNIQUES[exercice.slug] : null) ?? ficheStockee;
 
   // `versMuscles` plutôt que la valeur brute : la colonne porte encore, pour de
   // vieilles lignes, le vocabulaire d'avant le référentiel unique. Une clé

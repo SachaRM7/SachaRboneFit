@@ -81,12 +81,17 @@ beforeAll(async () => {
   }
 });
 
-describe("l'état d'avant : la colonne existe, elle est vide", () => {
-  it("aucune fiche n'atteint l'écran tant que rien ne l'a écrite", async () => {
-    // Le défaut exact que ce lot corrige, reproduit ici : la plomberie marche,
-    // et l'athlète ouvre « Comment faire » sur du vide.
+describe("la fiche livrée avec l'application suffit", () => {
+  it("elle atteint l'écran même quand la base n'en porte aucune", async () => {
     const contexte = await contexteDe("hack-squat");
-    expect(contexte.fiche).toBeNull();
+    expect(contexte.fiche).toEqual(FICHES_TECHNIQUES["hack-squat"]);
+  });
+
+  it("et passe devant une copie plus ancienne restée en base", async () => {
+    const id = exerciceParSlug.get("hack-squat")!;
+    await db.update(schema.exercises).set({ ficheTechnique: { execution: "Ancien texte." } }).where(eq(schema.exercises.id, id));
+    expect((await contexteDe("hack-squat")).fiche).toEqual(FICHES_TECHNIQUES["hack-squat"]);
+    await db.update(schema.exercises).set({ ficheTechnique: null }).where(eq(schema.exercises.id, id));
   });
 });
 

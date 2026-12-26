@@ -62,13 +62,10 @@ export default async function ExerciseDetailPage({
 
   // Passés par le référentiel : de vieilles lignes portent encore le
   // vocabulaire d'avant, et une clé inconnue n'a rien à faire dans le dessin.
-  // Le contenu enregistré est prioritaire ; les fiches du seed restent
-  // consultables même si le catalogue distant n’a pas encore été enrichi.
-  const technique = ficheRenseignee(exercise.ficheTechnique)
-    ? exercise.ficheTechnique
-    : exercise.slug
-      ? FICHES_TECHNIQUES[exercise.slug]
-      : null;
+  // La même règle qu'en séance (`services/execution.ts`) : la fiche livrée avec
+  // l'application d'abord, la base pour les mouvements hors catalogue.
+  const technique = (exercise.slug ? FICHES_TECHNIQUES[exercise.slug] : null)
+    ?? (ficheRenseignee(exercise.ficheTechnique) ? exercise.ficheTechnique : null);
 
   const principaux = versMuscles(exercise.musclesPrincipaux);
   const mouvement3d = mouvement3dPour(exercise.slug);

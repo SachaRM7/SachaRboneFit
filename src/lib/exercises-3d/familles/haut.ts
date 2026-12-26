@@ -482,7 +482,8 @@ export const dips = (o: { banc?: boolean; lest?: boolean; machine?: boolean; pie
     const u = o.tenue || o.genoux ? 0 : u0;
     const g = o.genoux;
     const j: Jambe = g === "genoux" ? { ha: [lerp(4, 98, u0), 3, 0], pli: lerp(16, 104, u0), chev: 28 } : g === "jambes" ? { ha: [lerp(2, 88, u0), 2, 0], pli: 4, chev: 34 } : g === "equerre" ? { ha: [88 + allerRetour(u0) * 2, 2, 0], pli: 3, chev: 36 } : g === "equerreGroupee" ? { ha: [100 + allerRetour(u0) * 2, 2, 0], pli: 108, chev: 30 } : { ha: [lerp(2, 14, u), 3, 0], pli: o.tenue ? 10 : lerp(40, 66, u), chev: 32 };
-    let s = debout({ r: [lerp(4, 24, u), 0, 0], scap: [-6, 0], cou: [-10 * u, 0, 0], dos: [g ? 6 * u0 : 0, 0, 0], ...jambes(j) });
+    // Lesté, c'est la version triceps : le buste reste presque droit.
+    let s = debout({ r: [lerp(4, o.lest ? 12 : 24, u), 0, 0], scap: [-6, 0], cou: [-10 * u, 0, 0], dos: [g ? 6 * u0 : 0, 0, 0], ...jambes(j) });
     s = caler(s, [0, EP[1], EP[2]], [0, H + lerp(0.6, 0.3, u), lerp(0.0, 0.13, u)]);
     if (o.pied) s = { ...s, ...jambes({ a: [0.1, 0.36 + CHEVILLE, 0.38], genou: [0, 0.2, 1] }) };
     return { ...s, ...deux({ a: [0.27, H, 0], pouce: Zv, coude: [0.35, 0.3, -1] }) };
