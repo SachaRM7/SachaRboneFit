@@ -54,7 +54,9 @@ function rythme(tempo: Tempo | null, premier: "excentrique" | "concentrique") {
 
 export async function creerLecteur(
   hote: HTMLDivElement,
-  o: { id: string; cibles: Zone[]; aides: Zone[]; kg: number; tempo: Tempo | null; surPhase: (p: number) => void; signal: AbortSignal },
+  o: { id: string; cibles: Zone[]; aides: Zone[]; kg: number; tempo: Tempo | null; surPhase?: (p: number) => void; signal: AbortSignal;
+    /** Petite vignette animée : cadrage serré, sans ombre portée, 30 images par seconde. */
+    apercu?: boolean },
 ): Promise<Lecteur> {
   const mouvement = creerMouvement(o.id);
   if (!mouvement) throw new Error("Mouvement inconnu");
@@ -63,11 +65,14 @@ export async function creerLecteur(
   const rendu = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
   rendu.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   regler(rendu);
+  if (o.apercu) rendu.shadowMap.enabled = false;
   const scene = new THREE.Scene();
   eclairer(scene, rendu);
   scene.add(sol());
   const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 40);
+  if (o.apercu) camera.zoom = 1.22;
   const controles = new OrbitControls(camera, rendu.domElement);
+  controles.enabled = !o.apercu;
   controles.enablePan = false;
   controles.enableDamping = true;
   controles.maxPolarAngle = Math.PI * 0.52;
@@ -151,6 +156,7 @@ export async function creerLecteur(
   function boucle(t: number) {
     if (libere) return;
     image = requestAnimationFrame(boucle);
+    if (o.apercu && t - avant < 30) return;
     const dt = Math.min((t - avant) / 1000, 0.05);
     avant = t;
     if (document.hidden || !visible) return;
@@ -162,7 +168,7 @@ export async function creerLecteur(
     rendu.render(scene, camera);
     annoter();
     sale = false;
-    if (joue && t - notifie > 80) {
+    if (joue && o.surPhase && t - notifie > 80) {
       notifie = t;
       o.surPhase(phase);
     }
