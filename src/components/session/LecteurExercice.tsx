@@ -3,6 +3,7 @@ import { CameraDirecte } from "./CameraDirecte";
 import { familleDirecte } from "@/lib/video/direct";
 import { imagesAffichables } from "@/lib/referentiels/illustrations";
 import { ChampsMesure, resumeMesure } from "./ChampsMesure";
+import dynamic from "next/dynamic";
 import { useState, type ReactNode } from "react";
 import { useCoachFacultatif } from "@/components/coach/ContexteCoach";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -28,6 +29,7 @@ import {
 } from "@/components/ui/icons";
 import { IllustrationExercice } from "@/components/exercises/IllustrationExercice";
 import { DemonstrationMouvement } from "./DemonstrationMouvement";
+import { mouvement3dPour, zonesDe } from "@/lib/exercises-3d";
 import { FicheExecution } from "./FicheExecution";
 import { HistoriqueExerciceLive } from "./HistoriqueExerciceLive";
 import { useContexteExecution } from "./useContexteExecution";
@@ -45,6 +47,9 @@ import { phasesDuTempo, tempoAvecSecondes } from "./execution-client";
 import { ecrireTempo, lireTempo } from "@/lib/engine/execution";
 import { libellesMusclesLive } from "./presentation-live";
 import type { ExercicePrescrit } from "./types";
+
+// La 3D arrive après le reste de la carte : saisir une série ne l'attend jamais.
+const Apercu3D = dynamic(() => import("@/components/exercises/three/Apercu3D").then((m) => m.Apercu3D), { ssr: false });
 
 /**
  * Le tempo PRESCRIT, écrit comme sur la ligne de prescription.
@@ -131,6 +136,12 @@ export function LecteurExercice({
   const tempoDeLaPrescription = tempoPrescrit(exercice.tempo)
     ?? (contexte?.tempo ? ecrireTempo(contexte.tempo.tempo) : null);
   const muscles = libellesMusclesLive(exercice.musclesPrincipaux, exercice.musclesSecondaires);
+  const mouvement3d = mouvement3dPour(exercice.slug);
+  const dessine = Boolean(exercice.slug && imagesAffichables(exercice.slug).length > 0);
+  const dessin = dessine && exercice.slug
+    ? <IllustrationExercice slug={exercice.slug} nom={exercice.nom} anime className="w-full h-full" />
+    : <Dumbbell className="lecteur-illustration-fallback" />;
+  const chargeAffichee = serieCourante !== null ? Number.parseFloat(valeurs(serieCourante).charge.replace(",", ".")) : NaN;
   const reservePrescrite = exercice.rpeCible != null ? rpeVersReserve(exercice.rpeCible) : null;
 
   const aide = <div className="live-technique-help">
@@ -190,19 +201,26 @@ export function LecteurExercice({
           LE HERO — l'identité de l'exercice, dessin compris.
           ------------------------------------------------------------------ */}
       <header className="lecteur-hero">
-        {exercice.slug && imagesAffichables(exercice.slug).length > 0 ? (
+        {mouvement3d || dessine ? (
           <button
             type="button"
             onClick={() => setDemonstration(true)}
             aria-label={`Voir la démonstration : ${exercice.nom}`}
             className="lecteur-illustration"
+            data-3d={mouvement3d ? "" : undefined}
           >
-            <IllustrationExercice
-              slug={exercice.slug}
-              nom={exercice.nom}
-              anime
-              className="w-full h-full"
-            />
+            {mouvement3d ? (
+              <Apercu3D
+                key={mouvement3d}
+                id={mouvement3d}
+                cibles={zonesDe(exercice.musclesPrincipaux ?? [])}
+                aides={zonesDe(exercice.musclesSecondaires ?? [])}
+                kg={Number.isFinite(chargeAffichee) ? chargeAffichee : null}
+                tempo={lireTempo(exercice.tempo ?? "")}
+                actif={!demonstration && !direct && !fiche}
+                secours={dessin}
+              />
+            ) : dessin}
           </button>
         ) : (
           <span className="lecteur-illustration" aria-hidden>

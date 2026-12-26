@@ -46,6 +46,9 @@
 .focus-nav-rang > svg { display: none; }
 .lecteur-hero { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; gap: 12px; position: relative; padding: 0; min-height: 80px; }
 .lecteur-illustration { display: grid; place-items: center; width: 76px; height: 80px; padding: 8px; border-radius: 19px; background: var(--papier-2); color: var(--encre-2); }
+/* La 3D a besoin de place pour que le geste se lise : tuile plus grande, sans marge. */
+.lecteur-hero:has(> .lecteur-illustration[data-3d]) { grid-template-columns: 112px minmax(0, 1fr); }
+.lecteur-illustration[data-3d] { width: 112px; height: 124px; padding: 0; overflow: hidden; background: #030409; color: #fff; }
 .lecteur-illustration-fallback { width: 30px; height: 30px; }
 .lecteur-titre { min-width: 0; }
 .lecteur-titre h2 { margin: 0; padding-right: 33px; font-size: 16px; font-weight: 600; line-height: 1.12; letter-spacing: -.025em; color: var(--encre); text-wrap: initial; overflow-wrap: normal; }
@@ -178,6 +181,8 @@
   .live-session > .live-session-body { padding-inline: 10px; }
   .lecteur-hero { grid-template-columns: 60px minmax(0, 1fr); gap: 8px; }
   .lecteur-illustration { width: 60px; height: 74px; }
+  .lecteur-hero:has(> .lecteur-illustration[data-3d]) { grid-template-columns: 84px minmax(0, 1fr); }
+  .lecteur-illustration[data-3d] { width: 84px; height: 104px; }
   .lecteur-titre h2 { font-size: 14px; }
   .focus-exercise-tags { gap: 4px; }
   .focus-exercise-tags > span { padding-inline: 6px; font-size: 8px; }
