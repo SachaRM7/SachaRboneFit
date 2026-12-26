@@ -483,3 +483,11 @@ describe("le Live dégage les zones réservées d'iOS", () => {
     }
   });
 });
+
+describe("la mascotte agrandie tient dans l'écran, app installée ou navigateur", () => {
+  it("l'en-tête réserve la place quand iOS n'en donne pas", () => {
+    // Dans Safari `--marge-haut` vaut zéro : la tête du Coach était coupée.
+    expect(lire("app/live-focus.css"))
+      .toMatch(/\.live-session-header\s*\{[^}]*padding:\s*max\(5px, calc\(23px - var\(--marge-haut\)\)\)/);
+  });
+});
