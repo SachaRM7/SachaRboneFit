@@ -19,6 +19,8 @@ import { Button } from "@/components/ui/button";
 import { FeuBiologique } from "@/components/ui/FeuBiologique";
 import { Sparkline } from "@/components/ui/Sparkline";
 import { Anneau } from "@/components/ui/Anneau";
+import { MascotteCoach } from "@/components/coach/MascotteCoach";
+import { mascotteDeLAccueil } from "@/lib/coach/accueil-mascotte";
 import {
   ArrowUpRight,
   Barbell,
@@ -140,6 +142,12 @@ export function ContenuTableauDeBord({
     }
   };
 
+  // Un seul état visuel, issu des résolveurs existants.
+  const mascotteDuJour = mascotteDeLAccueil({
+    etat: data.etat.etat,
+    feuJour: data.feuJour,
+  });
+
   // Weight sparkline data
   const weightData =
     data.poids30jours
@@ -152,7 +160,7 @@ export function ContenuTableauDeBord({
     : carteStreet ? "On fait le point avant de commencer."
     : data.etat.etat === "deja_entraine" ? "Ta séance est enregistrée."
     : data.etat.etat === "semaine_complete" ? "Ton objectif de la semaine est atteint."
-    : data.feuJour === "orange" ? "Ton état du jour demande de l’attention."
+    : data.feuJour === "orange" ? "On adapte la séance à ton état."
     : data.etat.etat === "sans_salle" || data.etat.etat === "salle_vide" ? "Préparons ton lieu d’entraînement."
     : data.etat.etat === "calibration" ? "On construit tes premiers repères."
     : data.feuJour === "vert" ? "Tu es prêt pour ta séance."
@@ -174,6 +182,11 @@ export function ContenuTableauDeBord({
         ) : (
           <button className="home-coach-message" onClick={() => ouvrir()}>
             {messageCoach}<ChevronRight size={13} aria-hidden />
+          </button>
+        )}
+        {(canResume || mascotteDuJour) && (
+          <button className="home-mascot" aria-label="Demander au coach" onClick={() => ouvrir()}>
+            <MascotteCoach etat={canResume ? "training" : mascotteDuJour!} taille="normal" presence="normale" anime />
           </button>
         )}
       </header>
