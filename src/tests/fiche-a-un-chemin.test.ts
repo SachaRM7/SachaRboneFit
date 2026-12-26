@@ -120,12 +120,12 @@ describe("la fiche est atteignable à l'écran", () => {
     }
   });
 
-  it("l'ordre met la technique avant le tempo et la note", () => {
+  it("l'ordre suit les questions : le geste d'abord, le tempo ensuite", () => {
     /*
-     * L'ordre est une décision produit, pas une mise en page. Il commençait par
-     * le tempo et finissait par la technique : il fallait faire défiler trois
-     * écrans pour savoir comment exécuter le mouvement. Devant une machine, la
-     * première question est « qu'est-ce que je travaille », pas « quel tempo ».
+     * L'ordre est une décision produit, pas une mise en page. Devant une machine
+     * on demande « comment je fais », puis on raffine. Les muscles sont déjà sur
+     * la carte : ils passent derrière un repli. Les réglages et la note ont leur
+     * onglet, « Ma machine ».
      */
     const source = lire(FICHE);
     const rang = (ancre: string) => {
@@ -133,10 +133,10 @@ describe("la fiche est atteignable à l'écran", () => {
       expect(i, `${ancre} introuvable`).toBeGreaterThan(-1);
       return i;
     };
-    expect(rang("Muscles travaillés")).toBeLessThan(rang("Réglages de cet appareil"));
-    expect(rang("Réglages de cet appareil")).toBeLessThan(rang("Comment faire"));
+    expect(rang("{mouvement && (")).toBeLessThan(rang("Comment faire"));
     expect(rang("Comment faire")).toBeLessThan(rang(">Tempo<"));
-    expect(rang(">Tempo<")).toBeLessThan(rang("Ma note"));
+    expect(rang(">Tempo<")).toBeLessThan(rang(">Muscles travaillés<"));
+    expect(rang(">Muscles travaillés<")).toBeLessThan(rang("Réglages de cet appareil"));
   });
 
   it("une fiche absente n'affiche aucun contenu creux", () => {
@@ -160,12 +160,10 @@ describe("la fiche est atteignable à l'écran", () => {
   });
 
   it("les sections longues restent repliables", () => {
-    // La priorité est de trouver la réponse en quelques secondes, pas de tout
-    // montrer : la technique et le mannequin s'ouvrent à la demande.
+    // Les étapes se lisent d'emblée ; ce qui raffine s'ouvre à la demande.
     const source = lire(FICHE);
-    expect(source).toMatch(/setTechniqueOuverte/);
-    expect(source).toMatch(/setMusclesOuverts/);
-    expect(source).toMatch(/aria-expanded=\{techniqueOuverte\}/);
+    expect(source.match(/<details/g)?.length).toBe(3);
+    expect(source).toMatch(/\{musclesOuverts && \(/);
   });
 
   it("et le mannequin de la PR #13 reste monté", () => {

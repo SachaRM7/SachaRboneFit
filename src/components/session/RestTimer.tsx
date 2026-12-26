@@ -230,7 +230,7 @@ export function RestTimer({
             */
             <div className="text-center">
               <p className="text-3xl font-bold text-gain">Prêt</p>
-              <p className="text-lg text-gain/70">
+              <p className="text-sm text-gain/70">
                 repos atteint
                 {overtimeSeconds >= 5
                   ? ` depuis ${formaterDuree(overtimeSeconds)}`
@@ -240,18 +240,18 @@ export function RestTimer({
           ) : (
             <>
               <p
-                className={`text-5xl font-medium chiffres ${remaining <= 10 ? "text-feu-orange" : "text-encre"}`}
+                className={`text-5xl leading-none font-medium chiffres ${remaining <= 10 ? "text-feu-orange" : "text-encre"}`}
               >
                 {timeDisplay}
               </p>
-              <p className="text-encre-3 text-sm">de repos</p>
             </>
           )}
+          {/* Assis dans l'anneau tant que tu récupères ; debout quand le repos est
+              atteint. C'est l'écran où il n'y a rien à faire : il a la place. */}
+          <MascotteCoach etat={isOvertime ? "ready" : "repos"} taille="normal" presence="forte" className="repos-coach" />
         </div>
       </div>
 
-      {/* Assis tant que tu récupères ; debout, prêt, quand le repos est atteint. */}
-      <MascotteCoach etat={isOvertime ? "ready" : "repos"} taille="compact" presence="discrete" />
       {/* Ce vers quoi le repos mène. Absent quand l'exercice est fini : il n'y
           a alors pas de « prochaine », et en inventer une serait un mensonge. */}
       {prochaine && (

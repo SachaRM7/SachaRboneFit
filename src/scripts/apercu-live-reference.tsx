@@ -68,7 +68,7 @@ async function main() {
     const etats = avancement(exercices, useSessionStore.getState().active?.sets ?? [], []);
     const content = await rendreApresEffets(<main className="app-main" style={{ paddingTop: "var(--marge-haut)", paddingBottom: "calc(var(--barre-nav) + 5rem)" }}>
       <div className="live-session bg-papier">
-        <EnteteLive nom="Push" vue={scene === "liste" ? "liste" : "focus"} courant={courant} etats={etats} etatMascotte="training" demarreeA={Date.now() - 18 * 60_000} onRetour={noop} onAides={noop} onDuree={noop} onTerminer={noop} onVue={noop} />
+        <EnteteLive nom="Push" vue={scene === "liste" ? "liste" : "focus"} etats={etats} etatMascotte="training" demarreeA={Date.now() - 18 * 60_000} onRetour={noop} onAides={noop} onDuree={noop} onTerminer={noop} onVue={noop} />
         <main className="live-session-body">
           {scene === "liste" ? <ListeCompacte exercices={exercices} etats={etats} courant={courant} onChoisir={noop} afficherNote note="" onNote={noop} /> : <VueFocus exercices={exercices} etats={etats} courant={courant} onNaviguer={noop} modeReserve rpeReduction={() => 0} onSerieValidee={noop} actions={() => <button><Zap aria-hidden />Douleur</button>} remplacement={() => <button className="live-replace-trigger"><RefreshCw aria-hidden /></button>} />}
         </main>

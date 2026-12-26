@@ -4,7 +4,7 @@ import { familleDirecte } from "@/lib/video/direct";
 import { imagesAffichables } from "@/lib/referentiels/illustrations";
 import { ChampsMesure, resumeMesure } from "./ChampsMesure";
 import dynamic from "next/dynamic";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useCoachFacultatif } from "@/components/coach/ContexteCoach";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
@@ -30,7 +30,7 @@ import {
 import { IllustrationExercice } from "@/components/exercises/IllustrationExercice";
 import { DemonstrationMouvement } from "./DemonstrationMouvement";
 import { mouvement3dPour, zonesDe } from "@/lib/exercises-3d";
-import { FicheExecution } from "./FicheExecution";
+import { FicheExecution, type OngletFiche } from "./FicheExecution";
 import { HistoriqueExerciceLive } from "./HistoriqueExerciceLive";
 import { useContexteExecution } from "./useContexteExecution";
 import { useSaisieSeries, type SerieValidee } from "./useSaisieSeries";
@@ -42,8 +42,7 @@ import {
   consigneDeSaisie,
   libelleChampCharge,
 } from "@/lib/validators/exercise-instance";
-import { GuidagePremiereSerie, PreparationMachine, RepereEnCarte } from "./GuidagePremiereSerie";
-import { phasesDuTempo, tempoAvecSecondes } from "./execution-client";
+import { GuidagePremiereSerie, RepereEnCarte } from "./GuidagePremiereSerie";
 import { ecrireTempo, lireTempo } from "@/lib/engine/execution";
 import { libellesMusclesLive } from "./presentation-live";
 import type { ExercicePrescrit } from "./types";
@@ -64,6 +63,14 @@ function tempoPrescrit(tempo: string | null | undefined): string | null {
   if (!tempo) return null;
   const lu = lireTempo(tempo);
   return lu ? ecrireTempo(lu) : tempo.trim() || null;
+}
+
+/** Trois minutes se lisent mieux que cent quatre-vingts secondes. */
+function dureeRepos(secondes: number | null | undefined): string {
+  if (secondes == null) return "—";
+  if (secondes < 60) return `${secondes} s`;
+  const reste = secondes % 60;
+  return `${Math.floor(secondes / 60)} min${reste ? ` ${reste}` : ""}`;
 }
 
 /** Focus orchestre action, ressenti et aides autour du contrôleur de saisie commun. */
@@ -119,7 +126,7 @@ export function LecteurExercice({
   const [direct, ouvrirDirect] = useState(false);
   const famille = familleDirecte(exercice.slug);
   const [demonstration, setDemonstration] = useState(false);
-  const [fiche, setFiche] = useState(false);
+  const [fiche, setFiche] = useState<OngletFiche | false>(false);
   const [serieEditee, setSerieEditee] = useState<number | null>(null);
 
   const faites = lignes.filter(estValidee);
@@ -128,11 +135,6 @@ export function LecteurExercice({
   const valeursDuDernierEssai = numeroDuDernierEssai === null
     ? null
     : valeurs(numeroDuDernierEssai);
-  const tempoCourt = contexte?.tempo
-    ? tempoAvecSecondes(
-        phasesDuTempo(contexte.tempo.tempo, contexte.fiche?.libellesPhasesTempo),
-      )
-    : null;
   const tempoDeLaPrescription = tempoPrescrit(exercice.tempo)
     ?? (contexte?.tempo ? ecrireTempo(contexte.tempo.tempo) : null);
   const muscles = libellesMusclesLive(exercice.musclesPrincipaux, exercice.musclesSecondaires);
@@ -141,10 +143,15 @@ export function LecteurExercice({
   const dessin = dessine && exercice.slug
     ? <IllustrationExercice slug={exercice.slug} nom={exercice.nom} anime className="w-full h-full" />
     : <Dumbbell className="lecteur-illustration-fallback" />;
+  const demanderAuCoach = coach ? () => {
+    setFiche(false);
+    coach.ouvrir("expliquer_seance", { typeEntite: "instance", entiteId: exercice.id, numeroSerie: serieCourante ?? undefined });
+  } : undefined;
   const chargeAffichee = serieCourante !== null ? Number.parseFloat(valeurs(serieCourante).charge.replace(",", ".")) : NaN;
   const reservePrescrite = exercice.rpeCible != null ? rpeVersReserve(exercice.rpeCible) : null;
 
-  const aide = <div className="live-technique-help">
+  const guide = !exercice.formatEffort && exercice.conventionCharge !== "sans_charge" && sansRepere && modeReserve;
+  const aide = !guide && !exercice.raisonSubstitution && !exercice.messageProgression ? null : <div className="live-technique-help">
       {(exercice.raisonSubstitution || exercice.messageProgression) && (
         <section aria-label="Pourquoi cette prescription ?">
         <p className="lecteur-mot">
@@ -157,40 +164,7 @@ export function LecteurExercice({
         </p>
         </section>
       )}
-      <div className="live-technique-help">
-      <div className="lecteur-reperes">
-        {contexte && (contexte.tempo || contexte.resumeReglages || contexte.note) && (
-          <section>
-            <p className="eyebrow">Repères</p>
-            <p className="lecteur-repere-detail">
-              {[
-                tempoCourt ? `Tempo ${tempoCourt}` : null,
-                contexte.resumeReglages,
-                contexte.note,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-          </section>
-        )}
-
-      </div>
-
-      {sansRepere && faites.length === 0 && contexte && (
-        <PreparationMachine contexte={contexte} onOuvrir={() => document.querySelector("[data-execution-reglages]")?.scrollIntoView({ block: "start" })} />
-      )}
-
-      {!exercice.formatEffort && exercice.conventionCharge !== "sans_charge" && sansRepere && modeReserve && (
-        <GuidagePremiereSerie exercice={exercice} rpeReduction={rpeReduction} />
-      )}
-
-      </div>
-
-
-    {coach && <button className="coach-text-action" onClick={() => {
-      setFiche(false);
-      coach.ouvrir("expliquer_seance", { typeEntite: "instance", entiteId: exercice.id, numeroSerie: serieCourante ?? undefined });
-    }}>Conseil du coach</button>}
+      {guide && <GuidagePremiereSerie exercice={exercice} rpeReduction={rpeReduction} />}
   </div>;
 
   return (
@@ -230,13 +204,18 @@ export function LecteurExercice({
         <div className="lecteur-titre">
           <h2>{exercice.cibleStreet && exercice.machineNom ? exercice.machineNom : exercice.nom}</h2>
           {!exercice.cibleStreet && exercice.machineNom && exercice.machineNom !== exercice.nom && <p>{exercice.machineNom}</p>}
+          {/* Ce qu'on cherche en arrivant devant l'appareil : son propre réglage. */}
+          {contexte?.resumeReglages && (
+            <button type="button" className="lecteur-reglage" onClick={() => setFiche("machine")} aria-label={`Mes réglages : ${contexte.resumeReglages}`}>
+              <SlidersHorizontal size={14} aria-hidden /><span>{contexte.resumeReglages}</span>
+            </button>
+          )}
         {muscles.length > 0 && (
           <div className="focus-exercise-tags" aria-label="Muscles sollicités">
             {muscles.map((muscle) => <span key={muscle}>{muscle}</span>)}
           </div>
         )}
         </div>
-        {remplacement}
       </header>
 
       <section className="focus-exercise-info" aria-label="Consignes de l'exercice">
@@ -251,28 +230,29 @@ export function LecteurExercice({
               <span>Objectif par série</span>
             </div>
             <div>
-              <strong className="chiffres">{exercice.reposSecondes != null ? exercice.reposSecondes + " s" : "Libre"}</strong>
+              <strong className="chiffres">{exercice.reposSecondes != null ? dureeRepos(exercice.reposSecondes) : "Libre"}</strong>
               <span>Repos</span>
             </div>
           </div>
         ) : (
           <div className="focus-exercise-metrics">
             <div>
-              <strong className="chiffres"><Weight aria-hidden />{exercice.seriesCibles}{!exercice.formatEffort && ` × ${exercice.fourchetteRepsMin}–${exercice.fourchetteRepsMax}`}</strong>
+              <strong className="chiffres">{exercice.seriesCibles}{!exercice.formatEffort && ` × ${exercice.fourchetteRepsMin}–${exercice.fourchetteRepsMax}`}</strong>
               <span>{exercice.formatEffort ? "Séries prévues" : "Séries × reps"}</span>
             </div>
             <div>
-              <strong><Target aria-hidden /><span>{reservePrescrite !== null ? <>{reservePrescrite} reps<br />en réserve</> : "Non prescrit"}</span></strong>
-              <span>Effort cible</span>
+              <strong className="chiffres">{reservePrescrite !== null ? `${reservePrescrite} reps` : "—"}</strong>
+              <span>{reservePrescrite !== null ? "En réserve" : "Effort libre"}</span>
             </div>
             <div>
-              <strong className="chiffres"><Hourglass aria-hidden />{exercice.reposSecondes ?? "—"}{exercice.reposSecondes !== null && exercice.reposSecondes !== undefined ? " s" : ""}</strong>
+              <strong className="chiffres">{dureeRepos(exercice.reposSecondes)}</strong>
               <span>Repos</span>
             </div>
-            <div>
-              <strong className="chiffres"><Activity aria-hidden />{tempoDeLaPrescription ?? "—"}</strong>
-              <span>Tempo <button type="button" className="focus-tempo-help" aria-label="Comprendre le tempo" onClick={() => setFiche(true)}><Info aria-hidden /></button></span>
-            </div>
+            {/* La seule des quatre qui s'ouvre : toute la case répond, pas une icône de 14 px. */}
+            <button type="button" aria-label="Comprendre le tempo" onClick={() => setFiche("geste")}>
+              <strong className="chiffres">{tempoDeLaPrescription ?? "—"}</strong>
+              <span>Tempo <Info aria-hidden /></span>
+            </button>
           </div>
         )}
         {famille && serieCourante !== null && (
@@ -281,10 +261,14 @@ export function LecteurExercice({
             <ChevronRight className="w-4 h-4" aria-hidden />
           </button>
         )}
-        <button type="button" className="focus-technique-link" onClick={() => setFiche(true)}>
+        {/* Les deux gestes sur l'exercice, côte à côte. Remplacer flottait en haut à
+            droite de la carte, et couvrait les titres longs. */}
+        <div className="focus-exercise-gestes">
+          <button type="button" className="focus-technique-link" onClick={() => setFiche("geste")}>
             <span><SlidersHorizontal aria-hidden />Technique & réglages</span>
-            <ChevronRight className="w-4 h-4" aria-hidden />
           </button>
+          {remplacement}
+        </div>
       </section>
       </section>
 
@@ -377,7 +361,7 @@ export function LecteurExercice({
           modeReserve={modeReserve}
           rpeReduction={rpeReduction}
           premierEssai={sansRepere}
-          onAide={() => setFiche(true)}
+          onAide={() => setFiche("geste")}
           valeurs={valeurs(serieCourante)}
           ecrire={(champ, valeur) => ecrire(serieCourante, champ, valeur)}
           alerte={alerte}
@@ -466,10 +450,17 @@ export function LecteurExercice({
           nom={exercice.nom}
           onFermer={() => setFiche(false)}
           onEnregistre={remplacer}
+          ouvrirSur={fiche}
           aide={aide}
+          onCoach={demanderAuCoach}
+          onAgrandir={exercice.slug ? () => { setFiche(false); setDemonstration(true); } : undefined}
+          mouvement={mouvement3d ? (
+            <Apercu3D id={mouvement3d} cibles={zonesDe(exercice.musclesPrincipaux ?? [])} aides={zonesDe(exercice.musclesSecondaires ?? [])}
+              kg={Number.isFinite(chargeAffichee) ? chargeAffichee : null} tempo={lireTempo(exercice.tempo ?? "")} secours={dessin} />
+          ) : dessine ? dessin : undefined}
         />
       )}
-      <Dialog open={fiche && !contexte} onOpenChange={setFiche}>
+      <Dialog open={fiche !== false && !contexte} onOpenChange={(o) => setFiche(o ? "geste" : false)}>
         <DialogContent className="live-detail-sheet">
           <DialogHeader><DialogTitle>Technique & réglages</DialogTitle></DialogHeader>
           <div className="live-detail-body">{aide}<p>La fiche technique n’est pas disponible pour le moment.</p></div>
@@ -547,11 +538,15 @@ function SerieEnCours({
     if (motif) { toast.error(LIBELLES_MOTIF_INVALIDE[motif]); return; }
     setRessenti(true);
   };
+  const champCharge = useRef<HTMLInputElement>(null);
   const crans = cransDeCharge(exercice, valeurs.charge, (v) => ecrire("charge", v));
   const reps = Number.parseInt(valeurs.reps, 10) || 0;
   const reserve = rpeVersReserve(effortSaisi(valeurs.rpe));
   const rpe = Number.parseFloat(valeurs.rpe.replace(",", "."));
   const reserveCible = rpeVersReserve(effortPropose(exercice.rpeCible, rpeReduction));
+  // La prescription est déjà dans la carte du dessus. On ne la redit ici que si
+  // elle a changé aujourd'hui, ou si cette carte ne la montre pas.
+  const allegee = reserveCible !== (exercice.rpeCible != null ? rpeVersReserve(exercice.rpeCible) : null);
   const consigne = consigneDeSaisie(
     exercice.conventionCharge,
     exercice.natureCharge,
@@ -571,10 +566,10 @@ function SerieEnCours({
             <>Série <span className="chiffres">{numero}</span> sur <span className="chiffres">{total}</span></>
           )}
         </p>
-        {!ressenti && reserveCible !== null && (
+        {!ressenti && reserveCible !== null && (allegee || exercice.cibleStreet) && (
           <span className="serie-effort-badge">
             <Target aria-hidden />
-            {reserveCible} reps en réserve
+            {allegee && "Aujourd’hui · "}{reserveCible} reps en réserve
           </span>
         )}
         {/* Discrète, jamais rouge en permanence : c'est un geste rare, pas une
@@ -604,16 +599,17 @@ function SerieEnCours({
               l'écran, pas son centre. Ils disparaissent quand l'appareil n'a pas
               de grille connue — un pas par défaut décrirait une machine que
               personne n'a mesurée. */}
-          <button
+          {crans.disponible && <button
               type="button"
               onClick={crans.descendre}
               aria-label="Charge : un cran en dessous"
               disabled={!afficherCrans}
             >
               <Minus className="w-5 h-5" aria-hidden />
-            </button>
+            </button>}
           <label className="mesure-valeur-composee">
             <input
+              ref={champCharge}
               type="text"
               inputMode="decimal"
               value={valeurs.charge}
@@ -625,14 +621,18 @@ function SerieEnCours({
             />
             <span>kg</span>
           </label>
-          <button
+          {/* Sans grille connue, deux boutons morts ne disaient rien. Celui-ci
+              ouvre le clavier : c'est la seule façon de changer cette charge. */}
+          {crans.disponible ? <button
               type="button"
               onClick={crans.monter}
               aria-label="Charge : un cran au-dessus"
               disabled={!afficherCrans}
             >
               <Plus className="w-5 h-5" aria-hidden />
-            </button>
+            </button> : <button type="button" className="mesure-modifier" onClick={() => { champCharge.current?.focus(); champCharge.current?.select(); }}>
+              <Pencil size={15} aria-hidden />Modifier
+            </button>}
         </div>
       </div>
 
