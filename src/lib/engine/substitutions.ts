@@ -1,6 +1,5 @@
 import { distanceProfil, profilCompatible } from "./profils-tension";
 import { memeMuscle } from "@/lib/referentiels/muscles";
-import { FICHES_TECHNIQUES } from "@/lib/referentiels/fiches-techniques";
 import { CATALOGUE_PAR_SLUG } from "@/lib/referentiels/catalogue";
 import { imagesAffichables } from "@/lib/referentiels/illustrations";
 
@@ -64,12 +63,12 @@ export interface SubstituteResult {
 
 export function documentationSuffisante(inst: ExerciseInstanceWithExercise): boolean {
   if (!inst.slug) return false;
-  const fiche = FICHES_TECHNIQUES[inst.slug];
+  // Tout le catalogue a sa fiche, installation et exécution comprises : un test
+  // le garantit (`fiches-techniques.test.ts`). La relire ici enverrait les cent
+  // vingt textes au téléphone pour répondre toujours oui.
   const catalogue = CATALOGUE_PAR_SLUG.get(inst.slug);
   return Boolean(
-    fiche?.installation
-      && fiche.execution
-      && catalogue
+    catalogue
       // Les anomalies écartées comptent réellement : un dossier présent mais
       // entièrement masqué ne constitue pas une démonstration exploitable.
       && imagesAffichables(inst.slug, catalogue.nbFrames).length >= 2,

@@ -361,9 +361,13 @@ export const troncCable = (t: "pallof" | "bucheron" | "bucheron-bas" | "rotation
       return { ...s, bg: { a: add(e, [0.06, -0.62, 0.02]), pouce: Zv, coude: [0.2, 0, -1] }, bd: surHanche(s) };
     }, o.elastique === undefined ? cables([{ p: [0.9, 0.13, 0.02], dir: X, main: "G" }], "poignee", { charge: { defaut: 15 } }) : {}, { vue: 6, erreurs: ["elan", "amplitude"] });
   }
-  const h = t === "bucheron" ? 1.95 : t === "bucheron-bas" ? 0.2 : 1.28;
+  // À genou, la poulie descend avec la poitrine : le câble part à l'horizontale.
+  const h = t === "bucheron" ? 1.95 : t === "bucheron-bas" ? 0.2 : o.genou && t === "pallof" ? 0.905 : 1.28;
   const spec = (u: number): Spec => {
-    const base = o.genou ? { bassin: [0, 0.545, 0] as V, jg: { a: [0.13, CHEVILLE, 0.42] as V, cap: 4 }, jd: { ...surPointe(-0.12, -0.42, 62, 2), genou: [0, -0.3, 1] as V } } : { bassin: [0, 0.92, 0] as V, ...pieds(0.24, 0, 10) };
+    const base = o.genou ? (t === "pallof"
+      // Le genou posé est celui du côté de la machine, qui est à gauche du corps.
+      ? { bassin: [0, 0.545, 0] as V, jd: { a: [-0.13, CHEVILLE, 0.42] as V, cap: -4 }, jg: { ...surPointe(0.12, -0.42, 62, -2), genou: [0, -0.3, 1] as V } }
+      : { bassin: [0, 0.545, 0] as V, jg: { a: [0.13, CHEVILLE, 0.42] as V, cap: 4 }, jd: { ...surPointe(-0.12, -0.42, 62, 2), genou: [0, -0.3, 1] as V } }) : { bassin: [0, 0.92, 0] as V, ...pieds(0.24, 0, 10) };
     const pal = t === "pallof";
     const tw = pal ? 0 : lerp(34, -40, u);
     const s = debout({ ...base, dos: [t === "bucheron" ? lerp(0, 16, u) : t === "bucheron-bas" ? lerp(16, 0, u) : 0, 0, tw], r: [2, 0, 0] });

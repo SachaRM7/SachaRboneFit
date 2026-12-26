@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { FICHES_TECHNIQUES, TEMPOS_PAR_DEFAUT } from "./fiches-techniques";
 import { CATALOGUE_PAR_SLUG } from "./catalogue";
+import { SOURCES_DES_FICHES } from "./fiches/sources";
 import { ficheRenseignee, lireTempo, TEMPO_CANONIQUE } from "@/lib/engine/execution";
 
 /**
@@ -34,6 +35,24 @@ describe("les fiches rejoignent le catalogue", () => {
     // rien ne le dirait : le seed la sauterait en silence.
     const inconnus = SLUGS.filter((s) => !CATALOGUE_PAR_SLUG.has(s));
     expect(inconnus).toEqual([]);
+  });
+
+  it("chaque exercice du catalogue a la sienne, installation et exécution comprises", () => {
+    // `documentationSuffisante` s'appuie sur cette garantie pour ne pas
+    // embarquer les textes dans l'écran de séance.
+    const manquants = [...CATALOGUE_PAR_SLUG.keys()].filter((s) =>
+      !FICHES_TECHNIQUES[s]?.installation || !FICHES_TECHNIQUES[s]?.execution);
+    expect(manquants).toEqual([]);
+  });
+
+  it("et chacune cite au moins deux pages lues, sans doublon", () => {
+    expect(Object.keys(SOURCES_DES_FICHES).sort()).toEqual([...SLUGS].sort());
+    for (const slug of SLUGS) {
+      const urls = SOURCES_DES_FICHES[slug]!.map((s) => s.url);
+      expect(new Set(urls).size, `${slug} : pas assez de sources`).toBeGreaterThanOrEqual(2);
+      expect(new Set(urls).size, `${slug} : source en double`).toBe(urls.length);
+      for (const url of urls) expect(url, slug).toMatch(/^https:\/\//);
+    }
   });
 
   it("chaque tempo spécifique porte aussi sur un slug du catalogue", () => {
@@ -245,9 +264,9 @@ describe("le fichier lui-même reste une source, pas une base parallèle", () =>
   it("il ne redéclare aucun muscle, pilier ni équipement", () => {
     // Ces champs vivent dans le catalogue. Les redire ici créerait deux
     // vérités sur le même exercice, et elles finiraient par diverger.
-    const source = readFileSync(
-      path.join(path.resolve(import.meta.dirname), "fiches-techniques.ts"), "utf8",
-    ).replace(/\/\*[\s\S]*?\*\//g, "");
+    const ici = path.resolve(import.meta.dirname);
+    const source = ["fiches-techniques.ts", ...readdirSync(path.join(ici, "fiches")).map((f) => `fiches/${f}`)]
+      .map((f) => readFileSync(path.join(ici, f), "utf8")).join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
     for (const champ of ["musclesPrincipaux", "musclesSecondaires", "pilier", "equipement"]) {
       expect(source, `${champ} ne doit pas être redéclaré ici`).not.toContain(`${champ}:`);
     }
