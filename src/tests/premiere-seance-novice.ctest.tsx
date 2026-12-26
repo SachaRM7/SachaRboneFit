@@ -209,11 +209,18 @@ describe("cas 2 — machine avec réglages connus", () => {
     };
     rendre();
     await ouvrirTechnique();
-    const preparation = screen.getByLabelText("Installation et réglages");
-    expect(within(preparation).getByText("Siège")).toBeInTheDocument();
-    expect(within(preparation).getByText("4")).toBeInTheDocument();
-    expect(within(preparation).getByText("Dossier")).toBeInTheDocument();
-    expect(within(preparation).getByText("À régler")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("tab", { name: "Ma machine" }));
+    expect(screen.getByLabelText("Siège")).toHaveValue("4");
+    expect(screen.getByLabelText("Dossier")).toHaveValue("");
+    expect(screen.getByLabelText("Dossier")).toHaveAttribute("placeholder", "À régler");
+  });
+
+  it("rappelle le réglage sur la carte et ouvre la fiche au bon onglet", async () => {
+    execution.contexte = { ...CONTEXTE, reglages: [{ cle: "siege", libelle: "Siège", unite: null, valeur: "4", definition: {} }], resumeReglages: "Siège 4" };
+    rendre();
+    await userEvent.click(screen.getByRole("button", { name: "Mes réglages : Siège 4" }));
+    expect(screen.getByRole("tab", { name: "Ma machine" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByLabelText("Siège")).toBeVisible();
   });
 });
 
@@ -221,10 +228,11 @@ describe("cas 3 — machine sans définition de réglage", () => {
   it("reste honnête et garde l'installation générale accessible", async () => {
     rendre();
     await ouvrirTechnique();
-    const preparation = screen.getByLabelText("Installation et réglages");
-    expect(within(preparation).getByText(/Aucun réglage spécifique/)).toBeInTheDocument();
-    expect(within(preparation).getByText(CONTEXTE.fiche.installation)).toBeInTheDocument();
-    expect(preparation.textContent).not.toMatch(/siège\s*\d|dossier\s*\d/i);
+    expect(screen.getByText(CONTEXTE.fiche.installation)).toBeVisible();
+    await userEvent.click(screen.getByRole("tab", { name: "Ma machine" }));
+    const machine = screen.getByRole("tabpanel", { name: "Ma machine" });
+    expect(within(machine).getByText(/Aucun réglage spécifique/)).toBeVisible();
+    expect(machine.textContent).not.toMatch(/siège\s*\d|dossier\s*\d/i);
   });
 });
 

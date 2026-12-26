@@ -52,6 +52,9 @@
 .lecteur-titre { min-width: 0; }
 .lecteur-titre h2 { margin: 0; padding-right: 0; font-size: 18.5px; font-weight: 700; line-height: 1.16; letter-spacing: -.024em; color: var(--encre); text-wrap: initial; overflow-wrap: normal; }
 .lecteur-titre p { margin: 3px 0 0; font-size: 13px; line-height: 1.3; color: var(--encre-2); }
+.lecteur-reglage { display: flex; align-items: center; gap: 6px; max-width: 100%; min-height: 32px; margin: 1px 0 -7px; color: var(--accentue); font-size: 13px; font-weight: 550; text-align: left; }
+.lecteur-reglage > svg { flex: none; }
+.lecteur-reglage > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .focus-exercise-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 9px 0 0; }
 .focus-exercise-tags > span { display: inline-flex; align-items: center; min-height: 23px; padding: 0 8px; border-radius: 5px; font-size: 11.8px; line-height: 1.2; color: var(--encre-2); background: var(--papier-2); }
 .focus-exercise-tags > span:first-child { color: var(--coach); background: color-mix(in srgb, var(--coach) 14%, transparent); font-weight: 550; }
@@ -259,3 +262,75 @@
 /* Le repos : le Coach s'assoit dans l'anneau, sous le temps qui reste. */
 .rest-v2 .repos-coach { width: 118px !important; height: 118px !important; margin: -14px 0 -8px; }
 .rest-v2 .text-center + .repos-coach { margin-top: 2px; width: 106px !important; height: 106px !important; }
+
+/* ===========================================================================
+   LA FICHE — « Le geste » et « Ma machine »
+   =========================================================================== */
+.fiche { max-width: 560px; border-top: 1px solid var(--filet); color: var(--encre-2); font-size: 14.5px; line-height: 1.5; }
+/* Hauteur fixe : les onglets ne bougent pas sous le doigt quand on passe de l'un à l'autre. */
+.fiche:has(> .fiche-onglets) { height: 90dvh; }
+.fiche-tete { display: flex; align-items: center; gap: 12px; flex: none; padding: 16px 16px 12px 20px; }
+.fiche-tete h2 { flex: 1; min-width: 0; font-size: 19px; font-weight: 700; line-height: 1.2; letter-spacing: -.022em; color: var(--encre); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.fiche-tete .rond { flex: none; width: 44px; height: 44px; }
+.fiche-onglets { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; flex: none; margin: 0 20px 14px; padding: 4px; border: 1px solid var(--filet); border-radius: 12px; background: var(--champ); }
+.fiche-onglets > button { min-height: 40px; border-radius: 9px; font-size: 14px; font-weight: 550; color: var(--encre-2); }
+.fiche-onglets > button[aria-selected="true"] { background: var(--electric); color: var(--sur-electric); font-weight: 650; }
+.fiche-corps { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 20px 20px; }
+.fiche-volet { display: grid; gap: 20px; }
+.fiche-volet[hidden] { display: none; }
+.fiche h3 { margin-bottom: 10px; font-size: 16px; font-weight: 650; letter-spacing: -.015em; color: var(--encre); }
+.fiche-discret { font-size: 12.5px; color: var(--encre-3); }
+.fiche-mouvement { position: relative; height: 232px; border: 1px solid var(--filet); border-radius: 14px; background: #05070a; color: #fff; overflow: hidden; }
+.fiche-mouvement > .pilule { position: absolute; right: 10px; bottom: 10px; min-height: 36px; gap: 6px; padding: 0 12px; background: #0b0f14d9; border-color: #ffffff2e; color: #fff; font-size: 12.5px; }
+.fiche-etapes { display: grid; counter-reset: etape; }
+.fiche-etapes > li { position: relative; padding: 0 0 16px 40px; counter-increment: etape; }
+.fiche-etapes > li::before { content: counter(etape); position: absolute; left: 0; top: -1px; display: grid; place-items: center; width: 26px; height: 26px; border: 1.5px solid var(--accentue); border-radius: 50%; color: var(--accentue); font-size: 13px; font-weight: 650; }
+.fiche-etapes > li:not(:last-child)::after { content: ""; position: absolute; left: 12.5px; top: 29px; bottom: 4px; width: 1px; background: var(--filet); }
+.fiche-etapes > li:last-child { padding-bottom: 0; }
+.fiche-etapes strong { display: block; color: var(--encre); font-weight: 600; }
+.fiche-securite { margin-top: 14px; padding: 11px 14px; border: 1px solid color-mix(in srgb, var(--perte) 34%, transparent); border-radius: 11px; background: var(--perte-fond); color: var(--encre); }
+.fiche-securite strong { display: block; color: var(--perte); }
+.fiche-liste { margin-top: 16px; }
+.fiche-liste h4 { margin-bottom: 6px; font-size: 14px; font-weight: 600; color: var(--encre); }
+.fiche-liste ul { display: grid; gap: 6px; }
+.fiche-liste li { display: flex; gap: 9px; }
+.fiche-liste li > svg { flex: none; margin-top: 3.5px; color: var(--gain); }
+.fiche-liste[data-eviter] li > svg { color: var(--perte); }
+.fiche-replis { border-top: 1px solid var(--filet-doux); }
+.fiche-replis:empty { display: none; }
+.fiche-replis > details { border-bottom: 1px solid var(--filet-doux); }
+.fiche-replis summary { display: flex; align-items: center; gap: 10px; min-height: 50px; cursor: pointer; list-style: none; font-size: 14.5px; font-weight: 550; color: var(--encre); }
+.fiche-replis summary::-webkit-details-marker { display: none; }
+.fiche-replis summary > .chiffres { margin-left: auto; color: var(--encre-2); font-weight: 500; }
+.fiche-replis summary > svg { flex: none; color: var(--encre-3); transition: transform 180ms ease; }
+.fiche-replis summary > svg:nth-child(1) { margin-left: auto; }
+.fiche-replis details[open] summary > svg { transform: rotate(180deg); }
+.fiche-replis details > div { display: grid; gap: 10px; padding-bottom: 16px; }
+.fiche-replis details > div strong { display: block; font-weight: 600; color: var(--encre); }
+.fiche-phases { display: grid; gap: 7px; }
+.fiche-phases > li { display: grid; grid-template-columns: 34px 1fr; }
+.fiche-phases > li > .chiffres { color: var(--accentue); font-weight: 600; }
+.fiche-replis details > div .fiche-phases strong { display: inline; }
+.fiche-signal { justify-self: start; min-height: 44px; padding: 0 14px; border: 1px solid var(--filet); border-radius: 10px; background: var(--champ); font-size: 13.5px; }
+.fiche-signal[aria-pressed="true"] { border-color: var(--perte); background: var(--perte-fond); color: var(--perte); font-weight: 550; }
+.fiche-vide { padding: 16px; border: 1px dashed var(--filet); border-radius: 13px; color: var(--encre-2); }
+.fiche-reglages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.fiche-reglages:empty { display: none; }
+.fiche-reglages > div { min-width: 0; padding: 11px 13px 9px; border: 1px solid var(--filet); border-radius: 13px; background: var(--carte); }
+.fiche-reglages > div:focus-within { border-color: var(--accentue); }
+.fiche-reglages > div[data-large] { grid-column: 1 / -1; }
+.fiche-reglages label { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.fiche-reglages label small { color: var(--encre-3); font-size: 12px; }
+.fiche-reglages :is(input, select) { width: 100%; height: 44px; background: transparent; border: 0; padding: 0; color: var(--encre); font-size: 26px; font-weight: 650; letter-spacing: -.02em; }
+.fiche-reglages > div[data-large] :is(input, select) { font-size: 18px; }
+.fiche-reglages :is(input, select):focus { outline: none; }
+.fiche-reglages input::placeholder { color: var(--encre-3); font-size: 16px; font-weight: 450; letter-spacing: 0; opacity: 1; }
+.fiche-reglages [role="alert"] { color: var(--perte); font-size: 12px; line-height: 1.35; }
+.fiche-note { display: grid; gap: 7px; }
+.fiche-note label { font-size: 16px; font-weight: 650; letter-spacing: -.015em; color: var(--encre); }
+.fiche-note textarea { width: 100%; padding: 12px 14px; border: 1px solid var(--filet); border-radius: 13px; background: var(--carte); color: var(--encre); font-size: 16px; line-height: 1.45; resize: vertical; }
+.fiche-pied { flex: none; padding: 8px 20px calc(10px + var(--marge-bas)); border-top: 1px solid var(--filet-doux); }
+.fiche-pied > button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; text-align: left; font-size: 13px; color: var(--coach); }
+.fiche-pied > button > span:not(.mascotte) { flex: 1; min-width: 0; line-height: 1.35; }
+.fiche-pied strong { display: block; font-size: 14.5px; font-weight: 600; color: var(--encre); }
+.fiche-pied .mascotte { width: 58px !important; height: 58px !important; margin: -4px 0; }

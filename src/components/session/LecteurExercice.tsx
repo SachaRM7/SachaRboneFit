@@ -30,7 +30,7 @@ import {
 import { IllustrationExercice } from "@/components/exercises/IllustrationExercice";
 import { DemonstrationMouvement } from "./DemonstrationMouvement";
 import { mouvement3dPour, zonesDe } from "@/lib/exercises-3d";
-import { FicheExecution } from "./FicheExecution";
+import { FicheExecution, type OngletFiche } from "./FicheExecution";
 import { HistoriqueExerciceLive } from "./HistoriqueExerciceLive";
 import { useContexteExecution } from "./useContexteExecution";
 import { useSaisieSeries, type SerieValidee } from "./useSaisieSeries";
@@ -42,8 +42,7 @@ import {
   consigneDeSaisie,
   libelleChampCharge,
 } from "@/lib/validators/exercise-instance";
-import { GuidagePremiereSerie, PreparationMachine, RepereEnCarte } from "./GuidagePremiereSerie";
-import { phasesDuTempo, tempoAvecSecondes } from "./execution-client";
+import { GuidagePremiereSerie, RepereEnCarte } from "./GuidagePremiereSerie";
 import { ecrireTempo, lireTempo } from "@/lib/engine/execution";
 import { libellesMusclesLive } from "./presentation-live";
 import type { ExercicePrescrit } from "./types";
@@ -119,7 +118,7 @@ export function LecteurExercice({
   const [direct, ouvrirDirect] = useState(false);
   const famille = familleDirecte(exercice.slug);
   const [demonstration, setDemonstration] = useState(false);
-  const [fiche, setFiche] = useState(false);
+  const [fiche, setFiche] = useState<OngletFiche | false>(false);
   const [serieEditee, setSerieEditee] = useState<number | null>(null);
 
   const faites = lignes.filter(estValidee);
@@ -128,11 +127,6 @@ export function LecteurExercice({
   const valeursDuDernierEssai = numeroDuDernierEssai === null
     ? null
     : valeurs(numeroDuDernierEssai);
-  const tempoCourt = contexte?.tempo
-    ? tempoAvecSecondes(
-        phasesDuTempo(contexte.tempo.tempo, contexte.fiche?.libellesPhasesTempo),
-      )
-    : null;
   const tempoDeLaPrescription = tempoPrescrit(exercice.tempo)
     ?? (contexte?.tempo ? ecrireTempo(contexte.tempo.tempo) : null);
   const muscles = libellesMusclesLive(exercice.musclesPrincipaux, exercice.musclesSecondaires);
@@ -141,10 +135,15 @@ export function LecteurExercice({
   const dessin = dessine && exercice.slug
     ? <IllustrationExercice slug={exercice.slug} nom={exercice.nom} anime className="w-full h-full" />
     : <Dumbbell className="lecteur-illustration-fallback" />;
+  const demanderAuCoach = coach ? () => {
+    setFiche(false);
+    coach.ouvrir("expliquer_seance", { typeEntite: "instance", entiteId: exercice.id, numeroSerie: serieCourante ?? undefined });
+  } : undefined;
   const chargeAffichee = serieCourante !== null ? Number.parseFloat(valeurs(serieCourante).charge.replace(",", ".")) : NaN;
   const reservePrescrite = exercice.rpeCible != null ? rpeVersReserve(exercice.rpeCible) : null;
 
-  const aide = <div className="live-technique-help">
+  const guide = !exercice.formatEffort && exercice.conventionCharge !== "sans_charge" && sansRepere && modeReserve;
+  const aide = !guide && !exercice.raisonSubstitution && !exercice.messageProgression ? null : <div className="live-technique-help">
       {(exercice.raisonSubstitution || exercice.messageProgression) && (
         <section aria-label="Pourquoi cette prescription ?">
         <p className="lecteur-mot">
@@ -157,40 +156,7 @@ export function LecteurExercice({
         </p>
         </section>
       )}
-      <div className="live-technique-help">
-      <div className="lecteur-reperes">
-        {contexte && (contexte.tempo || contexte.resumeReglages || contexte.note) && (
-          <section>
-            <p className="eyebrow">Repères</p>
-            <p className="lecteur-repere-detail">
-              {[
-                tempoCourt ? `Tempo ${tempoCourt}` : null,
-                contexte.resumeReglages,
-                contexte.note,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-          </section>
-        )}
-
-      </div>
-
-      {sansRepere && faites.length === 0 && contexte && (
-        <PreparationMachine contexte={contexte} onOuvrir={() => document.querySelector("[data-execution-reglages]")?.scrollIntoView({ block: "start" })} />
-      )}
-
-      {!exercice.formatEffort && exercice.conventionCharge !== "sans_charge" && sansRepere && modeReserve && (
-        <GuidagePremiereSerie exercice={exercice} rpeReduction={rpeReduction} />
-      )}
-
-      </div>
-
-
-    {coach && <button className="coach-text-action" onClick={() => {
-      setFiche(false);
-      coach.ouvrir("expliquer_seance", { typeEntite: "instance", entiteId: exercice.id, numeroSerie: serieCourante ?? undefined });
-    }}>Conseil du coach</button>}
+      {guide && <GuidagePremiereSerie exercice={exercice} rpeReduction={rpeReduction} />}
   </div>;
 
   return (
@@ -230,6 +196,12 @@ export function LecteurExercice({
         <div className="lecteur-titre">
           <h2>{exercice.cibleStreet && exercice.machineNom ? exercice.machineNom : exercice.nom}</h2>
           {!exercice.cibleStreet && exercice.machineNom && exercice.machineNom !== exercice.nom && <p>{exercice.machineNom}</p>}
+          {/* Ce qu'on cherche en arrivant devant l'appareil : son propre réglage. */}
+          {contexte?.resumeReglages && (
+            <button type="button" className="lecteur-reglage" onClick={() => setFiche("machine")} aria-label={`Mes réglages : ${contexte.resumeReglages}`}>
+              <SlidersHorizontal size={14} aria-hidden /><span>{contexte.resumeReglages}</span>
+            </button>
+          )}
         {muscles.length > 0 && (
           <div className="focus-exercise-tags" aria-label="Muscles sollicités">
             {muscles.map((muscle) => <span key={muscle}>{muscle}</span>)}
@@ -270,7 +242,7 @@ export function LecteurExercice({
             </div>
             <div>
               <strong className="chiffres"><Activity aria-hidden />{tempoDeLaPrescription ?? "—"}</strong>
-              <span>Tempo <button type="button" className="focus-tempo-help" aria-label="Comprendre le tempo" onClick={() => setFiche(true)}><Info aria-hidden /></button></span>
+              <span>Tempo <button type="button" className="focus-tempo-help" aria-label="Comprendre le tempo" onClick={() => setFiche("geste")}><Info aria-hidden /></button></span>
             </div>
           </div>
         )}
@@ -283,7 +255,7 @@ export function LecteurExercice({
         {/* Les deux gestes sur l'exercice, côte à côte. Remplacer flottait en haut à
             droite de la carte, et couvrait les titres longs. */}
         <div className="focus-exercise-gestes">
-          <button type="button" className="focus-technique-link" onClick={() => setFiche(true)}>
+          <button type="button" className="focus-technique-link" onClick={() => setFiche("geste")}>
             <span><SlidersHorizontal aria-hidden />Technique & réglages</span>
           </button>
           {remplacement}
@@ -380,7 +352,7 @@ export function LecteurExercice({
           modeReserve={modeReserve}
           rpeReduction={rpeReduction}
           premierEssai={sansRepere}
-          onAide={() => setFiche(true)}
+          onAide={() => setFiche("geste")}
           valeurs={valeurs(serieCourante)}
           ecrire={(champ, valeur) => ecrire(serieCourante, champ, valeur)}
           alerte={alerte}
@@ -469,10 +441,17 @@ export function LecteurExercice({
           nom={exercice.nom}
           onFermer={() => setFiche(false)}
           onEnregistre={remplacer}
+          ouvrirSur={fiche}
           aide={aide}
+          onCoach={demanderAuCoach}
+          onAgrandir={exercice.slug ? () => { setFiche(false); setDemonstration(true); } : undefined}
+          mouvement={mouvement3d ? (
+            <Apercu3D id={mouvement3d} cibles={zonesDe(exercice.musclesPrincipaux ?? [])} aides={zonesDe(exercice.musclesSecondaires ?? [])}
+              kg={Number.isFinite(chargeAffichee) ? chargeAffichee : null} tempo={lireTempo(exercice.tempo ?? "")} secours={dessin} />
+          ) : dessine ? dessin : undefined}
         />
       )}
-      <Dialog open={fiche && !contexte} onOpenChange={setFiche}>
+      <Dialog open={fiche !== false && !contexte} onOpenChange={(o) => setFiche(o ? "geste" : false)}>
         <DialogContent className="live-detail-sheet">
           <DialogHeader><DialogTitle>Technique & réglages</DialogTitle></DialogHeader>
           <div className="live-detail-body">{aide}<p>La fiche technique n’est pas disponible pour le moment.</p></div>

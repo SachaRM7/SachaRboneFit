@@ -18,6 +18,7 @@ export {
   IconArrowUpRight as ArrowUpRight,
   IconArrowsLeftRight as ArrowLeftRight,
   IconCamera as Camera,
+  IconArrowsMaximize as Maximize2,
   IconCheck as Check,
   IconChevronDown as ChevronDown,
   IconChevronLeft as ChevronLeft,
