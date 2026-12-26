@@ -151,6 +151,8 @@
 .live-list-item[data-status="courant"] .live-list-state { background: var(--electric); color: #223523; }
 .live-list-card { display: grid; grid-template-columns: 61px minmax(0, 1fr) 26px; align-items: center; gap: 9px; width: 100%; padding: 11px 8px; text-align: left; }
 .live-list-illustration { display: grid; place-items: center; width: 61px; height: 64px; padding: 5px; border-radius: 17px; background: var(--papier-2); }
+.live-list-illustration[data-3d] { padding: 0; overflow: hidden; background: #030409; color: #fff; }
+.live-list-illustration > img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.28); }
 .live-list-illustration > svg { width: 30px; height: 30px; color: var(--encre-3); }
 .live-list-content { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
 .live-list-content > strong { font-family: var(--font-heading); font-size: 13px; line-height: 1.15; font-weight: 600; letter-spacing: -.015em; }
