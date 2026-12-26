@@ -124,19 +124,21 @@ describe("ce qui part sur le téléphone reste léger", () => {
     expect(pngPublies, "un master est revenu dans public/").toEqual([]);
   });
 
-  it("le dossier servi tient sous 1,5 Mo", () => {
+  it("le dossier servi tient sous 2 Mo, dont 1 Mo pour le modèle 3D", () => {
     // 15 Mo avant ce nettoyage. Le plafond attrape un master oublié — le plus
     // petit d'entre eux pèse déjà davantage que la marge laissée ici.
-    let octets = 0;
+    // Le modèle 3D n'est chargé que là où la mascotte vit, une fois, puis gardé.
+    let octets = 0, modele = 0;
     const parcourir = (dir: string) => {
       for (const e of readdirSync(dir, { withFileTypes: true })) {
         const p = path.join(dir, e.name);
         if (e.isDirectory()) parcourir(p);
-        else octets += statSync(p).size;
+        else { octets += statSync(p).size; if (dir.endsWith("3d")) modele += statSync(p).size; }
       }
     };
     parcourir(path.join(PUBLIC, "coach-mascot"));
-    expect(octets / 1024 / 1024).toBeLessThan(1.5);
+    expect(octets / 1024 / 1024).toBeLessThan(2);
+    expect(modele / 1024 / 1024).toBeLessThan(1);
   });
 });
 

@@ -28,9 +28,10 @@
  * au runtime, qui ne les a jamais lues, et les garde versionnées comme sources
  * canoniques. `lectures-publiques-mascotte` vérifie qu'aucune ne revient.
  *
- * Le runtime lit les dérivés WebP de `public/coach-mascot/w/` (888 Ko pour
- * 13 × 3), produits par `src/scripts/mascotte-derives.mts` sans le moindre
- * recadrage.
+ * Le runtime lit les WebP de `public/coach-mascot/w/` (13 × 3), photographiés
+ * sur le modèle 3D (`src/scripts/mascotte-3d/affiches.mjs`). Seul « encouragement »
+ * reste dérivé du dessin d'origine (`src/scripts/mascotte-derives.mts`) : son
+ * pouce animé sans 3D découpe cette image-là.
  */
 
 /**
@@ -173,6 +174,15 @@ export function urlMascotte(
   taille: TailleMascotte = "normal",
 ): string {
   return `/coach-mascot/w/${ASSETS_MASCOTTE[etat].base}-${taille}.webp`;
+}
+
+/**
+ * L'image fixe tirée du modèle 3D, au cadrage exact du lecteur : elle tient la
+ * place pendant que la 3D s'ouvre. Les dérivés de `w/` viennent déjà du modèle,
+ * sauf « encouragement », dont le pouce animé à 40 px a besoin du dessin d'origine.
+ */
+export function urlAffiche3D(etat: EtatVisuelMascotte, taille: TailleMascotte = "normal"): string {
+  return etat === "encouragement" ? `/coach-mascot/3d/affiche-encouragement-${taille}.webp` : urlMascotte(etat, taille);
 }
 
 /** Où vivent les sources, hors de `public/`. Un chemin de dépôt, pas une URL. */

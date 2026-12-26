@@ -4,7 +4,8 @@ import { ArrowUpRight, ChevronLeft, History, Plus, Send } from "@/components/ui/
 import { messageErreur } from "@/lib/messages";
 import { useCoach } from "./ContexteCoach";
 import { MascotteCoach } from "./MascotteCoach";
-import { resoudreMascotteCoach, type SujetCoach } from "@/lib/coach/resoudre-mascotte";
+import { signalerAuCoach } from "./mascotte3d/vie";
+import { resoudreMascotteCoach, resoudreMascotteEchange, type SujetCoach } from "@/lib/coach/resoudre-mascotte";
 import type { ContexteEcran } from "@/lib/coach/contexte-ecran";
 import { CarteProposition, type Proposition } from "./CarteProposition";
 import { ReponseCoach } from "./ReponseCoach";
@@ -190,9 +191,10 @@ export function CoachConversation({ contexte, onClose }: {
    */
   function apresDecision(
     id: string,
-    _decision: "appliquer" | "refuser",
+    decision: "appliquer" | "refuser",
     message: string,
   ) {
+    if (decision === "appliquer") signalerAuCoach("changement_applique");
     setPropositions((prev) => prev.filter((p) => p.id !== id));
     setMessages((prev) => [
       ...prev,
@@ -274,6 +276,8 @@ export function CoachConversation({ contexte, onClose }: {
         },
       ]);
 
+      signalerAuCoach("coach_repond");
+
       // Le coach a pu déposer une proposition pendant ce tour : on va la
       // chercher là où elle existe vraiment, plutôt que de croire sa réponse.
       await chargerPropositions(data.conversationId ?? activeConvId);
@@ -283,6 +287,7 @@ export function CoachConversation({ contexte, onClose }: {
       // Le message envoyé était simplement retiré de la liste : il disparaissait
       // sous les yeux de l'utilisateur, sans que rien n'explique pourquoi.
       console.error("Message au coach non transmis", e);
+      signalerAuCoach("coach_en_panne");
       setErreur(e instanceof Error ? e.message : "Le coach n'a pas répondu");
       setInput(userMessage);
       setMessages((prev) => prev.slice(0, -1));
@@ -328,7 +333,10 @@ export function CoachConversation({ contexte, onClose }: {
             {msg.role === "assistant" ? <ReponseCoach texte={msg.content} /> : <p>{msg.content}</p>}
           </article>)}
           {propositions.map((p) => <CarteProposition key={p.id} proposition={p} onDecide={apresDecision} />)}
-          {loading && <p role="status" className="coach-thinking">{attenteLongue ? "Je consulte les éléments utiles à ta réponse…" : "Le coach prépare sa réponse…"}</p>}
+          {(loading || messages.length > 0) && <div className="coach-presence">
+            <MascotteCoach etat={resoudreMascotteEchange({ reflechit: loading, sujet: sujetDuCoach(contexte) })} taille="normal" presence="normale" />
+            {loading && <p role="status" className="coach-thinking">{attenteLongue ? "Je consulte les éléments utiles à ta réponse…" : "Le coach prépare sa réponse…"}</p>}
+          </div>}
         </div>
       </>}
       {erreur && <div role="alert" className="coach-error"><p>{erreur}</p><button disabled={loading} onClick={() => vue === "liste" ? void loadConversations() : dernierEssai ? void handleSend(dernierEssai, true) : activeConvId ? void selectConversation(activeConvId) : undefined}>Réessayer</button></div>}

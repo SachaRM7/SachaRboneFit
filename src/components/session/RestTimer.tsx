@@ -250,7 +250,8 @@ export function RestTimer({
         </div>
       </div>
 
-      <MascotteCoach etat="repos" taille="compact" presence="discrete" />
+      {/* Assis tant que tu récupères ; debout, prêt, quand le repos est atteint. */}
+      <MascotteCoach etat={isOvertime ? "ready" : "repos"} taille="compact" presence="discrete" />
       {/* Ce vers quoi le repos mène. Absent quand l'exercice est fini : il n'y
           a alors pas de « prochaine », et en inventer une serait un mensonge. */}
       {prochaine && (

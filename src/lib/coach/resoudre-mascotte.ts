@@ -255,6 +255,19 @@ export function resoudreMascotteCoach(
   }
 }
 
+/**
+ * Pendant l'échange lui-même : il réfléchit tant que la réponse se prépare, puis
+ * reste dans le sujet. Sans sujet précis, il attend la suite, prêt.
+ */
+export function resoudreMascotteEchange(ctx: {
+  reflechit: boolean;
+  sujet: SujetCoach | null | undefined;
+}): EtatVisuelMascotte {
+  if (ctx.reflechit) return "analyse";
+  const etat = resoudreMascotteCoach(ctx.sujet);
+  return etat === "analyse" ? "ready" : etat;
+}
+
 // ---------------------------------------------------------------------------
 // LA PROGRESSION ET LE PROGRAMME
 // ---------------------------------------------------------------------------

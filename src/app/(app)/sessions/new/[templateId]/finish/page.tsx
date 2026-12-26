@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { EchelleDiscrete } from "@/components/ui/EchelleDiscrete";
 import { toast } from "sonner";
 import { MascotteCoach } from "@/components/coach/MascotteCoach";
+import { signalerAuCoach } from "@/components/coach/mascotte3d/vie";
 import { ProgressionSummary } from "@/components/session/ProgressionSummary";
 import { ReserveManquante, rpeParExercice } from "@/components/session/ReserveManquante";
 import { recapDeLaSeance } from "@/lib/engine/fin-de-seance";
@@ -109,6 +110,13 @@ export default function FinishSessionPage() {
     })().catch(() => { /* La sauvegarde reste disponible si les noms ne chargent pas. */ });
   }, [series]);
 
+  // D'abord « bien joué », puis il sort sa planchette : la suite de l'écran est un bilan.
+  const [aFelicite, setAFelicite] = useState(false);
+  useEffect(() => {
+    const t = window.setTimeout(() => setAFelicite(true), 4200);
+    return () => window.clearTimeout(t);
+  }, []);
+
   const enregistrer = async () => {
     if (!active || envoiEnCours.current || !recap) return;
 
@@ -159,6 +167,7 @@ export default function FinishSessionPage() {
       // le garde ci-dessus repart et recrée une séance.
       sortieVolontaire.current = true;
       clear();
+      signalerAuCoach("seance_enregistree");
       toast.success("Séance enregistrée");
       router.replace(`/sessions/${sessionLogId}`);
     } catch {
@@ -175,7 +184,7 @@ export default function FinishSessionPage() {
   return (
     <div className="live-finish min-h-dvh bg-papier text-encre px-5 py-4 space-y-5">
       <div className="live-finish-heading">
-        <MascotteCoach etat="encouragement" taille="normal" presence="discrete" />
+        <MascotteCoach etat={aFelicite ? "debrief" : "encouragement"} taille="normal" presence="normale" />
         <div>
         <h1 className="titre-page">Séance terminée</h1>
         <span className="text-xs text-encre-3">

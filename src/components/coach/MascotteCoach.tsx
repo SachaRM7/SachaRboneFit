@@ -1,11 +1,13 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MascottePouce } from "./MascottePouce";
+import { Mascotte3D } from "./mascotte3d/Mascotte3D";
 import { Sparkles } from "@/components/ui/icons";
 import { animerMascotte } from "@/lib/coach/mascotte-motion";
 import {
   ASSETS_MASCOTTE,
   LARGEURS_MASCOTTE,
+  urlAffiche3D,
   urlMascotte,
   type EtatVisuelMascotte,
   type TailleMascotte,
@@ -41,11 +43,15 @@ interface Props {
    *   discrete  40 px   une présence en coin, à côté d'un texte
    *   normale   72 px   une carte, une feuille
    *   forte    120 px   la mascotte est le sujet
+   *   scene    300 px   sa page à elle, /mascotte
    */
-  presence?: "discrete" | "normale" | "forte";
+  presence?: "discrete" | "normale" | "forte" | "scene";
   /** Une apparition douce, une seule fois. Coupée si le système la refuse. */
   anime?: boolean;
-  /** Respiration, même en petit format ; encouragement joué une seule fois. */
+  /**
+   * Le Coach vit en 3D par-dessus son image. Sans 3D possible, l'image respire et
+   * encouragement joue son pouce une seule fois.
+   */
   vivante?: boolean;
   className?: string;
   /**
@@ -58,7 +64,7 @@ interface Props {
   alt?: string;
 }
 
-const TAILLE_PRESENCE = { discrete: 40, normale: 72, forte: 120 } as const;
+const TAILLE_PRESENCE = { discrete: 40, normale: 72, forte: 120, scene: 300 } as const;
 
 export function MascotteCoach({
   etat,
@@ -81,8 +87,11 @@ export function MascotteCoach({
   const image = useRef<HTMLImageElement>(null);
   // Le souffle neutre accompagne aussi calibration/planification/training…
   // Le dessin et son sens restent choisis par le résolveur de la surface.
+  const en3D = vivante;
+  const [pret3D, setPret3D] = useState(false);
+  const signaler3D = useCallback(() => setPret3D(true), []);
   const articulee = vivante && etat === "encouragement";
-  const mouvement = !vivante || etat === "beast" || articulee ? null
+  const mouvement = !vivante || etat === "beast" || articulee || pret3D ? null
     : etat === "repos" ? etat : "ready";
 
   useEffect(() => {
@@ -119,11 +128,12 @@ export function MascotteCoach({
   }
 
   if (articulee) {
-    return <MascottePouce source={urlMascotte(etat, taille)} texte={texte}
-      className={className} style={boite} onError={signalerEchec} />;
+    return <Mascotte3D etat={etat} cote={cote} className={className} style={boite} onPret={signaler3D}>
+      <MascottePouce source={urlMascotte(etat, taille)} texte={texte} className="" style={boite} onError={signalerEchec} />
+    </Mascotte3D>;
   }
 
-  return (
+  const affiche = (
     /*
      * `<img>` et non `next/image` : le projet n'utilise pas l'optimiseur, et ces
      * fichiers sont DÉJÀ optimisés hors ligne — 17 Ko en WebP, dimensions
@@ -133,7 +143,7 @@ export function MascotteCoach({
     // eslint-disable-next-line @next/next/no-img-element
     <img
       ref={image}
-      src={urlMascotte(etat, taille)}
+      src={en3D ? urlAffiche3D(etat, taille) : urlMascotte(etat, taille)}
       alt={texte}
       width={LARGEURS_MASCOTTE[taille]}
       height={LARGEURS_MASCOTTE[taille]}
@@ -142,11 +152,13 @@ export function MascotteCoach({
       loading="lazy"
       decoding="async"
       onError={() => setEchec(true)}
-      className={`mascotte ${anime && !mouvement ? "mascotte-entre" : ""} ${className}`}
+      className={`mascotte ${anime && !mouvement && !en3D ? "mascotte-entre" : ""} ${en3D ? "" : className}`}
       style={{ ...boite, objectFit: "contain" }}
       aria-hidden={decorative || undefined}
       data-etat={etat}
       data-mouvement={mouvement ?? undefined}
     />
   );
+  if (!en3D) return affiche;
+  return <Mascotte3D etat={etat} cote={cote} className={className} style={boite} onPret={signaler3D}>{affiche}</Mascotte3D>;
 }

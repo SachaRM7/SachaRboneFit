@@ -17,12 +17,12 @@ export function masse(nom, c, r, rond = 1, rot = [0, 0, 0], finesse = 5) {
   appliquer(o); o.scale = [r[0], r[1], r[2]]; o.rotation_euler = rot.map((a) => (a * Math.PI) / 180); o.location = P(c); return figer(o);
 }
 /** Une boîte aux arêtes arrondies. `coins` : rayon des quatre arêtes qui filent vers l'avant. */
-export function boite(nom, c, t, coins, chanfrein = 0.004, pas = 8) {
+export function boite(nom, c, t, coins, chanfrein = 0.004, pas = 8, pasChanfrein = 3) {
   bpy.ops.mesh.primitive_cube_add({ size: 1 }); const o = C.active_object; o.name = nom; o.scale = t; o.location = P(c); figer(o);
   const w = o.data.attributes.new("bevel_weight_edge", "FLOAT", "EDGE"); o.data.edges.forEach?.(() => 0);
   for (const e of o.data.edges) { const [a, b] = [...e.vertices].map((i) => o.data.vertices[i].co); w.data[e.index].value = Math.abs(a.y - b.y) > 1e-5 ? 1 : 0; }
   mod(o, "BEVEL", { width: coins, segments: pas, limit_method: "WEIGHT" }); appliquer(o);
-  if (chanfrein) { mod(o, "BEVEL", { width: chanfrein, segments: 3, limit_method: "ANGLE", angle_limit: 0.9 }); appliquer(o); } return o;
+  if (chanfrein) { mod(o, "BEVEL", { width: chanfrein, segments: pasChanfrein, limit_method: "ANGLE", angle_limit: 0.9 }); appliquer(o); } return o;
 }
 export function cylindre(nom, c, r, h, axe = "h", chanfrein = 0.004, cotes = 48) {
   bpy.ops.mesh.primitive_cylinder_add({ vertices: cotes, radius: r, depth: h }); const o = C.active_object; o.name = nom;

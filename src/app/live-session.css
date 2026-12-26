@@ -1339,6 +1339,13 @@
   -webkit-user-drag: none;
 }
 
+/* La 3D se pose sur son image, au même cadrage, et la remplace sans déplacer un pixel. */
+.mascotte-3d { position: relative; display: inline-block; vertical-align: top; touch-action: manipulation; }
+.mascotte-3d > :is(img, svg, canvas) { position: absolute; inset: 0; width: 100% !important; height: 100% !important; transition: opacity 180ms linear; }
+.mascotte-3d > canvas { opacity: 0; }
+.mascotte-3d[data-pret] > canvas { opacity: 1; }
+.mascotte-3d[data-pret] > :is(img, svg) { opacity: 0; transition-delay: 120ms; }
+
 /* Le repli, quand un fichier manque : la même boîte, jamais un cadre cassé. */
 .mascotte-repli {
   display: grid;

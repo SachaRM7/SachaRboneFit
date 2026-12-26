@@ -181,3 +181,13 @@ Le propriétaire attend des gestes articulés : relever l'avant-bras et déplier
 le pouce. Le balancement de l'image entière ne répondait pas à cette demande.
 Après le premier prototype local, demande explicite : « Ok affine puis
  déploie ». L'encouragement utilise désormais le geste articulé décrit ici.
+
+### Le Coach en 3D — 26/12/2026
+
+Le personnage est construit et animé dans Baku (`src/scripts/mascotte-3d/`), à partir des dessins de `masters/`, puis joué par `src/components/coach/mascotte3d/`. Les règles ci-dessus restent valables ; s'y ajoutent :
+
+- **Un seul personnage.** D'un écran à l'autre, il reprend la pose où il l'a laissée. Jamais de téléportation, jamais deux Coachs visibles pour dire deux choses.
+- **Toujours vivant, jamais agité.** Il respire, cligne, jette un œil. Les gestes francs (saut) sont réservés aux étapes ; une série validée ne vaut qu'un hochement.
+- **L'écran dit le fait, le Coach le joue.** L'état vient des résolveurs (`resoudre-mascotte.ts`), les réactions de `signalerAuCoach(...)`. Le lecteur ne déduit rien.
+- **Il ne s'endort pas en séance.** Après 45 s sans geste ailleurs, il s'assoupit ; il sursaute quand on revient.
+- **L'image d'abord.** L'image fixe vient du même modèle au même cadrage ; sans 3D, avec « réduire les animations » ou en économie de données, elle reste seule.

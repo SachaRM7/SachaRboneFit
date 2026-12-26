@@ -43,6 +43,7 @@ import { ProactiveAlert } from "@/components/coach/ProactiveAlert";
 import { ObservateurSeance } from "@/components/session/ObservateurSeance";
 import { modeSaisieEffort } from "@/lib/engine/reserve";
 import { resoudreMascotteLive } from "@/lib/coach/resoudre-mascotte";
+import { signalerAuCoach } from "@/components/coach/mascotte3d/vie";
 import type {
   ExerciseInstanceWithExercise,
   SubstituteResult,
@@ -97,6 +98,12 @@ interface SeanceChargee {
     /** La lignée du slot, telle que le serveur la connaît. Voir `lirePlan`. */
     lignee?: string[];
   })[];
+}
+
+/** Le bip pour l'oreille, le Coach pour l'œil. Hors du composant : le minuteur attend une fonction stable. */
+function finDuRepos() {
+  playBeep();
+  signalerAuCoach("repos_atteint");
 }
 
 export default function PageSeanceLive() {
@@ -346,6 +353,7 @@ function ContenuSeanceLive() {
   const demarrer = useCallback(async () => {
     if (ouverture) return;
     setOuverture(true);
+    signalerAuCoach("seance_demarree");
     if (sessionId) {
       start({ id: sessionId, seanceTemplateId: templateId as string, gymId });
       router.replace(`/sessions/new/${templateId}?${new URLSearchParams({ gymId, sessionId })}`);
@@ -549,6 +557,8 @@ function ContenuSeanceLive() {
    * feuille, on est au bon endroit sans avoir rien touché.
    */
   const lancerRepos = ({ exerciseInstanceId, reposSecondes, exerciceTermine }: SerieValidee) => {
+    // Un exercice terminé a déjà son état, « bien joué » : le hochement est pour les autres.
+    if (!exerciceTermine) signalerAuCoach("serie_validee");
     const indexTermine = Math.max(
       0,
       visibles.findIndex((e) => e.id === exerciseInstanceId),
@@ -1194,7 +1204,7 @@ function ContenuSeanceLive() {
               exerciceTermine={active.restExerciseIndex != null && etats[active.restExerciseIndex]?.statut === "termine" ? visibles[active.restExerciseIndex]?.nom : null}
               prochaine={prochaineSerie}
               durationSeconds={active.restDurationSeconds}
-              onComplete={playBeep}
+              onComplete={finDuRepos}
               onSkip={passerRepos}
               onExtend={extendRest}
               reduit={reposReduit}

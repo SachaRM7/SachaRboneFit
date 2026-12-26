@@ -53,13 +53,13 @@ describe("animation de la mascotte dans les surfaces réelles", () => {
   });
 
   it("articule le pouce, garde ses dimensions et nettoie le geste à la désactivation", () => {
-    const { container, rerender } = render(<MascotteCoach etat="encouragement" alt="Bien joué" />);
+    const { container, rerender } = render(<MascotteCoach etat="encouragement" presence="discrete" alt="Bien joué" />);
     const svg = container.querySelector('svg[data-geste="pouce"]')!;
-    expect(svg).toHaveStyle({ width: "72px", height: "72px" });
+    expect(svg).toHaveStyle({ width: "40px", height: "40px" });
     expect(svg).toHaveAttribute("aria-label", "Bien joué");
     expect(svg.querySelector('[data-partie="coude"] [data-partie="pouce"]')).not.toBeNull();
     expect(moteur.animer).not.toHaveBeenCalled();
-    rerender(<MascotteCoach etat="encouragement" vivante={false} />);
+    rerender(<MascotteCoach etat="encouragement" presence="discrete" vivante={false} />);
     expect(geste.detruire).toHaveBeenCalledOnce();
     expect(container.querySelector('img[data-etat="encouragement"]')).not.toHaveAttribute("data-mouvement");
   });

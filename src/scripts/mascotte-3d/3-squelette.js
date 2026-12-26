@@ -25,7 +25,7 @@ const mats = {}; for (const [n, [h, me, ru]] of Object.entries(MAT)) { const vie
 
 // --- Maillages légers
 const leger = {};
-for (const [n, [, tri, mat]] of Object.entries(PIECES)) {
+for (const [n, [, plein, mat]] of Object.entries(PIECES)) { const tri = Math.max(60, Math.round(plein * (params.densite ?? 0.5)));
   const h = D.objects.get(n); for (const c of [...h.users_collection]) c.objects.unlink(h); haut.objects.link(h); h.data.materials.clear(); h.data.materials.append(mats[mat]);
   const o = D.objects.new(`${n}.leger`, h.data.copy()); sc.collection.objects.link(o); const nb = [...o.data.polygons].reduce((s, p) => s + p.vertices.length - 2, 0);
   if (nb > tri) { modifier(o, "DECIMATE", { ratio: tri / nb, use_symmetry: /^(casque|cadre|ecran)$/.test(n), symmetry_axis: "X" }); appliquer(o); } lisser(o); o.name = `${n}.leger`; leger[n] = o;
