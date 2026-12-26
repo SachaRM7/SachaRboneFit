@@ -307,3 +307,13 @@ it("garde la carte commune pour action, ressenti et édition, puis restitue la s
   expect(screen.getByText(/1 série validée/)).toBeVisible();
   expect(screen.getByRole("button", { name: "Modifier la série 1" })).toBeInTheDocument();
 });
+
+describe("la carte — des repères, pas des boutons", () => {
+  it("écrit le repos en minutes et ouvre la fiche depuis toute la case du tempo", async () => {
+    rendre({ ...EXERCICE, tempo: "3-0-1-0", reposSecondes: 150 } as never);
+    expect(screen.getByText("2 min 30")).toBeVisible();
+    expect(screen.getByText("3 reps")).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "Comprendre le tempo" }));
+    expect(screen.getByRole("tab", { name: "Le geste" })).toHaveAttribute("aria-selected", "true");
+  });
+});

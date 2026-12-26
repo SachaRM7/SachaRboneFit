@@ -65,6 +65,14 @@ function tempoPrescrit(tempo: string | null | undefined): string | null {
   return lu ? ecrireTempo(lu) : tempo.trim() || null;
 }
 
+/** Trois minutes se lisent mieux que cent quatre-vingts secondes. */
+function dureeRepos(secondes: number | null | undefined): string {
+  if (secondes == null) return "—";
+  if (secondes < 60) return `${secondes} s`;
+  const reste = secondes % 60;
+  return `${Math.floor(secondes / 60)} min${reste ? ` ${reste}` : ""}`;
+}
+
 /** Focus orchestre action, ressenti et aides autour du contrôleur de saisie commun. */
 interface Props {
   exercice: ExercicePrescrit;
@@ -222,28 +230,29 @@ export function LecteurExercice({
               <span>Objectif par série</span>
             </div>
             <div>
-              <strong className="chiffres">{exercice.reposSecondes != null ? exercice.reposSecondes + " s" : "Libre"}</strong>
+              <strong className="chiffres">{exercice.reposSecondes != null ? dureeRepos(exercice.reposSecondes) : "Libre"}</strong>
               <span>Repos</span>
             </div>
           </div>
         ) : (
           <div className="focus-exercise-metrics">
             <div>
-              <strong className="chiffres"><Weight aria-hidden />{exercice.seriesCibles}{!exercice.formatEffort && ` × ${exercice.fourchetteRepsMin}–${exercice.fourchetteRepsMax}`}</strong>
+              <strong className="chiffres">{exercice.seriesCibles}{!exercice.formatEffort && ` × ${exercice.fourchetteRepsMin}–${exercice.fourchetteRepsMax}`}</strong>
               <span>{exercice.formatEffort ? "Séries prévues" : "Séries × reps"}</span>
             </div>
             <div>
-              <strong><Target aria-hidden /><span>{reservePrescrite !== null ? <>{reservePrescrite} reps<br />en réserve</> : "Non prescrit"}</span></strong>
-              <span>Effort cible</span>
+              <strong className="chiffres">{reservePrescrite !== null ? `${reservePrescrite} reps` : "—"}</strong>
+              <span>{reservePrescrite !== null ? "En réserve" : "Effort libre"}</span>
             </div>
             <div>
-              <strong className="chiffres"><Hourglass aria-hidden />{exercice.reposSecondes ?? "—"}{exercice.reposSecondes !== null && exercice.reposSecondes !== undefined ? " s" : ""}</strong>
+              <strong className="chiffres">{dureeRepos(exercice.reposSecondes)}</strong>
               <span>Repos</span>
             </div>
-            <div>
-              <strong className="chiffres"><Activity aria-hidden />{tempoDeLaPrescription ?? "—"}</strong>
-              <span>Tempo <button type="button" className="focus-tempo-help" aria-label="Comprendre le tempo" onClick={() => setFiche("geste")}><Info aria-hidden /></button></span>
-            </div>
+            {/* La seule des quatre qui s'ouvre : toute la case répond, pas une icône de 14 px. */}
+            <button type="button" aria-label="Comprendre le tempo" onClick={() => setFiche("geste")}>
+              <strong className="chiffres">{tempoDeLaPrescription ?? "—"}</strong>
+              <span>Tempo <Info aria-hidden /></span>
+            </button>
           </div>
         )}
         {famille && serieCourante !== null && (
