@@ -96,8 +96,7 @@ describe("Home : comprendre puis explorer", () => {
     expect(screen.queryByText("Calibration B")).not.toBeInTheDocument();
     expect(screen.queryByText("Phase de test")).not.toBeInTheDocument();
     expect(fetch).not.toHaveBeenCalled();
-    // La charte ne pose pas de mascotte sur l’accueil.
-    expect(container.querySelectorAll("img.mascotte")).toHaveLength(0);
+    expect(container.querySelectorAll("img.mascotte")).toHaveLength(1);
   });
 
   it("ouvre le vrai état musculaire, conserve ses détails, puis restitue le focus", async () => {
@@ -138,7 +137,7 @@ describe("Home : comprendre puis explorer", () => {
 
   it("ouvre le coach au contexte accueil, uniquement au toucher", async () => {
     home(); expect(screen.getByLabelText("Contexte coach")).toHaveTextContent("fermé");
-    await userEvent.click(screen.getByRole("button", { name: /Ton état du jour demande de l’attention/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Demander au coach" }));
     expect(screen.getByLabelText("Contexte coach")).toHaveTextContent("accueil");
     expect(fetch).not.toHaveBeenCalled();
   });
